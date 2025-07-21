@@ -23,12 +23,9 @@
 #include "stdlib.h"
 #include "utils/ustdlib.h"
 #include "buttons4.h"
-#include "acc.h"
 #include "i2c_driver.h"
 
-
-#include "accl_manager.h"
-
+#include "accelerometer.h"
 
 
 //********************************************************
@@ -39,40 +36,39 @@ static vector3_t acceleration;
 /*******************************************
  *      Local prototypes
  *******************************************/
-void initAcclChip(void);
-vector3_t getAcclData(void);
+static void initAcclChip(void);
+static vector3_t getAccelerometerData(void);
+static void accelerometerProcess(void);
 
 /*******************************************
  *      Global functions
  *******************************************/
 // Init the library
-void acclInit(void)
+void accelerometerInit(void)
 {
     initAcclChip(); // Init the chip over I2C
 }
 
-
-
-// Run periodically to store acceleration
-void acclProcess(void)
-{
-    acceleration = getAcclData();
-}
-
 // Return the acceleration
-vector3_t acclGet(void)
+vector3_t accelerometerGet(void)
 {
-    vector3_t acceleration = getAcclData();
+    vector3_t acceleration = getAccelerometerData();
     return acceleration;
 }
 
+
+// Run periodically to store acceleration
+static void accelerometerProcess(void)
+{
+    acceleration = getAccelerometerData();
+}
 
 
 /*******************************************
  *      Local Functions
  *******************************************/
 // Init the accl chip via I2C
-void initAcclChip(void)
+static void initAcclChip(void)
 {
     char    toAccl[] = {0, 0};  // parameter, value
 
@@ -134,7 +130,7 @@ void initAcclChip(void)
 
 
 // Read the accl chip
-vector3_t getAcclData(void)
+static vector3_t getAccelerometerData(void)
 {
     char    fromAccl[] = {0, 0, 0, 0, 0, 0, 0}; // starting address, placeholders for data to be read.
     vector3_t acceleration;
