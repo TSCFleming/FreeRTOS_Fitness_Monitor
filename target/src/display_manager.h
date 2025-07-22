@@ -12,8 +12,7 @@
 #ifndef DISPLAY_MANAGER_H_
 #define DISPLAY_MANAGER_H_
 
-#include "device_state.h"
-
+#include "step_counter_main.h"
 
 typedef enum {
     ALIGN_LEFT = 0,
@@ -32,6 +31,7 @@ typedef struct {
 
 void displayInit(void); // Initalize the display
 void displayUpdate(deviceStateInfo_t deviceState, uint16_t secondsElapsed); // Update the display, given the device's state and the length of the current workout
-void flashMessage(char* toShow, deviceStateInfo_t* deviceState, uint16_t flashMessageDurationSeconds);
+
+#define DISPLAY_WIDTH 16
 
 #endif /* DISPLAY_MANAGER_H_ */

@@ -1,15 +1,13 @@
 add_tiva_executable(fitness-tracker
-    accelerometer.c
+    accl_manager.c
     ADC_read.c
-    user_input.c
+    button_manager.c
     buttons4.c
-    display.c
+    display_manager.c
     i2c_driver.c
     serial_sender.c
     step_counter_main.c
     switches.c
-    clock.c
-    step_logic.c
 )
 target_compile_options(fitness-tracker PRIVATE -Wall)
 target_link_libraries(fitness-tracker PRIVATE tivaware OrbitOLED m)

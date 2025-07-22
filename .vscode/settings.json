@@ -6,7 +6,6 @@
     ],
     "cmake.preferredGenerators": ["Unix Makefiles"],
     "files.associations": {
-        "*.h": "c",
-        "cstdint": "c"
+        "*.h": "c"
     }
 }
