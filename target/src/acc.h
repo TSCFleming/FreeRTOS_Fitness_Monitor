@@ -1,25 +1,21 @@
+#ifndef ACC_H_
+#define ACC_H_
+
+/*******************************************************
+ *
+ * acc.h
+ *
+ * Support for interfacing with the ADXL345 accelerometer
+ * on the Orbit BoosterPack.
+ *
+ * C.P. Moore
+ * Last modified:  24/02/2020
+ *
+*******************************************************/
+
 /*
- * accl_manager.h
- *
- *  Created on: 23/03/2022
- *      Author: Matt Suter, C.P. Moore 
- *
- *  FitnessThur9-1
+ * Accl Interrupt Pins
  */
-
-#ifndef ACCL_MANAGER_H_
-#define ACCL_MANAGER_H_
-
-#include <stdint.h> // needed to init the vector type
-typedef struct{
-    int16_t x;
-    int16_t y;
-    int16_t z;
-} vector3_t;
-
-void accelerometerInit(void);        // set up library
-vector3_t accelerometerGet(void);   // Return acceleration vector
-
 #define ACCL_INT1Port       GPIO_PORTB_BASE
 #define ACCL_INT2Port       GPIO_PORTE_BASE
 #define ACCL_INT1           GPIO_PIN_4
@@ -67,4 +63,5 @@ vector3_t accelerometerGet(void);   // Return acceleration vector
 #define ACCL_RATE_0_20HZ    0x01
 #define ACCL_RATE_0_10HZ    0x00
 
-#endif /* ACCL_MANAGER_H_ */
+
+#endif /*ACC_H_*/
