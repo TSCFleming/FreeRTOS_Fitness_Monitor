@@ -7,8 +7,11 @@
  *  FitnessThur9-1
  */
 
-#ifndef STEP_COUNTER_MAIN_H_
-#define STEP_COUNTER_MAIN_H_
+#ifndef DEVICE_STATE_H_
+#define DEVICE_STATE_H_
+
+#include <stdint.h>
+#include <stdbool.h>
 
 #define M_PER_STEP 9/10
 #define MAX_STR_LEN 16
@@ -16,20 +19,21 @@
 #define DEBUG_STEP_INCREMENT 100
 #define DEBUG_STEP_DECREMENT 500
 
+
+
 typedef enum {
     DISPLAY_STEPS = 0,
     DISPLAY_DISTANCE,
     DISPLAY_SET_GOAL,
+    DISPLAY_FLASH_MESSAGE,
     DISPLAY_NUM_STATES, // Automatically enumerates to the number of display states there can be
 } displayMode_t;
-
 
 typedef enum {
     UNITS_SI = 0,       // Steps  /km
     UNITS_ALTERNATE,    // Percent/miles
     UNITS_NUM_TYPES,
 } displayUnits_t;
-
 
 typedef struct {
     uint32_t stepsTaken;
@@ -46,7 +50,4 @@ typedef struct {
 } deviceStateInfo_t;
 
 
-
-void flashMessage(char* toShow);
-
-#endif /* STEP_COUNTER_MAIN_H_ */
+#endif /* DEVICE_STATE_H_ */
