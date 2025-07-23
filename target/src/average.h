@@ -12,11 +12,11 @@ typedef struct {
 } Average_t;
 
 
-Average_t* initAverage(uint8_t bufferSize);
+Average_t* averageBufferInit(uint8_t bufferSize);
 
-void freeAverage(Average_t* average);
+void averageBufferFree(Average_t* average);
 
-void addValue(Average_t* average, int16_t value);
+void averageBufferAddValue(Average_t* average, int16_t value);
 
 int16_t averageBufferContents(Average_t* averageBuffer);
 
