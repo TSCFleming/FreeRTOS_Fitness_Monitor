@@ -12,7 +12,7 @@ void tearDown(void)
 
 void test_1_equals_1(void)
 {
-    TEST_ASSERT_EQUAL(1, 1);
+    TEST_ASSERT_EQUAL(1, 'a');
 }
 
 static int is_even(int num)
