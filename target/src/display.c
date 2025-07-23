@@ -26,10 +26,12 @@
 #include "stdlib.h"
 #include "OrbitOLED/OrbitOLEDInterface.h"
 #include "utils/ustdlib.h"
+#include "clock.h"
+
 
 #include "serial_sender.h"
-#include "display_manager.h"
-
+#include "display.h"
+#include "device_state.h"
 
 //********************************************************
 // Constants and static vars
@@ -38,6 +40,8 @@
 #define KM_TO_MILES 62/100 // Multiply by 0.6215 to convert, this should be good enough
 #define MS_TO_KMH 36/10
 #define TIME_UNIT_SCALE 60
+#define FLASH_MESSAGE_TIME 3/2 // seconds
+#define DISPLAY_WIDTH 16
 
 
 /*******************************************
@@ -62,14 +66,14 @@ void displayInit(void)
 // Update the display, called on a loop
 void displayUpdate(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
 {
+
+    if (deviceState.flashTicksLeft > 0) {
+        deviceState.flashTicksLeft--;
+    }
+    
     // Check for flash message override
     if (deviceState.flashTicksLeft != 0) {
-        char* emptyLine = "                ";
-        OLEDStringDraw (emptyLine, 0, 0);
-        displayLine(deviceState.flashMessage, 1, ALIGN_CENTRE);
-        OLEDStringDraw (emptyLine, 0, 2);
-        OLEDStringDraw (emptyLine, 0, 3);
-        return;
+        deviceState.displayMode = DISPLAY_FLASH_MESSAGE;
     }
 
 
@@ -126,6 +130,15 @@ void displayUpdate(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
 
         displayLine(toDraw, 1, ALIGN_CENTRE);
 
+        break;
+    case DISPLAY_FLASH_MESSAGE:
+        char* emptyLine = "                ";
+        OLEDStringDraw (emptyLine, 0, 0);
+        displayLine(deviceState.flashMessage, 1, ALIGN_CENTRE);
+        OLEDStringDraw (emptyLine, 0, 2);
+        OLEDStringDraw (emptyLine, 0, 3);
+        break;
+    case DISPLAY_NUM_STATES:
         break;
     }
 }
@@ -209,5 +222,21 @@ static void displayTime(char* prefix, uint16_t time, uint8_t row, textAlignment_
     }
 
     displayLine(toDraw, row, alignment);
+}
+
+// Flash a message onto the screen, overriding everything else
+void flashMessage(char* toShow, deviceStateInfo_t* deviceState, uint16_t flashMessageDurationSeconds)
+{   
+
+    deviceState->flashTicksLeft =  flashMessageDurationSeconds * RATE_SYSTICK_HZ; // Convert seconds to ticks
+
+    uint8_t i = 0;
+    while (toShow[i] != '\0' && i < MAX_STR_LEN) {
+        (deviceState->flashMessage)[i] = toShow[i];
+
+        i++;
+    }
+
+    deviceState->flashMessage[i] = '\0';
 }
 
