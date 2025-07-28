@@ -23,8 +23,8 @@ void stack_free(Stack_t *stack);
 Stack_t* stack_init(uint8_t size);
 uint32_t stack_pop(Stack_t *stack);
 bool stack_push(Stack_t *stack, uint32_t value);
-uint8_t stack_get_size(Stack_t* stack);
-uint32_t stack_peek(Stack_t* stack);
+uint8_t stack_get_current_size(Stack_t* stack);
+uint32_t stack_peek(Stack_t* stack,uint8_t index);
 
 
 #endif /*STACK_H_*/

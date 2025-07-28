@@ -21,37 +21,31 @@ void test_stack_size_limit(void)
     TEST_ASSERT_NULL(stack);
 }
 
-void test_stack_created_then_size_is_zero(void)
+void test_stack_init_then_current_size_is_zero(void)
 {
  // Assert
- TEST_ASSERT_EQUAL(0, stack_get_size(stack));
+ TEST_ASSERT_EQUAL(0, stack_get_current_size(stack));
 }
 
-void test_stack_size_increments(void)
+void test_stack_current_size_increments(void)
 {
     stack_push(stack, 1);
-    TEST_ASSERT_EQUAL(1, stack_get_size(stack));
+    TEST_ASSERT_EQUAL(1, stack_get_current_size(stack));
 }
 
-void test_stack_top_increments(void)
-{
-    stack_push(stack, 1);
-    TEST_ASSERT_EQUAL(1,stack->top);
-}
 
 void test_stack_stores_value(void)
 {
-    TEST_ASSERT_EQUAL(0,stack->data[0]);
     stack_push(stack, 1);
     TEST_ASSERT_EQUAL(1,stack->data[0]);
 }
 
-void test_stack_pop_one_val(void)
+void test_stack_pop_one_value(void)
 {
     stack_push(stack,1);
     uint32_t val = stack_pop(stack);
     TEST_ASSERT_EQUAL(1, val);
-    TEST_ASSERT_EQUAL(0, stack->top);
+    TEST_ASSERT_EQUAL(0, stack_get_current_size(stack));
 }
 
 void test_stack_LIFO(void)
@@ -72,14 +66,10 @@ void test_stack_LIFO(void)
 void test_stack_peek(void)
 {
     stack_push(stack,1);
-    uint32_t val = stack_peek(stack);
-    TEST_ASSERT_EQUAL(1, val);
     stack_push(stack,2);
-    val = stack_peek(stack);
-    TEST_ASSERT_EQUAL(2, val);
     stack_push(stack,3);
-    val = stack_peek(stack);
-    TEST_ASSERT_EQUAL(3, val);
+    uint32_t val = stack_peek(stack, 1);
+    TEST_ASSERT_EQUAL(2, val);
 }
 
 

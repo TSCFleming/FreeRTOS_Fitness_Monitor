@@ -1,5 +1,6 @@
 ## Activities
 
+*************************************************************************************************
 Read IO - 75Hz
 Reads the ADC and polls the buttons.
 
@@ -29,7 +30,8 @@ any physical steps
 - Modules Used
   ADC_read.h
   button_manager.h
-
+*************************************************************************************************
+*************************************************************************************************
 Read Accelerometer - 200Hz
 Reads accelerometer data.
 
@@ -44,7 +46,9 @@ Reads accelerometer data.
 - Modules Used
   accl_manager.h
   step_counter_main.h ???? FIXME
+*************************************************************************************************
 
+*************************************************************************************************
 Display State - 5Hz
 Displays current device state information.
 
@@ -54,5 +58,5 @@ Displays current device state information.
 
 - Modules Used
   display.h
-
+*************************************************************************************************
 ## TODO

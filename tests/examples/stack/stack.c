@@ -56,16 +56,16 @@ bool stack_push(Stack_t *stack, uint32_t value)
     return true;
 }
 
-uint32_t stack_peek(Stack_t* stack) 
+uint32_t stack_peek(Stack_t* stack,uint8_t index) 
 {
     if (stack != NULL)
     {
-        return stack->data[stack->top - 1];
+        return stack->data[index];
     } else {
         return 0;
     }
 }
-uint8_t stack_get_size(Stack_t* stack) {
+uint8_t stack_get_current_size(Stack_t* stack) {
     if (stack != NULL) {
         return stack->top;
     } else {
