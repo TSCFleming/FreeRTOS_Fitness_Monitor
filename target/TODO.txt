@@ -1,7 +1,5 @@
 ## Activities
 
-- = change this to be its own task
-
 Read IO - 75Hz
 Reads the ADC and polls the buttons.
 
@@ -52,5 +50,9 @@ Displays current device state information.
 
 - Appropriate Requirements Met (v1.0)
   3 The Fitness Monitor should display the current estimates
+
+
+- Modules Used
+  display.h
 
 ## TODO

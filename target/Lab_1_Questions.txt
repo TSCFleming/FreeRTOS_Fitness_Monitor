@@ -1,0 +1,6 @@
+Source code located in target/Source
+Developer documentation is in the /docs folder -> includes requirements and architecture decisions. Also comments throughout the files.
+The build is controlled by the CMakeLists files on each level of the directory
+To add new files to the fitness monitor build, need to change the makefile on the /src level
+Using the makefile in the /target directory, libraries are added to the build. These include tivaware, freertos, and orbitOLED
+In the /tests subdirectory there are multiple testing suites set up to test functionality of different modules to be added in the fitness monitor
