@@ -2,13 +2,41 @@
 #include "accelerometer.h"
 #include "device_state.h"
 #include "math.h"
+#include "average.h"
+
+
+#define BUFFER_SIZE 25
 
 void updateStepLogic(deviceStateInfo_t* deviceState, unsigned long currentTick)
 {
     static uint8_t stepHigh = false;
+    static bool initBuffer = false;
+
+    static Average_t* averageAccBufferx;
+    static Average_t* averageAccBuffery;
+    static Average_t* averageAccBufferz;
     vector3_t acc = accelerometerGet();
 
-    uint16_t combined = sqrt(acc.x*acc.x + acc.y*acc.y + acc.z*acc.z);
+    if (!initBuffer) {
+        averageAccBufferx = averageBufferInit(BUFFER_SIZE);
+        averageAccBuffery = averageBufferInit(BUFFER_SIZE);
+        averageAccBufferz = averageBufferInit(BUFFER_SIZE);
+        initBuffer = true;
+    }
+
+    //TODO rename
+    averageBufferAddValue(averageAccBufferx, acc.x);
+    averageBufferAddValue(averageAccBuffery, acc.y);
+    averageBufferAddValue(averageAccBufferz, acc.z);
+
+    uint16_t bufferedx =  averageBufferContents(averageAccBufferx);
+    uint16_t bufferedy =  averageBufferContents(averageAccBuffery);
+    uint16_t bufferedz =  averageBufferContents(averageAccBufferz);
+    uint16_t combined = sqrt(
+        (bufferedx * bufferedx) +
+        (bufferedy * bufferedy) +
+        (bufferedz * bufferedz)
+    );
 
     if (combined >= STEP_THRESHOLD_HIGH && stepHigh == false) {
         stepHigh = true;

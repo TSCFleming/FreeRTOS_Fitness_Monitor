@@ -10,6 +10,7 @@ add_tiva_executable(fitness-tracker
     switches.c
     clock.c
     step_logic.c
+    average.c
 )
 target_compile_options(fitness-tracker PRIVATE -Wall)
 target_link_libraries(fitness-tracker PRIVATE tivaware OrbitOLED m)

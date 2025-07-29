@@ -6,12 +6,12 @@ static Average_t* runningAverage;
 
 void setUp(void)
 {
-    runningAverage = initAverage(DEFAULT_BUFFER_SIZE);
+    runningAverage = averageBufferInit(DEFAULT_BUFFER_SIZE);
 }
 
 void tearDown(void)
 {
-    freeAverage(runningAverage);
+    averageBufferFree(runningAverage);
 }
 
 
@@ -22,16 +22,16 @@ void test_average_initialises_average(void)
 
 void test_add_one_value(void)
 {
-    addValue(runningAverage, 1);
+    averageBufferAddValue(runningAverage, 1);
     TEST_ASSERT_EQUAL(runningAverage->data[runningAverage->writePointer-1], 1);
 
 }
 
 void test_returns_average(void)
 {
-    addValue(runningAverage, 1);
-    addValue(runningAverage, 2);
-    addValue(runningAverage, 3);
+    averageBufferAddValue(runningAverage, 1);
+    averageBufferAddValue(runningAverage, 2);
+    averageBufferAddValue(runningAverage, 3);
 
     int16_t average = averageBufferContents(runningAverage);
 
@@ -41,10 +41,10 @@ void test_returns_average(void)
 
 void test_overwrite_first_value(void)
 {
-    addValue(runningAverage, 1);
-    addValue(runningAverage, 1);
-    addValue(runningAverage, 1);
-    addValue(runningAverage, 2);
+    averageBufferAddValue(runningAverage, 1);
+    averageBufferAddValue(runningAverage, 1);
+    averageBufferAddValue(runningAverage, 1);
+    averageBufferAddValue(runningAverage, 2);
 
     TEST_ASSERT_EQUAL(runningAverage->data[0], 2);
 }
@@ -74,9 +74,9 @@ void test_empty_buffer_average(void)
 
 void test_overflow_handling(void)
 {
-    addValue(runningAverage, INT16_MAX);
-    addValue(runningAverage, INT16_MAX);
-    addValue(runningAverage, INT16_MAX);
+    averageBufferAddValue(runningAverage, INT16_MAX);
+    averageBufferAddValue(runningAverage, INT16_MAX);
+    averageBufferAddValue(runningAverage, INT16_MAX);
     
     int16_t average = averageBufferContents(runningAverage);
     TEST_ASSERT_EQUAL(average, INT16_MAX);
@@ -85,9 +85,9 @@ void test_overflow_handling(void)
 
 void test_negative_values(void)
 {
-    addValue(runningAverage, -1);
-    addValue(runningAverage, -2);
-    addValue(runningAverage, -3);
+    averageBufferAddValue(runningAverage, -1);
+    averageBufferAddValue(runningAverage, -2);
+    averageBufferAddValue(runningAverage, -3);
 
     int16_t average = averageBufferContents(runningAverage);
     TEST_ASSERT_EQUAL(average, -2);
@@ -95,9 +95,9 @@ void test_negative_values(void)
 
 void test_mixed_values(void)
 {
-    addValue(runningAverage, -1);
-    addValue(runningAverage, 0);
-    addValue(runningAverage, 1);
+    averageBufferAddValue(runningAverage, -1);
+    averageBufferAddValue(runningAverage, 0);
+    averageBufferAddValue(runningAverage, 1);
 
     int16_t average = averageBufferContents(runningAverage);
     TEST_ASSERT_EQUAL(average, 0);
@@ -106,9 +106,9 @@ void test_mixed_values(void)
 
 void test_overflow_handling_negative(void)
 {
-    addValue(runningAverage, INT16_MIN);
-    addValue(runningAverage, INT16_MIN);
-    addValue(runningAverage, INT16_MIN);
+    averageBufferAddValue(runningAverage, INT16_MIN);
+    averageBufferAddValue(runningAverage, INT16_MIN);
+    averageBufferAddValue(runningAverage, INT16_MIN);
     
     int16_t average = averageBufferContents(runningAverage);
     TEST_ASSERT_EQUAL(average, INT16_MIN);
