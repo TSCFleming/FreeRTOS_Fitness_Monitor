@@ -32,6 +32,9 @@
 #include "ADC_read.h"
 #include "clock.h"
 #include "accelerometer.h"
+#include "freeFreeRTOS.h"
+#include "task.h"
+
 
 #ifdef SERIAL_PLOTTING_ENABLED
 #include "serial_sender.h"
@@ -58,57 +61,41 @@
 #define TARGET_DISTANCE_DEFAULT 1000
 
 
+typedef struct {
+    deviceStateInfo_t  deviceState;
+    unsigned long lastIoProcess;
+    unsigned long lastAcclProcess;
+    unsigned long lastDisplayProcess;
+#ifdef SERIAL_PLOTTING_ENABLED
+    unsigned long* lastSerialProcess;
+#endif
+} SuperLoopArgs_t;
 
-/*******************************************
- *      Globals
- *******************************************/
-deviceStateInfo_t deviceState; // Stored as one global so it can be accessed by other helper libs within this main module
+/**********************************************************
+ * Function Definitions
+ **********************************************************/
 
+//TODO add LED blinking to assert failure
+void vAssertCalled( const char * pcFile, unsigned long ulLine ) {
+    (void)pcFile; // unused
+    (void)ulLine; // unused
+    while (true);
+   }
+   
 
-
-
-
-/***********************************************************
- * Main Loop
- ***********************************************************/
-
-int main(void)
-{
-    unsigned long lastIoProcess= 0;
-    unsigned long lastAcclProcess = 0;
-    unsigned long lastDisplayProcess = 0;
-
+void superloop(void* args) {
+    // Variable declarations
+    SuperLoopArgs_t* loopArgs = (SuperLoopArgs_t*) args;
+    deviceStateInfo_t deviceState = loopArgs->deviceState;
+    unsigned long lastIoProcess = loopArgs->lastIoProcess;
+    unsigned long lastAcclProcess = loopArgs->lastAcclProcess;
+    unsigned long lastDisplayProcess = loopArgs->lastDisplayProcess;
     #ifdef SERIAL_PLOTTING_ENABLED
-    unsigned long lastSerialProcess = 0;
-    #endif // SERIAL_PLOTTING_ENABLED
+    unsigned long* lastSerialProcess = loopArgs->lastSerialProcess;
+    #endif
 
-
-    // Device state
-    // Omnibus struct that holds loads of info about the device's current state, so it can be updated from any function
-    deviceState.displayMode = DISPLAY_STEPS;
-    deviceState.stepsTaken = 0;
-    deviceState.currentGoal = TARGET_DISTANCE_DEFAULT;
-    deviceState.debugMode = false;
-    deviceState.displayUnits= UNITS_SI;
-    deviceState.workoutStartTick = 0;
-    deviceState.flashTicksLeft = 0;
-    deviceState.flashMessage = calloc(MAX_STR_LEN + 1, sizeof(char));
-
-    // Init libs
-    clockInit();
-    displayInit();
-    userInputInit();
-    accelerometerInit();
-
-
-    #ifdef SERIAL_PLOTTING_ENABLED
-    SerialInit ();
-    #endif // SERIAL_PLOTTING_ENABLED
-
-
-    while(1)
-    {
-        unsigned long currentTick = readCurrentTick();
+while(1) {
+    unsigned long currentTick = readCurrentTick();
 
         // Poll the buttons and potentiometer
         if (lastIoProcess + RATE_SYSTICK_HZ/RATE_IO_HZ < currentTick) {
@@ -162,6 +149,61 @@ int main(void)
         }
         #endif // SERIAL_PLOTTING_ENABLED
     }
+}
+   
+
+/***********************************************************
+ * Main Loop
+ ***********************************************************/
+
+int main(void)
+{
+    deviceStateInfo_t deviceState;
+    unsigned long lastIoProcess= 0;
+    unsigned long lastAcclProcess = 0;
+    unsigned long lastDisplayProcess = 0;
+
+    #ifdef SERIAL_PLOTTING_ENABLED
+    unsigned long lastSerialProcess = 0;
+    #endif // SERIAL_PLOTTING_ENABLED
+
+
+    // Device state
+    // Omnibus struct that holds loads of info about the device's current state, so it can be updated from any function
+    deviceState.displayMode = DISPLAY_STEPS;
+    deviceState.stepsTaken = 0;
+    deviceState.currentGoal = TARGET_DISTANCE_DEFAULT;
+    deviceState.debugMode = false;
+    deviceState.displayUnits= UNITS_SI;
+    deviceState.workoutStartTick = 0;
+    deviceState.flashTicksLeft = 0;
+    deviceState.flashMessage = calloc(MAX_STR_LEN + 1, sizeof(char));
+
+    // Init libs
+    clockInit();
+    displayInit();
+    userInputInit();
+    accelerometerInit();
+
+
+    #ifdef SERIAL_PLOTTING_ENABLED
+    SerialInit ();
+    #endif // SERIAL_PLOTTING_ENABLED
+
+
+    SuperLoopArgs_t superLoopVars = {
+        .deviceState = deviceState,
+        .lastIoProcess = lastIoProcess,
+        .lastAcclProcess = lastAcclProcess,
+        .lastDisplayProcess = lastDisplayProcess,
+    #ifdef SERIAL_PLOTTING_ENABLED
+        .lastSerialProcess = &lastSerialProcess,
+    #endif
+    };
+
+    xTaskCreate(&superloop, "superloop", 512, &superLoopVars, 1, NULL);
+    vTaskStartScheduler();
+    return 0; // Should never reach here
 
 }
 
