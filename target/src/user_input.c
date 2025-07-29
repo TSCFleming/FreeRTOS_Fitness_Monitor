@@ -58,14 +58,18 @@ static void checkScreenState(deviceStateInfo_t* deviceStateInfo)
 {
     // Changing screens
     if (checkButton(LEFT) == PUSHED) {
-        deviceStateInfo -> displayMode = (deviceStateInfo -> displayMode + 1) % DISPLAY_NUM_STATES;      //flicker when pressing button
+        if (deviceStateInfo -> displayMode < DISPLAY_SET_GOAL) {
+            deviceStateInfo -> displayMode++;
+        } else {
+        deviceStateInfo -> displayMode = DISPLAY_STEPS;
+        }     
 
     } else if (checkButton(RIGHT) == PUSHED) {
         // Can't use mod, as enums behave like an unsigned int, so (0-1)%n != n-1
         if (deviceStateInfo -> displayMode > 0) {
             deviceStateInfo -> displayMode--;
         } else {
-            deviceStateInfo -> displayMode = DISPLAY_NUM_STATES - 1;
+            deviceStateInfo -> displayMode = DISPLAY_SET_GOAL;
         }
     }
 }
