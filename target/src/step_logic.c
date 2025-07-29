@@ -5,7 +5,7 @@
 #include "average.h"
 
 
-#define BUFFER_SIZE 20
+#define BUFFER_SIZE 25
 
 void updateStepLogic(deviceStateInfo_t* deviceState, unsigned long currentTick)
 {
