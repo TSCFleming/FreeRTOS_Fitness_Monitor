@@ -16,19 +16,19 @@
 
 Stack_t* stack_init(uint8_t size)
 {
-    if (size == 0 || size > UINT8_MAX) {
+    if (size <= 0) {
         return NULL; // Invalid size
     }
     
     Stack_t* stack = calloc(1, sizeof(Stack_t));
-    stack->data = (int32_t *)calloc(sizeof(int32_t), size);
+    stack->data = (uint32_t *)calloc(sizeof(uint32_t), size);
     stack->size = size;
     stack->top = 0; // Stack is initially empty
 
     return stack;
 }
 
-int32_t stack_pop(Stack_t *stack)
+uint32_t stack_pop(Stack_t *stack)
 {   
     if (stack == NULL || stack->top == 0){
         return 0;
@@ -36,6 +36,7 @@ int32_t stack_pop(Stack_t *stack)
     stack->top--;
     return stack->data[stack->top];
 }
+
 void stack_free(Stack_t *stack)
 {
     if (stack != NULL)
@@ -45,7 +46,7 @@ void stack_free(Stack_t *stack)
     }
 
 }
-bool stack_push(Stack_t *stack, int32_t value)
+bool stack_push(Stack_t *stack, uint32_t value)
 {
     if (stack->top >= stack->size) {
         return false;
@@ -55,6 +56,21 @@ bool stack_push(Stack_t *stack, int32_t value)
     return true;
 }
 
-
-uint8_t stack_get_size(Stack_t* stack) {return stack->top;};
+uint32_t stack_peek(Stack_t* stack,uint8_t index) 
+{
+    if (stack != NULL)
+    {
+        return stack->data[index];
+    } else {
+        return 0;
+    }
+}
+uint8_t stack_get_current_size(Stack_t* stack) {
+    if (stack != NULL) {
+        return stack->top;
+    } else {
+        return 0;
+    }
+    
+};
 
