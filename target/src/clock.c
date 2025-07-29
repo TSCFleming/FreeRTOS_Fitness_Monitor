@@ -16,47 +16,22 @@
 #include "stdlib.h"
 #include "utils/ustdlib.h"
 #include "math.h"
+#include "FreeRTOS.h"
+#include "task.h"
 
-
-
-unsigned long ticksElapsed = 0;
-static void initSysTick (void);   
 
 /***********************************************************
  * Initialisation functions
  ***********************************************************/
-void SysTickIntHandler (void)
-{
-    ticksElapsed++;
-}
 
 
 
 void clockInit (void)
 {
     // Set the clock rate to 20 MHz
-    SysCtlClockSet (SYSCTL_SYSDIV_10 | SYSCTL_USE_PLL | SYSCTL_OSC_MAIN |
+    SysCtlClockSet (SYSCTL_SYSDIV_2_5 | SYSCTL_USE_PLL | SYSCTL_OSC_MAIN |
                    SYSCTL_XTAL_16MHZ);
-
-    initSysTick();
 }
-
-
-
-static void initSysTick (void)
-{
-    // Set up the period for the SysTick timer.  The SysTick timer period is
-    // set as a function of the system clock.
-    SysTickPeriodSet (SysCtlClockGet () / RATE_SYSTICK_HZ);
-    //
-    // Register the interrupt handler
-    SysTickIntRegister (SysTickIntHandler);
-    //
-    // Enable interrupt and device
-    SysTickIntEnable ();
-    SysTickEnable ();
-}
-
 
 
 /***********************************************************
@@ -65,9 +40,5 @@ static void initSysTick (void)
 // Read the current systick value, without mangling the data
 unsigned long readCurrentTick(void)
 {
-    unsigned long currentTick;
-    SysTickIntDisable();
-    currentTick = ticksElapsed;
-    SysTickIntEnable();
-    return currentTick;
+    return xTaskGetTickCount();
 }
