@@ -78,9 +78,9 @@ static void checkDebugMode(deviceState_t* deviceState)
 {
     // Enable/Disable test mode
     if (isSwitchUp()) {
-        deviceStateInfo -> debugMode = true;
-    } else if (!deviceStateInfo -> debugModeSerial) {
-        deviceStateInfo -> debugMode = false;
+        deviceState -> debugMode = true;
+    } else if (!deviceState -> debugModeSerial) {
+        deviceState -> debugMode = false;
     }
 }
 

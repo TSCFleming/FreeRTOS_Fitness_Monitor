@@ -45,38 +45,42 @@ void displayInit(void)
 
 
 // Update the display, called on a loop
-void displayUpdate(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
+void displayUpdate(deviceState_t* deviceState, uint16_t secondsElapsed)
 {
+    static uint32_t flashTicksLeft = 0;
+    static bool flashTicksInit = false;
 
-    if (deviceState.flashTicksLeft > 0) {
-        deviceState.flashTicksLeft--;
+    if ((deviceState->displayMode == DISPLAY_FLASH_MESSAGE) && (!flashTicksInit)) {
+        flashTicksInit = true;
+        flashTicksLeft = FLASH_MESSAGE_TIME;
+    }
+    if (flashTicksInit){
+        if (flashTicksLeft > 0) {
+            flashTicksLeft--;
+        } else  {
+            flashTicksInit = false;
+            deviceState->displayMode = deviceState->previousDisplayMode;
+        }
     }
     
-    // Check for flash message override
-    if (deviceState.flashTicksLeft != 0) {
-        deviceState.displayMode = DISPLAY_FLASH_MESSAGE;
-    }
 
 
+    char toDraw[display_width + 1]; // Must be one character longer 
     uint32_t mTravelled = 0; // TODO: If I put this inside the case statement it won't compile. Work out why!
     
-
-    // Display the step/distance preview
-    char toDraw[display_width + 1]; // Must be one character longer to account for EOFs
-
-    switch (deviceState.displayMode) {
+    switch (deviceState->displayMode) {
     case DISPLAY_STEPS:
         displayLine("", 0, ALIGN_CENTRE); // Clear the top line
-        if (deviceState.displayUnits == UNITS_SI) {
-            displayValue("", "steps", deviceState.stepsTaken, 1, ALIGN_CENTRE, false);
+        if (deviceState->displayUnits == UNITS_SI) {
+            displayValue("", "steps", deviceState->stepsTaken, 1, ALIGN_CENTRE, false);
         } else {
-            displayValue("", "% of goal", deviceState.stepsTaken * 100 / deviceState.currentGoal, 1, ALIGN_CENTRE, false);
+            displayValue("", "% of goal", deviceState->stepsTaken * 100 / deviceState->currentGoal, 1, ALIGN_CENTRE, false);
         }
         displayTime("Time:", secondsElapsed, 2, ALIGN_CENTRE);
         break;
     case DISPLAY_DISTANCE:
         displayTime("Time:", secondsElapsed, 1, ALIGN_CENTRE);
-        mTravelled = deviceState.stepsTaken * M_PER_STEP;
+        mTravelled = deviceState->stepsTaken * M_PER_STEP;
 
         // Protection against division by zero
         uint16_t speed;
@@ -86,7 +90,7 @@ void displayUpdate(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
             speed = mTravelled * MS_TO_KMH; // if zero seconds elapsed, act as if it's at least one
         }
 
-        if (deviceState.displayUnits == UNITS_SI) {
+        if (deviceState->displayUnits == UNITS_SI) {
             displayValue("Dist:", "km", mTravelled, 0, ALIGN_CENTRE, true);
             displayValue("Speed", "kph", speed, 2, ALIGN_CENTRE, false);
         } else {
@@ -97,11 +101,12 @@ void displayUpdate(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
         break;
     case DISPLAY_SET_GOAL:
         displayLine("Set goal:", 0, ALIGN_CENTRE);
-        displayValue("Current:", "", deviceState.currentGoal, 2, ALIGN_CENTRE, false);
+        displayValue("Current:", "", deviceState->currentGoal, 2, ALIGN_CENTRE, false);
 
-        
-        uint16_t distance = deviceState.newGoal * M_PER_STEP;
-        if (deviceState.displayUnits != UNITS_SI) {
+        // Display the step/distance preview
+        char toDraw[DISPLAY_WIDTH+1]; // Must be one character longer to account for EOFs
+        uint16_t distance = deviceState->newGoal * M_PER_STEP;
+        if (deviceState->displayUnits != UNITS_SI) {
             distance = distance * KM_TO_MILES;
         }
 
@@ -116,6 +121,7 @@ void displayUpdate(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
 
         break;
     case DISPLAY_FLASH_MESSAGE:
+        
         char* emptyLine = "                ";
         display_hal_draw_string (emptyLine, 0, 0);
         displayLine(deviceState.flashMessage, 1, ALIGN_CENTRE);
@@ -209,10 +215,10 @@ static void displayTime(char* prefix, uint16_t time, uint8_t row, textAlignment_
 }
 
 // Flash a message onto the screen, overriding everything else
-void flashMessage(char* toShow, deviceStateInfo_t* deviceState, uint16_t flashMessageDurationSeconds)
+void flashMessage(char* toShow, deviceState_t* deviceState, uint16_t flashMessageDurationSeconds)
 {   
 
-    deviceState->flashTicksLeft =  flashMessageDurationSeconds * RATE_SYSTICK_HZ; // Convert seconds to ticks
+    // deviceState->flashTicksLeft =  flashMessageDurationSeconds * RATE_SYSTICK_HZ; // Convert seconds to ticks
 
     uint8_t i = 0;
     while (toShow[i] != '\0' && i < MAX_STR_LEN) {
