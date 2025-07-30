@@ -50,7 +50,7 @@ void tearDown(void)
     OLEDStringDraw_fake.custom_fake = NULL;
 }
 
-deviceStateInfo_t exampleState = {
+deviceState_t exampleState = {
     .displayMode = DISPLAY_STEPS,
     .displayUnits = UNITS_SI,
     .stepsTaken = 123,
@@ -67,14 +67,14 @@ void test_displayInit_calls_OLEDInitialise(void)
 
 void test_displayUpdate_draws_string(void)
 {
-    deviceStateInfo_t state = exampleState;
+    deviceState_t state = exampleState;
     displayUpdate(state, 42);
     TEST_ASSERT_TRUE(OLEDStringDraw_fake.call_count > 0);
 }
 
 void test_displayUpdate_draws_steps(void)
 {
-    deviceStateInfo_t state = exampleState;
+    deviceState_t state = exampleState;
     state.displayMode = DISPLAY_STEPS;
     state.stepsTaken = 321;
     state.currentGoal = 400;
@@ -90,7 +90,7 @@ void test_displayUpdate_draws_steps(void)
 
 void test_displayUpdate_draws_goal(void)
 {
-    deviceStateInfo_t state = exampleState;
+    deviceState_t state = exampleState;
     state.displayMode = DISPLAY_SET_GOAL;
     state.newGoal = 999;
     displayUpdate(state, 0);
@@ -104,7 +104,7 @@ void test_displayUpdate_draws_goal(void)
 
 void test_displayUpdate_distance_si(void)
 {
-    deviceStateInfo_t state = exampleState;
+    deviceState_t state = exampleState;
     state.displayMode = DISPLAY_DISTANCE;
     state.displayUnits = UNITS_SI;
     state.stepsTaken = 1000;
@@ -118,7 +118,7 @@ void test_displayUpdate_distance_si(void)
 
 void test_displayUpdate_distance_imperial(void)
 {
-    deviceStateInfo_t state = exampleState;
+    deviceState_t state = exampleState;
     state.displayMode = DISPLAY_DISTANCE;
     state.displayUnits = UNITS_ALTERNATE;
     state.stepsTaken = 1000;
@@ -132,7 +132,7 @@ void test_displayUpdate_distance_imperial(void)
 
 void test_displayUpdate_time_under_hour(void)
 {
-    deviceStateInfo_t state = exampleState;
+    deviceState_t state = exampleState;
     state.displayMode = DISPLAY_STEPS;
     displayUpdate(state, 59);
     bool found_time = false;
@@ -144,7 +144,7 @@ void test_displayUpdate_time_under_hour(void)
 
 void test_displayUpdate_time_over_hour(void)
 {
-    deviceStateInfo_t state = exampleState;
+    deviceState_t state = exampleState;
     state.displayMode = DISPLAY_STEPS;
     displayUpdate(state, 3665);
     bool found_time = false;

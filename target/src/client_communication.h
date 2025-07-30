@@ -45,9 +45,9 @@ typedef enum {
     CMD_UNKNOWN
 } FmCommand_t;
 
-void pollClientCommunication(deviceStateInfo_t* deviceState);
+void pollClientCommunication(deviceState_t* deviceState);
 
-char* clientGetResponseJSON(char* clientMsg, deviceStateInfo_t* deviceState);
+char* clientGetResponseJSON(char* clientMsg, deviceState_t* deviceState);
 
 
 // Functions are public for testing purposes
@@ -61,14 +61,14 @@ char* getDisplayModeFromState(displayMode_t displayMode);
 
 char* getOperatingModeFromState(bool debugMode);
 
-deviceStateStrings_t initDeviceStateStringObject(deviceStateInfo_t* deviceState);
+deviceStateStrings_t initDeviceStateStringObject(deviceState_t* deviceState);
 
-bool getQueriedJSON(deviceStateInfo_t* deviceState, QueryType_t query, char jsonBuffer[JSON_BUFFER_SIZE], uint16_t* jsonBufferOffset);
+bool getQueriedJSON(deviceState_t* deviceState, QueryType_t query, char jsonBuffer[JSON_BUFFER_SIZE], uint16_t* jsonBufferOffset);
 
-const char* processClientCommand(const char* clientMsg, deviceStateInfo_t* deviceState, char* jsonBuffer, uint16_t* offset);
+const char* processClientCommand(const char* clientMsg, deviceState_t* deviceState, char* jsonBuffer, uint16_t* offset);
 
-const char* handleTestCommand(const char* command, deviceStateInfo_t* state);
+const char* handleTestCommand(const char* command, deviceState_t* state);
 
-const char* handleFmCommand(const char* command, deviceStateInfo_t* state, char* buffer, uint16_t* offset);
+const char* handleFmCommand(const char* command, deviceState_t* state, char* buffer, uint16_t* offset);
 
 #endif
