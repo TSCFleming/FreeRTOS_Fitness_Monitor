@@ -33,8 +33,8 @@ typedef enum {
 
 
 void displayInit(void); // Initalize the display
-void displayUpdate(deviceStateInfo_t deviceState, uint16_t secondsElapsed); // Update the display, given the device's state and the length of the current workout
-void flashMessage(char* toShow, deviceStateInfo_t* deviceState, uint16_t flashMessageDurationSeconds);
+void displayUpdate(deviceState_t* deviceState, uint16_t secondsElapsed);
+void flashMessage(char* toShow, deviceState_t* deviceState, uint16_t flashMessageDurationSeconds);
 
 
 #endif /* DISPLAY_MANAGER_H_ */

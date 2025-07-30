@@ -7,7 +7,7 @@
 
 #define BUFFER_SIZE 20
 
-void updateStepLogic(deviceStateInfo_t* deviceState, unsigned long currentTick)
+void updateStepLogic(deviceState_t* deviceState, unsigned long currentTick)
 {
     static uint8_t stepHigh = false;
     static bool initBuffer = false;
@@ -24,7 +24,7 @@ void updateStepLogic(deviceStateInfo_t* deviceState, unsigned long currentTick)
         initBuffer = true;
     }
 
-    //TODO rename
+
     averageBufferAddValue(averageAccBufferx, acc.x);
     averageBufferAddValue(averageAccBuffery, acc.y);
     averageBufferAddValue(averageAccBufferz, acc.z);
@@ -43,8 +43,15 @@ void updateStepLogic(deviceStateInfo_t* deviceState, unsigned long currentTick)
         deviceState->stepsTaken++;
 
         // flash a message if the user has reached their goal
-        if (deviceState->stepsTaken == deviceState->currentGoal && deviceState->flashTicksLeft == 0) {
-            // flashMessage("Goal reached!", &deviceState, displayUpdateHz * FLASH_MESSAGE_TIME); FIXME!!
+
+        if ((deviceState->stepsTaken == deviceState->currentGoal) && (!deviceState->goalReached)) {
+        //     // flashMessage("Goal reached!", &deviceState, displayUpdateHz * FLASH_MESSAGE_TIME); FIXME!!
+            if (deviceState->displayMode != DISPLAY_FLASH_MESSAGE) {
+                deviceState->previousDisplayMode = deviceState->displayMode;
+            }
+            deviceState->displayMode = DISPLAY_FLASH_MESSAGE;
+            deviceState->flashMessage = "Goal reached!!";
+            deviceState->goalReached = true;
         }
 
     } else if (combined <= STEP_THRESHOLD_LOW) {

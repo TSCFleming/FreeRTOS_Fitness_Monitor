@@ -6,7 +6,7 @@
 DEFINE_FFF_GLOBALS;
 
 
-deviceStateInfo_t state;
+deviceState_t state;
 
 
 void assert_f1_called_before_f2(void* f1, void* f2)
@@ -54,7 +54,7 @@ void tearDown(void)
 void test_client_communication_get_operating_state_returns_correct_string(void)
 {
     // Arrange
-    deviceStateInfo_t state;
+    deviceState_t state;
     state.debugMode = true;
 
     // Act

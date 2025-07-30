@@ -44,20 +44,20 @@ typedef struct {
     uint32_t newGoal;           // Value from the potentiometer, processed to give a new goal
     
     bool debugModeSerial;
+    bool goalReached;
     bool debugMode;             // Is enable/disable debug functionality
     displayMode_t displayMode;
     displayUnits_t displayUnits;
     displayUnits_t distanceUnits;
     uint32_t millisSinceLastReset;
     unsigned long workoutStartTick;
-    
-
-    // For displaying temporary messages over the top of everything else
+    displayMode_t previousDisplayMode;
+    // For displaying temporary     messages over the top of everything else
     char *flashMessage;
-    unsigned long flashTicksLeft;
-} deviceStateInfo_t;
+
+} deviceState_t;
 
 
-void initDeviceState(deviceStateInfo_t* deviceState);
+void initDeviceState(deviceState_t* deviceState);
 
 #endif /* DEVICE_STATE_H_ */

@@ -4,4 +4,4 @@
 #define FFF_DEVICE_STATE_FAKES_LIST(FUNC) \
     FUNC(initDeviceState)               \
 
-DECLARE_FAKE_VOID_FUNC(initDeviceState, deviceStateInfo_t*);
+DECLARE_FAKE_VOID_FUNC(initDeviceState, deviceState_t*);

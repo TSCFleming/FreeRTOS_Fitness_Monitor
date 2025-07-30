@@ -27,7 +27,7 @@
 /*******************************************
  *      Public functions
  *******************************************/
-void pollClientCommunication(deviceStateInfo_t* deviceState)
+void pollClientCommunication(deviceState_t* deviceState)
 {
     char receiveStr[MAX_SERIAL_STR_LEN + 1];
     
@@ -39,7 +39,7 @@ void pollClientCommunication(deviceStateInfo_t* deviceState)
 }
 
 
-char* clientGetResponseJSON(char* clientMsg, deviceStateInfo_t* deviceState)
+char* clientGetResponseJSON(char* clientMsg, deviceState_t* deviceState)
 {
     static char jsonBuffer[JSON_BUFFER_SIZE];
     uint16_t jsonBufferOffset = 0;
@@ -61,7 +61,7 @@ char* clientGetResponseJSON(char* clientMsg, deviceStateInfo_t* deviceState)
  *******************************************/
 static bool isValidNumber(const char* str);
  
-const char* processClientCommand(const char* clientMsg, deviceStateInfo_t* deviceState, char* jsonBuffer, uint16_t* offset)
+const char* processClientCommand(const char* clientMsg, deviceState_t* deviceState, char* jsonBuffer, uint16_t* offset)
 {
     if (strncmp(clientMsg, "fm!test", STR_LEN_OF_FMTEST_EXCLAIMATION) == 0) {
         return handleTestCommand(clientMsg + STR_LEN_OF_FMTEST_EXCLAIMATION, deviceState);
@@ -89,7 +89,7 @@ FmCommand_t parseFmCommand(const char* command) {
     return CMD_UNKNOWN;
 }
 
-const char* handleFmCommand(const char* command, deviceStateInfo_t* state, char* buffer, uint16_t* offset)
+const char* handleFmCommand(const char* command, deviceState_t* state, char* buffer, uint16_t* offset)
 {
     switch (parseFmCommand(command)) {
         case CMD_DISTANCE_SCREEN:
@@ -157,7 +157,7 @@ static bool isValidNumber(const char* str)
     return true;
 }
 
-const char* handleTestCommand(const char* command, deviceStateInfo_t* state)
+const char* handleTestCommand(const char* command, deviceState_t* state)
 {
     if ((strncmp(command, "steps=", STR_LEN_OF_STEPS_EQUALS) == EQUIVALENT_STR) && (state->debugMode)) {
         if (!isValidNumber(command + STR_LEN_OF_STEPS_EQUALS)) {
@@ -169,7 +169,7 @@ const char* handleTestCommand(const char* command, deviceStateInfo_t* state)
     return "error";
 }
 
-bool getQueriedJSON(deviceStateInfo_t* deviceState, QueryType_t query, char jsonBuffer[JSON_BUFFER_SIZE], uint16_t* jsonBufferOffset)
+bool getQueriedJSON(deviceState_t* deviceState, QueryType_t query, char jsonBuffer[JSON_BUFFER_SIZE], uint16_t* jsonBufferOffset)
 {
 
     deviceStateStrings_t deviceStateStrings = initDeviceStateStringObject(deviceState);
@@ -203,7 +203,7 @@ bool getQueriedJSON(deviceStateInfo_t* deviceState, QueryType_t query, char json
     return true;
 }
 
-deviceStateStrings_t initDeviceStateStringObject(deviceStateInfo_t* deviceState)
+deviceStateStrings_t initDeviceStateStringObject(deviceState_t* deviceState)
 {
     deviceStateStrings_t deviceStateStrings;
     snprintf(deviceStateStrings.stepsTaken, MAX_STR_LEN_JSON_DATA, "%lu", deviceState->stepsTaken);
