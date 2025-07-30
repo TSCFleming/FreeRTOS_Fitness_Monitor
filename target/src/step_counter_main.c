@@ -62,7 +62,7 @@
 
 
 typedef struct {
-    deviceStateInfo_t  deviceState;
+    deviceState_t  deviceState;
     unsigned long lastIoProcess;
     unsigned long lastAcclProcess;
     unsigned long lastDisplayProcess;
@@ -86,7 +86,7 @@ void vAssertCalled( const char * pcFile, unsigned long ulLine ) {
 void superloop(void* args) {
     // Variable declarations
     SuperLoopArgs_t* loopArgs = (SuperLoopArgs_t*) args;
-    deviceStateInfo_t deviceState = loopArgs->deviceState;
+    deviceState_t deviceState = loopArgs->deviceState;
     unsigned long lastIoProcess = loopArgs->lastIoProcess;
     unsigned long lastAcclProcess = loopArgs->lastAcclProcess;
     unsigned long lastDisplayProcess = loopArgs->lastDisplayProcess;
@@ -113,7 +113,7 @@ while(1) {
         if (lastDisplayProcess + RATE_SYSTICK_HZ/RATE_DISPLAY_UPDATE_HZ < currentTick) {
             lastDisplayProcess = currentTick;
             uint16_t secondsElapsed = (currentTick - deviceState.workoutStartTick)/RATE_SYSTICK_HZ;
-            displayUpdate(deviceState, secondsElapsed);
+            displayUpdate(&deviceState, secondsElapsed);
         }
 
         // Send to USB via serial
@@ -158,7 +158,7 @@ while(1) {
 
 int main(void)
 {
-    deviceStateInfo_t deviceState;
+    deviceState_t deviceState;
     unsigned long lastIoProcess= 0;
     unsigned long lastAcclProcess = 0;
     unsigned long lastDisplayProcess = 0;
@@ -176,7 +176,6 @@ int main(void)
     deviceState.debugMode = false;
     deviceState.displayUnits= UNITS_SI;
     deviceState.workoutStartTick = 0;
-    deviceState.flashTicksLeft = 0;
     deviceState.flashMessage = calloc(MAX_STR_LEN + 1, sizeof(char));
 
     // Init libs

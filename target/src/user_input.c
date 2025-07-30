@@ -37,12 +37,12 @@ static bool allowLongPress = true;
 //********************************************************
 // Function Declarations
 //********************************************************
-static void checkScreenState(deviceStateInfo_t* deviceStateInfo);
-static void checkDebugMode(deviceStateInfo_t* deviceStateInfo);
-static void manualStepUpdate(deviceStateInfo_t* deviceStateInfo);
-static void checkUnitChange(deviceStateInfo_t* deviceStateInfo);
-static void checkGoalUpdate(deviceStateInfo_t* deviceStateInfo);
-static void updateStepGoal(deviceStateInfo_t* deviceStateInfo);
+static void checkScreenState(deviceState_t* deviceState);
+static void checkDebugMode(deviceState_t* deviceState);
+static void manualStepUpdate(deviceState_t* deviceState);
+static void checkUnitChange(deviceState_t* deviceState);
+static void checkGoalUpdate(deviceState_t* deviceState);
+static void updateStepGoal(deviceState_t* deviceState);
 
 //********************************************************
 // Init buttons and switch I/O handlers
@@ -54,121 +54,133 @@ void userInputInit(void)
     initADC();
 }
 
-static void checkScreenState(deviceStateInfo_t* deviceStateInfo)
+static void checkScreenState(deviceState_t* deviceState)
 {
     // Changing screens
     if (checkButton(LEFT) == PUSHED) {
-        if (deviceStateInfo -> displayMode < DISPLAY_SET_GOAL) {
-            deviceStateInfo -> displayMode++;
+        if (deviceState -> displayMode < DISPLAY_SET_GOAL) {
+            deviceState -> displayMode++;
         } else {
-        deviceStateInfo -> displayMode = DISPLAY_STEPS;
+        deviceState -> displayMode = DISPLAY_STEPS;
         }     
 
     } else if (checkButton(RIGHT) == PUSHED) {
         // Can't use mod, as enums behave like an unsigned int, so (0-1)%n != n-1
-        if (deviceStateInfo -> displayMode > 0) {
-            deviceStateInfo -> displayMode--;
+        if (deviceState -> displayMode > 0) {
+            deviceState -> displayMode--;
         } else {
-            deviceStateInfo -> displayMode = DISPLAY_SET_GOAL;
+            deviceState -> displayMode = DISPLAY_SET_GOAL;
         }
     }
 }
 
-static void checkDebugMode(deviceStateInfo_t* deviceStateInfo)
+static void checkDebugMode(deviceState_t* deviceState)
 {
     // Enable/Disable test mode
     if (isSwitchUp()) {
-        deviceStateInfo -> debugMode = true;
+        deviceState -> debugMode = true;
     } else {
-        deviceStateInfo -> debugMode = false;
+        deviceState -> debugMode = false;
     }
 }
 
-static void manualStepUpdate(deviceStateInfo_t* deviceStateInfo)
+static void manualStepUpdate(deviceState_t* deviceState)
 {
     // TEST MODE OPERATION
     if (checkButton(UP) == PUSHED) {
-        deviceStateInfo -> stepsTaken = deviceStateInfo -> stepsTaken + DEBUG_STEP_INCREMENT;
+        deviceState -> stepsTaken = deviceState -> stepsTaken + DEBUG_STEP_INCREMENT;
     }
 
     if (checkButton(DOWN) == PUSHED) {
-        if (deviceStateInfo -> stepsTaken >= DEBUG_STEP_DECREMENT) {
-            deviceStateInfo -> stepsTaken = deviceStateInfo -> stepsTaken - DEBUG_STEP_DECREMENT;
+        if (deviceState -> stepsTaken >= DEBUG_STEP_DECREMENT) {
+            deviceState -> stepsTaken = deviceState -> stepsTaken - DEBUG_STEP_DECREMENT;
         } else {
-            deviceStateInfo -> stepsTaken = 0;
+            deviceState -> stepsTaken = 0;
         }
     }
 }
 
 
-static void checkUnitChange(deviceStateInfo_t* deviceStateInfo)
+static void checkUnitChange(deviceState_t* deviceState)
 {
     // Changing units
     if (checkButton(UP) == PUSHED) {
-        if (deviceStateInfo -> displayUnits == UNITS_SI) {
-            deviceStateInfo -> displayUnits = UNITS_ALTERNATE;
+        if (deviceState -> displayUnits == UNITS_SI) {
+            deviceState -> displayUnits = UNITS_ALTERNATE;
         } else {
-            deviceStateInfo -> displayUnits = UNITS_SI;
+            deviceState -> displayUnits = UNITS_SI;
         }
     }
 }
 
-static void checkGoalUpdate(deviceStateInfo_t* deviceStateInfo)
+static void checkGoalUpdate(deviceState_t* deviceState)
 {
     // Resetting steps and updating goal with long and short presses
-    if ((isDown(DOWN) == true) && (deviceStateInfo ->displayMode != DISPLAY_SET_GOAL) && (allowLongPress)) {
+    if ((isDown(DOWN) == true) && (deviceState ->displayMode != DISPLAY_SET_GOAL) && (allowLongPress)) {
         longPressCount++;
-        if (longPressCount >= LONG_PRESS_CYCLES) {
-            deviceStateInfo -> stepsTaken = 0;
+        if ((longPressCount >= LONG_PRESS_CYCLES)) {
+            deviceState -> stepsTaken = 0;
+            deviceState->goalReached = false;
             // flashMessage("Reset!", displayState, displayUpdateHz * FLASH_MESSAGE_TIME); FIXME!!
+            if (deviceState->displayMode != DISPLAY_FLASH_MESSAGE) {
+                deviceState->previousDisplayMode = deviceState->displayMode;
+            }
+            deviceState->displayMode = DISPLAY_FLASH_MESSAGE;
+            deviceState->flashMessage = "Reset!";
+            
         }
     } else {
-        if ((deviceStateInfo ->displayMode == DISPLAY_SET_GOAL) && checkButton(DOWN) == PUSHED) {
-            deviceStateInfo -> currentGoal = deviceStateInfo -> newGoal;
-            deviceStateInfo -> displayMode = DISPLAY_STEPS;
-
+        if ((deviceState ->displayMode == DISPLAY_SET_GOAL) && checkButton(DOWN) == PUSHED) {
+            if (deviceState->newGoal > deviceState->stepsTaken)
+            {
+                deviceState->goalReached = false;
+            }
+            deviceState -> currentGoal = deviceState -> newGoal;
+            deviceState -> displayMode = DISPLAY_STEPS;
             allowLongPress = false; // Hacky solution: Protection against double-registering as a short press then a long press
         }
         longPressCount = 0;
+        
     }
 
     if (checkButton(DOWN) == RELEASED) {
         allowLongPress = true;
+        
     }
 }
 
 
-static void updateStepGoal(deviceStateInfo_t* deviceStateInfo)
+static void updateStepGoal(deviceState_t* deviceState)
 {
     // Set the new goal value, scaling to give the desired range
-    deviceStateInfo->newGoal = readADC() * POT_SCALE_COEFF;
-    deviceStateInfo->newGoal = (deviceStateInfo->newGoal / STEP_GOAL_ROUNDING) * STEP_GOAL_ROUNDING; // Round to the nearest 100 steps
-    if (deviceStateInfo->newGoal == 0) { // Prevent a goal of zero, instead setting to the minimum goal (this also makes it easier to test the goal-reaching code on a small but non-zero target)
-        deviceStateInfo->newGoal = STEP_GOAL_ROUNDING;
+    deviceState->newGoal = readADC() * POT_SCALE_COEFF;
+    deviceState->newGoal = (deviceState->newGoal / STEP_GOAL_ROUNDING) * STEP_GOAL_ROUNDING; // Round to the nearest 100 steps
+    if (deviceState->newGoal == 0) { // Prevent a goal of zero, instead setting to the minimum goal (this also makes it easier to test the goal-reaching code on a small but non-zero target)
+        deviceState->newGoal = STEP_GOAL_ROUNDING;
     }
 }
 //********************************************************
 // Run at a fixed rate, modifies the device's state depending on button presses
 //********************************************************
-void userInputUpdateState(deviceStateInfo_t* deviceStateInfo)
+void userInputUpdateState(deviceState_t* deviceState)
 {
     updateButtons();
     updateSwitch();
     pollADC();
 
 
-    checkScreenState(deviceStateInfo);
-    checkDebugMode(deviceStateInfo);
-    updateStepGoal(deviceStateInfo);
+    checkScreenState(deviceState);
+    checkDebugMode(deviceState);
+    updateStepGoal(deviceState);
     
 
 
-    if (deviceStateInfo -> debugMode) {
-        manualStepUpdate(deviceStateInfo);
+    if (deviceState -> debugMode) {
+        manualStepUpdate(deviceState);
     } else {
         // NORMAL OPERATION
-        checkUnitChange(deviceStateInfo);
-        checkGoalUpdate(deviceStateInfo);
+        checkUnitChange(deviceState);
+        checkGoalUpdate(deviceState);
     }
 
 }
