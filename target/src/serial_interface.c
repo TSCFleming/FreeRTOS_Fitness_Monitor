@@ -52,6 +52,14 @@
 static char sendStr[MAX_SERIAL_STR_LEN + 1];
 
 
+/*******************************************
+ *      Forward Declarations
+ *******************************************/
+static char* getDisplayUnitsFromState(displayUnits_t displayUnits);
+static char* getDistanceUnitsFromState(displayUnits_t distanceUnits);
+static char* getDisplayModeFromState(displayMode_t displayMode);
+static char* getOperatingModeFromState(bool debugMode);
+static char* serialCreateDeviceStateJSON(deviceStateInfo_t* deviceState);
 
 /*******************************************
  *      Global functions
@@ -93,8 +101,6 @@ void SerialSend (char *pucBuffer)
     }
 }
 
-
-
 // Plot four values over serial
 void SerialPlot(int16_t value1, int16_t value2, int16_t value3, int16_t value4)
 {
@@ -102,51 +108,107 @@ void SerialPlot(int16_t value1, int16_t value2, int16_t value3, int16_t value4)
     SerialSend(sendStr);
 }
 
+
+
+/*******************************************
+ *      Private functions
+ *******************************************/
+static char* getDisplayUnitsFromState(displayUnits_t displayUnits)
+{
+    char* str;
+    switch(displayUnits)
+    {
+        case (UNITS_SI):
+            str = "steps\0";
+            break;
+        case(UNITS_ALTERNATE):
+            str = "percentage\0";
+            break;
+        case(UNITS_NUM_TYPES):
+            break; 
+    }
+    return str;
+}
+
+static char* getDistanceUnitsFromState(displayUnits_t distanceUnits)
+{
+    char* str;
+    switch(distanceUnits)
+    {
+        case (UNITS_SI):
+            str = "km\0";
+            break;
+        case(UNITS_ALTERNATE):
+            str = "miles\0";
+            break;
+        case(UNITS_NUM_TYPES):
+            break;
+    }
+    return str;
+}
+
+
+static char* getDisplayModeFromState(displayMode_t displayMode)
+{
+    char* str;
+    switch(displayMode)
+    {
+        case (DISPLAY_STEPS):
+            str = "Steps\0";
+            break;
+        case(DISPLAY_DISTANCE):
+            str = "Distance\0";
+            break;
+        case(DISPLAY_SET_GOAL):
+            str = "Goal Setting\0";
+            break;
+        case(DISPLAY_FLASH_MESSAGE):
+            str = "Flash Message\0";
+            break;
+    }
+    return str;
+}
+
+static char* getOperatingModeFromState(bool debugMode)
+{
+    char* str;
+    switch(debugMode)
+    {
+        case (true):
+            str = "Debug\0";
+            break;
+        case(false):
+            str = "Operation\0";
+            break;
+    }
+    return str;
+}
+
+
 // TODO make these the device state variables
-char* createDeviceStateJSON(deviceStateInfo_t* deviceState)
+static char* serialCreateDeviceStateJSON(deviceStateInfo_t* deviceState)
 {
     char jsonBuffer[JSON_BUFFER_SIZE];
-    char* stepUnitSetting;
-    char* distanceUnitSetting;
-    char* currentScreenName;
-    char* currentModeName;
-
-
-    switch(deviceState->stepUnitSetting)
-    {
-        case ():
-    }
-
-    switch(deviceState->distanceUnitSetting)
-    {
-        case ():
-    }
-
-    switch(deviceState->currentScreenName)
-    {
-        case ():
-    }
-
-    switch(deviceState->currentModeName)
-    {
-        case ():
-    }
+    char* stepUnitSetting = getDisplayUnitsFromState(deviceState->displayUnits); // TODO fix the display units name
+    char* distanceUnitSetting = getDistanceUnitsFromState(deviceState->distanceUnits);
+    char* currentScreenName = getDisplayModeFromState(deviceState->displayMode);
+    char* currentModeName = getOperatingModeFromState(deviceState->debugMode);
 
 
     snprintf(jsonBuffer, sizeof(jsonBuffer),
         "{\n"
-        "  \"stepCount\": %u,\n"
-        "  \"distanceTravelledKm\": %u,\n"
-        "  \"stepGoal\": %u,\n"
+        "  \"stepCount\": %ul,\n"
+        "  \"distanceTravelledKm\": %ul,\n"
+        "  \"stepGoal\": %ul,\n"
         "  \"stepUnitSetting\": \"%s\",\n"
         "  \"distanceUnitSetting\": \"%s\",\n"
         "  \"currentScreenName\": \"%s\",\n"
         "  \"currentModeName\": \"%s\",\n"
-        "  \"millisSinceLastReset\": %ul\n"
+        "  \"millisSinceLastReset\": %ull\n"
         "}",
-        deviceState->stepCount,
+        deviceState->stepsTaken,
         deviceState->distanceTravelledKm,
-        deviceState->stepGoal,
+        deviceState->currentGoal,
         stepUnitSetting,
         distanceUnitSetting,
         currentScreenName,
@@ -154,5 +216,5 @@ char* createDeviceStateJSON(deviceStateInfo_t* deviceState)
         deviceState->millisSinceLastReset
     );
 
-    return jsonBuffer
+    return jsonBuffer;
 }

@@ -29,6 +29,8 @@ typedef enum {
     DISPLAY_NUM_STATES, // Automatically enumerates to the number of display states there can be
 } displayMode_t;
 
+
+// TODO make seperate enumeration for distance travelled mode in display
 typedef enum {
     UNITS_SI = 0,       // Steps  /km
     UNITS_ALTERNATE,    // Percent/miles
@@ -37,11 +39,15 @@ typedef enum {
 
 typedef struct {
     uint32_t stepsTaken;
+    uint32_t distanceTravelledKm;
     uint32_t currentGoal;       // Goal the user is aiming for
     uint32_t newGoal;           // Value from the potentiometer, processed to give a new goal
+    
     bool debugMode;             // Is enable/disable debug functionality
     displayMode_t displayMode;
     displayUnits_t displayUnits;
+    displayUnits_t distanceUnits;
+    uint64_t millisSinceLastReset;
     unsigned long workoutStartTick;
 
     // For displaying temporary messages over the top of everything else
