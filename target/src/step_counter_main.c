@@ -32,12 +32,12 @@
 #include "ADC_read.h"
 #include "clock.h"
 #include "accelerometer.h"
-#include "freeFreeRTOS.h"
+#include "freeRTOS.h"
 #include "task.h"
 
 
 #ifdef SERIAL_PLOTTING_ENABLED
-#include "serial_sender.h"
+#include "serial_interface.h"
 #endif //SERIAL_PLOTTING_ENABLED
 
 #include "display.h"

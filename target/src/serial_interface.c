@@ -1,5 +1,5 @@
 /*
- * serial_sender.c
+ * serial_interface.c
  *
  * Sends comma-separated values over serial to a plotter
  *
@@ -27,8 +27,8 @@
 #include "utils/ustdlib.h"
 
 
-#include "serial_sender.h"
-
+#include "serial_interface.h"
+#include "device_state.h"
 
 //********************************************************
 // Constants and static vars
@@ -43,6 +43,8 @@
 #define UART_USB_GPIO_PIN_RX    GPIO_PIN_0
 #define UART_USB_GPIO_PIN_TX    GPIO_PIN_1
 #define UART_USB_GPIO_PINS      UART_USB_GPIO_PIN_RX | UART_USB_GPIO_PIN_TX
+
+#define JSON_BUFFER_SIZE 512
 //--Circular Buffer
 
 
@@ -100,3 +102,57 @@ void SerialPlot(int16_t value1, int16_t value2, int16_t value3, int16_t value4)
     SerialSend(sendStr);
 }
 
+// TODO make these the device state variables
+char* createDeviceStateJSON(deviceStateInfo_t* deviceState)
+{
+    char jsonBuffer[JSON_BUFFER_SIZE];
+    char* stepUnitSetting;
+    char* distanceUnitSetting;
+    char* currentScreenName;
+    char* currentModeName;
+
+
+    switch(deviceState->stepUnitSetting)
+    {
+        case ():
+    }
+
+    switch(deviceState->distanceUnitSetting)
+    {
+        case ():
+    }
+
+    switch(deviceState->currentScreenName)
+    {
+        case ():
+    }
+
+    switch(deviceState->currentModeName)
+    {
+        case ():
+    }
+
+
+    snprintf(jsonBuffer, sizeof(jsonBuffer),
+        "{\n"
+        "  \"stepCount\": %u,\n"
+        "  \"distanceTravelledKm\": %u,\n"
+        "  \"stepGoal\": %u,\n"
+        "  \"stepUnitSetting\": \"%s\",\n"
+        "  \"distanceUnitSetting\": \"%s\",\n"
+        "  \"currentScreenName\": \"%s\",\n"
+        "  \"currentModeName\": \"%s\",\n"
+        "  \"millisSinceLastReset\": %ul\n"
+        "}",
+        deviceState->stepCount,
+        deviceState->distanceTravelledKm,
+        deviceState->stepGoal,
+        stepUnitSetting,
+        distanceUnitSetting,
+        currentScreenName,
+        currentModeName,
+        deviceState->millisSinceLastReset
+    );
+
+    return jsonBuffer
+}
