@@ -44,7 +44,7 @@
 #define UART_USB_GPIO_PIN_TX    GPIO_PIN_1
 #define UART_USB_GPIO_PINS      UART_USB_GPIO_PIN_RX | UART_USB_GPIO_PIN_TX
 
-#define JSON_BUFFER_SIZE 512
+
 //--Circular Buffer
 
 
@@ -52,14 +52,7 @@
 static char sendStr[MAX_SERIAL_STR_LEN + 1];
 
 
-/*******************************************
- *      Forward Declarations
- *******************************************/
-static char* getDisplayUnitsFromState(displayUnits_t displayUnits);
-static char* getDistanceUnitsFromState(displayUnits_t distanceUnits);
-static char* getDisplayModeFromState(displayMode_t displayMode);
-static char* getOperatingModeFromState(bool debugMode);
-static char* serialCreateDeviceStateJSON(deviceStateInfo_t* deviceState);
+
 
 /*******************************************
  *      Global functions
@@ -110,111 +103,3 @@ void SerialPlot(int16_t value1, int16_t value2, int16_t value3, int16_t value4)
 
 
 
-/*******************************************
- *      Private functions
- *******************************************/
-static char* getDisplayUnitsFromState(displayUnits_t displayUnits)
-{
-    char* str;
-    switch(displayUnits)
-    {
-        case (UNITS_SI):
-            str = "steps\0";
-            break;
-        case(UNITS_ALTERNATE):
-            str = "percentage\0";
-            break;
-        case(UNITS_NUM_TYPES):
-            break; 
-    }
-    return str;
-}
-
-static char* getDistanceUnitsFromState(displayUnits_t distanceUnits)
-{
-    char* str;
-    switch(distanceUnits)
-    {
-        case (UNITS_SI):
-            str = "km\0";
-            break;
-        case(UNITS_ALTERNATE):
-            str = "miles\0";
-            break;
-        case(UNITS_NUM_TYPES):
-            break;
-    }
-    return str;
-}
-
-
-static char* getDisplayModeFromState(displayMode_t displayMode)
-{
-    char* str;
-    switch(displayMode)
-    {
-        case (DISPLAY_STEPS):
-            str = "Steps\0";
-            break;
-        case(DISPLAY_DISTANCE):
-            str = "Distance\0";
-            break;
-        case(DISPLAY_SET_GOAL):
-            str = "Goal Setting\0";
-            break;
-        case(DISPLAY_FLASH_MESSAGE):
-            str = "Flash Message\0";
-            break;
-    }
-    return str;
-}
-
-static char* getOperatingModeFromState(bool debugMode)
-{
-    char* str;
-    switch(debugMode)
-    {
-        case (true):
-            str = "Debug\0";
-            break;
-        case(false):
-            str = "Operation\0";
-            break;
-    }
-    return str;
-}
-
-
-// TODO make these the device state variables
-static char* serialCreateDeviceStateJSON(deviceStateInfo_t* deviceState)
-{
-    char jsonBuffer[JSON_BUFFER_SIZE];
-    char* stepUnitSetting = getDisplayUnitsFromState(deviceState->displayUnits); // TODO fix the display units name
-    char* distanceUnitSetting = getDistanceUnitsFromState(deviceState->distanceUnits);
-    char* currentScreenName = getDisplayModeFromState(deviceState->displayMode);
-    char* currentModeName = getOperatingModeFromState(deviceState->debugMode);
-
-
-    snprintf(jsonBuffer, sizeof(jsonBuffer),
-        "{\n"
-        "  \"stepCount\": %ul,\n"
-        "  \"distanceTravelledKm\": %ul,\n"
-        "  \"stepGoal\": %ul,\n"
-        "  \"stepUnitSetting\": \"%s\",\n"
-        "  \"distanceUnitSetting\": \"%s\",\n"
-        "  \"currentScreenName\": \"%s\",\n"
-        "  \"currentModeName\": \"%s\",\n"
-        "  \"millisSinceLastReset\": %ull\n"
-        "}",
-        deviceState->stepsTaken,
-        deviceState->distanceTravelledKm,
-        deviceState->currentGoal,
-        stepUnitSetting,
-        distanceUnitSetting,
-        currentScreenName,
-        currentModeName,
-        deviceState->millisSinceLastReset
-    );
-
-    return jsonBuffer;
-}
