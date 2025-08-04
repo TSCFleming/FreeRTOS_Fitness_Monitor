@@ -7,7 +7,8 @@
 
 
 #define JSON_BUFFER_SIZE 512
-
+#define MAX_STRING_SIZE_U32 88
+#define MAX_STRING_SIZE_U64 168
 
 /*******************************************
  *      Forward Declarations
@@ -16,7 +17,7 @@ static char* getDisplayUnitsFromState(displayUnits_t displayUnits);
 static char* getDistanceUnitsFromState(displayUnits_t distanceUnits);
 static char* getDisplayModeFromState(displayMode_t displayMode);
 static char* getOperatingModeFromState(bool debugMode);
-static char* serialCreateDeviceStateJSON(deviceStateInfo_t* deviceState);
+static deviceStateStrings_t createDeviceStateStringObject(deviceStateInfo_t* deviceState);
 
 
 /*******************************************
@@ -93,65 +94,135 @@ static char* getOperatingModeFromState(bool debugMode)
     return str;
 }
 
+/*
+7. The Fitness Monitor should provide a client/server interface to a mobile app
+   (the client) through a wireless network connection (see [Assumptions](#assumptions)).
 
-// TODO make these the device state variables
-static char* serialCreateDeviceStateJSON(deviceStateInfo_t* deviceState)
+   7.1. The Fitness Monitor should act as a server that produces a single response
+        to each command or query from the client
+
+   7.2. The Fitness Monitor must format all responses as strings containing
+       [JSON](https://en.wikipedia.org/wiki/JSON) objects.
+
+   7.3. Every response must contain a `"status"` field with a value of `"ok"`
+        (indicating that the command or query was successful)
+        or `"error"` (indicating that the command or query failed or was 
+        not understood).        
+
+   7.4. The Fitness Monitor should provide a set of commands that allow the
+        client to perform all actions available through the user interface
+        (_Behaviour.3._ through _Behaviour.6._)       
+
+   7.5. Each command or query must be prefixed by the string `"fm!"`
+
+   7.6. The Fitness Monitor should respond to an `"fm!get"` query with 
+        a JSON object containing at least the following data:
+
+     - Step count
+     - Distance travelled in km
+     - Step goal
+     - Step unit setting
+     - Distance unit setting
+     - Current screen name
+     - Current mode name
+     - Time in milliseconds since last reset */
+
+
+static deviceStateStrings_t createDeviceStateStringObject(deviceStateInfo_t* deviceState)
 {
-    char jsonBuffer[JSON_BUFFER_SIZE];
-    char* stepUnitSetting = getDisplayUnitsFromState(deviceState->displayUnits); // TODO fix the display units name
-    char* distanceUnitSetting = getDistanceUnitsFromState(deviceState->distanceUnits);
-    char* currentScreenName = getDisplayModeFromState(deviceState->displayMode);
-    char* currentModeName = getOperatingModeFromState(deviceState->debugMode);
-    char* msgStatus = true ? "ok\0" : "error\0";
+    deviceStateStrings_t deviceStateStrings;
+    snprintf(deviceStateStrings.stepsTaken, MAX_STRING_SIZE_U32, deviceState->stepsTaken);
+    snprintf(deviceStateStrings.distanceTravelledKm, MAX_STRING_SIZE_U32, deviceState->distanceTravelledKm);
+    snprintf(deviceStateStrings.currentGoal, MAX_STRING_SIZE_U32, deviceState->currentGoal);
+    deviceStateStrings.stepUnitSetting = getDisplayUnitsFromState(deviceState->displayUnits); // TODO: fix the display units name
+    deviceStateStrings.distanceUnitSetting = getDistanceUnitsFromState(deviceState->distanceUnits);
+    deviceStateStrings.currentScreenName = getDisplayModeFromState(deviceState->displayMode);
+    deviceStateStrings.currentModeName = getOperatingModeFromState(deviceState->debugMode);
+    snprintf(deviceStateStrings.millisSinceLastReset, MAX_STRING_SIZE_U64, deviceState->millisSinceLastReset);
+    return deviceStateStrings;
+}
 
-    snprintf(jsonBuffer, sizeof(jsonBuffer),
-        "{\n"
-        "  \"status\": %s,\n"
-        "  \"stepCount\": %ul,\n"
-        "  \"distanceTravelledKm\": %ul,\n"
-        "  \"stepGoal\": %ul,\n"
-        "  \"stepUnitSetting\": \"%s\",\n"
-        "  \"distanceUnitSetting\": \"%s\",\n"
-        "  \"currentScreenName\": \"%s\",\n"
-        "  \"currentModeName\": \"%s\",\n"
-        "  \"millisSinceLastReset\": %ull\n"
-        "}",
-        msgStatus,
-        deviceState->stepsTaken,
-        deviceState->distanceTravelledKm,
-        deviceState->currentGoal,
-        stepUnitSetting,
-        distanceUnitSetting,
-        currentScreenName,
-        currentModeName,
-        deviceState->millisSinceLastReset
-    );
+
+static char* getQueriedJSON(deviceStateInfo_t* deviceState, QueryType_t query, char jsonBuffer[JSON_BUFFER_SIZE])
+{
+
+    deviceStateStrings_t deviceStateStrings = createDeviceStateStringObject(deviceState);
+    char temp[JSON_BUFFER_SIZE];
+
+
+    if (query == GET_ALL) {
+        snprintf(temp, sizeof(temp), "  \"stepCount\": %s,\n", deviceStateStrings.stepsTaken);
+        strcat(jsonBuffer, temp);
+
+        snprintf(temp, sizeof(temp), "  \"distanceTravelledKm\": %s,\n", deviceStateStrings.distanceTravelledKm);
+        strcat(jsonBuffer, temp);
+        
+        snprintf(temp, sizeof(temp), "  \"stepGoal\": %s,\n", deviceStateStrings.currentGoal);
+        strcat(jsonBuffer, temp);
+
+        snprintf(temp, sizeof(temp), "  \"stepUnitSetting\": \"%s\",\n", deviceStateStrings.stepUnitSetting);
+        strcat(jsonBuffer, temp);
+
+        snprintf(temp, sizeof(temp), "  \"distanceUnitSetting\": \"%s\",\n", deviceStateStrings.distanceUnitSetting);
+        strcat(jsonBuffer, temp);
+
+        snprintf(temp, sizeof(temp), "  \"currentScreenName\": \"%s\",\n", deviceStateStrings.currentScreenName);
+        strcat(jsonBuffer, temp);
+
+        snprintf(temp, sizeof(temp), "  \"currentModeName\": \"%s\",\n", deviceStateStrings.currentModeName);
+        strcat(jsonBuffer, temp);
+
+        snprintf(temp, sizeof(temp), "  \"millisSinceLastReset\": %s\n", deviceStateStrings.millisSinceLastReset);
+        strcat(jsonBuffer, temp);
+
+    };
+
+
 
     return jsonBuffer;
 }
 
 
+//TODO: finish this function
+char* clientGetResponseJSON(char* clientMsg, deviceStateInfo_t* deviceState)
+{
+    static char jsonBuffer[JSON_BUFFER_SIZE];
+    char temp[JSON_BUFFER_SIZE];
+    char* statusMessage;
+
+    
+    snprintf(jsonBuffer, sizeof(jsonBuffer), "{\n");
+
+    snprintf(temp, sizeof(temp), "  \"status\": %s,\n");
+    strcat(jsonBuffer, temp);
+
+    snprintf(temp, sizeof(temp), "}");
+    strcat(jsonBuffer, temp);
+
+
+}
+
 /*
 3. The Fitness Monitor should display the current estimates
 
    3.1. The Fitness Monitor should allow the user to choose whether to
-        to see the estimated number of steps or the estimated distance
+        to see the estimated number of steps or the estimated distance COMMAND
 
-   3.2. The Fitness Monitor should allow the user to select the units
+   3.2. The Fitness Monitor should allow the user to select the units COMMAND
         used to display the steps or distance
 
 4. The Fitness Monitor should allow the user to set a step goal 
 
-   4.1. The Fitness Monitor should display progress towards the current step goal
+   4.1. The Fitness Monitor should display progress towards the current step goal QUERY?
 
-   4.2. The Fitness Monitor should notify the user when a goal is completed
+   4.2. The Fitness Monitor should notify the user when a goal is completed NOTIFY
 
-5. The Fitness Monitor should allow the user to reset the device state, 
+5. The Fitness Monitor should allow the user to reset the device state, COMMAND
    clearing any stored data
 
-6. The Fitness Monitor should allow the user to put it into a "test mode"
+6. The Fitness Monitor should allow the user to put it into a "test mode" COMMAND
 
-   6.1 While the Fitness Monitor is in the "test mode" the user should be 
+   6.1 While the Fitness Monitor is in the "test mode" the user should be COMMAND
        able to directly modify the step count and distance without making 
        any physical steps
 */

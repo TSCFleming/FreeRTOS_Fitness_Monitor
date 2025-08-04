@@ -40,6 +40,12 @@ add_unity_test(test_average
    ${SRC_DIR}/average.c)
 target_include_directories(test_average PRIVATE ${SRC_DIR})
 
+
+add_unity_test(test_client_communication
+   test_client_communication.c 
+   ${SRC_DIR}/client_communication.c)
+target_include_directories(test_client_communication PRIVATE ${SRC_DIR})
+
 # ADC_read module (uncomment below when using)
 # add_unity_test(test_adc_read 
 #     test_adc_read.c

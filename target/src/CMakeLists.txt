@@ -5,12 +5,13 @@ add_tiva_executable(fitness-tracker
     buttons4.c
     display.c
     i2c_driver.c
-    serial_sender.c
+    serial_interface.c
     step_counter_main.c
     switches.c
     clock.c
     step_logic.c
     average.c
+    client_communications.c
 )
 target_compile_options(fitness-tracker PRIVATE -Wall)
 target_link_libraries(fitness-tracker PRIVATE tivaware OrbitOLED freertos::heap-4 m)
