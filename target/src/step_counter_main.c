@@ -58,7 +58,6 @@
 #endif // SERIAL_PLOTTING_ENABLED
 
 
-#define TARGET_DISTANCE_DEFAULT 1000
 
 
 typedef struct {
@@ -170,14 +169,7 @@ int main(void)
 
     // Device state
     // Omnibus struct that holds loads of info about the device's current state, so it can be updated from any function
-    deviceState.displayMode = DISPLAY_STEPS;
-    deviceState.stepsTaken = 0;
-    deviceState.currentGoal = TARGET_DISTANCE_DEFAULT;
-    deviceState.debugMode = false;
-    deviceState.displayUnits= UNITS_SI;
-    deviceState.workoutStartTick = 0;
-    deviceState.flashTicksLeft = 0;
-    deviceState.flashMessage = calloc(MAX_STR_LEN + 1, sizeof(char));
+    resetDeviceState(&deviceState);
 
     // Init libs
     clockInit();

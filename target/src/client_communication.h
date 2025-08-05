@@ -15,8 +15,15 @@ typedef struct {
 
 typedef enum {
     GET_ALL = 0,
+    GET_PROGRESS
 } QueryType_t;
 
-char* getQueriedJSON(char* command, deviceStateInfo_t* deviceState);
+
+typedef struct {
+    const char* key;
+    const char* value;
+} JsonField;
+
+char* clientGetResponseJSON(char* clientMsg, deviceStateInfo_t* deviceState);
 
 #endif

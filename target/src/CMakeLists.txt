@@ -11,7 +11,8 @@ add_tiva_executable(fitness-tracker
     clock.c
     step_logic.c
     average.c
-    client_communications.c
+    client_communication.c
+    device_state.c
 )
 target_compile_options(fitness-tracker PRIVATE -Wall)
 target_link_libraries(fitness-tracker PRIVATE tivaware OrbitOLED freertos::heap-4 m)

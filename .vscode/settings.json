@@ -21,6 +21,9 @@
     "cstddef": "c",
     "limits": "c",
     "xmemory": "c",
-    "xutility": "c"
+    "xutility": "c",
+    "cstdio": "c",
+    "memory": "c",
+    "random": "c"
   }
 }

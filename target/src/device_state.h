@@ -56,4 +56,6 @@ typedef struct {
 } deviceStateInfo_t;
 
 
+void resetDeviceState(deviceStateInfo_t* deviceState);
+
 #endif /* DEVICE_STATE_H_ */
