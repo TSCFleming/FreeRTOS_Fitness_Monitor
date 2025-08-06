@@ -9,15 +9,15 @@ typedef struct {
     int16_t* data;
     uint8_t length;
     uint8_t writePointer;
-} Average_t;
+} average_t;
 
 
-Average_t* averageBufferInit(uint8_t bufferSize);
+average_t* averageBufferInit(uint8_t bufferSize);
 
-void averageBufferFree(Average_t* average);
+void averageBufferFree(average_t* average);
 
-void averageBufferAddValue(Average_t* average, int16_t value);
+void averageBufferAddValue(average_t* average, int16_t value);
 
-int16_t averageBufferContents(Average_t* averageBuffer);
+int16_t averageBufferContents(average_t* averageBuffer);
 
 #endif

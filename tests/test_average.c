@@ -2,7 +2,7 @@
 #include "unity.h"
 #define DEFAULT_BUFFER_SIZE 3
 
-static Average_t* runningAverage;
+static average_t* runningAverage;
 
 void setUp(void)
 {
@@ -52,7 +52,7 @@ void test_overwrite_first_value(void)
 
 void test_buffer_too_large(void)
 {
-    Average_t* largeBuffer = initAverage(SIZE_MAX+1);
+    average_t* largeBuffer = averageBufferInit(SIZE_MAX+1);
 
     TEST_ASSERT_NULL(largeBuffer);
 }
@@ -60,7 +60,7 @@ void test_buffer_too_large(void)
 
 void test_buffer_too_small(void)
 {
-    Average_t* largeBuffer = initAverage(0);
+    average_t* largeBuffer = averageBufferInit(0);
 
     TEST_ASSERT_NULL(largeBuffer);
 }

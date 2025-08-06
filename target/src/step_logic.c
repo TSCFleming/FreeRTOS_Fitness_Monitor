@@ -12,9 +12,9 @@ void updateStepLogic(deviceStateInfo_t* deviceState, unsigned long currentTick)
     static uint8_t stepHigh = false;
     static bool initBuffer = false;
 
-    static Average_t* averageAccBufferx;
-    static Average_t* averageAccBuffery;
-    static Average_t* averageAccBufferz;
+    static average_t* averageAccBufferx;
+    static average_t* averageAccBuffery;
+    static average_t* averageAccBufferz;
     vector3_t acc = accelerometerGet();
 
     if (!initBuffer) {

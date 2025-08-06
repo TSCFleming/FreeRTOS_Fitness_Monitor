@@ -1,12 +1,12 @@
 #include "average.h"
 #include <stdlib.h>
 
-Average_t* averageBufferInit(uint8_t bufferSize)
+average_t* averageBufferInit(uint8_t bufferSize)
 {
     if (bufferSize > UINT8_MAX || bufferSize <= 0) {
         return NULL;
     }
-    Average_t* average = malloc(sizeof(Average_t));
+    average_t* average = malloc(sizeof(average_t));
     average->data = (int16_t*) calloc(bufferSize, sizeof(int16_t));
     average->length = bufferSize;
     average->writePointer = 0;
@@ -14,7 +14,7 @@ Average_t* averageBufferInit(uint8_t bufferSize)
 }
 
 
-void averageBufferFree(Average_t* average)
+void averageBufferFree(average_t* average)
 {
     if (average != NULL) {
         free(average->data);
@@ -22,7 +22,7 @@ void averageBufferFree(Average_t* average)
     }
 }
 
-void averageBufferAddValue(Average_t* average, int16_t value)
+void averageBufferAddValue(average_t* average, int16_t value)
 {
     if (average->writePointer >= average->length) {
         average->writePointer = 0;
@@ -32,7 +32,7 @@ void averageBufferAddValue(Average_t* average, int16_t value)
 }
 
 
-int16_t averageBufferContents(Average_t* averageBuffer)
+int16_t averageBufferContents(average_t* averageBuffer)
 {
     int32_t average = 0;
     int32_t divisor = averageBuffer->length;
