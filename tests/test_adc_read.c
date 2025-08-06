@@ -1,5 +1,6 @@
 #include "unity.h"
 #include "ADC_read.h"
+#include "adc_hal.h"
 
 #include "fff.h"
 DEFINE_FFF_GLOBALS;
