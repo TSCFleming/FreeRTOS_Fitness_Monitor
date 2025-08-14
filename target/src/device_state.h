@@ -30,9 +30,9 @@ typedef enum {
 } displayMode_t;
 
 
-// TODO make seperate enumeration for distance travelled mode in display
+// TODO: make seperate enumeration for distance travelled mode in display
 typedef enum {
-    UNITS_SI = 0,       // Steps  /km
+    UNITS_SI = 0,       // Steps/km
     UNITS_ALTERNATE,    // Percent/miles
     UNITS_NUM_TYPES,
 } displayUnits_t;
@@ -56,6 +56,6 @@ typedef struct {
 } deviceStateInfo_t;
 
 
-void resetDeviceState(deviceStateInfo_t* deviceState);
+void initDeviceState(deviceStateInfo_t* deviceState);
 
 #endif /* DEVICE_STATE_H_ */

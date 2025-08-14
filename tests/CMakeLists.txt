@@ -43,8 +43,9 @@ target_include_directories(test_average PRIVATE ${SRC_DIR})
 
 add_unity_test(test_client_communication
    test_client_communication.c 
-   ${SRC_DIR}/client_communication.c)
-target_include_directories(test_client_communication PRIVATE ${SRC_DIR})
+   ${SRC_DIR}/client_communication.c
+   ${MOCKS_DIR}/device_state_mock.c)
+target_include_directories(test_client_communication PRIVATE ${SRC_DIR} ${MOCKS_DIR})
 
 # ADC_read module (uncomment below when using)
 # add_unity_test(test_adc_read 

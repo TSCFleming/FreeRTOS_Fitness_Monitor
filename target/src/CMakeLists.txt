@@ -6,7 +6,7 @@ add_tiva_executable(fitness-tracker
     display.c
     i2c_driver.c
     serial_interface.c
-    step_counter_main.c
+    fitness_monitor_main.c
     switches.c
     clock.c
     step_logic.c

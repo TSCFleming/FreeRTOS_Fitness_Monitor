@@ -169,7 +169,7 @@ int main(void)
 
     // Device state
     // Omnibus struct that holds loads of info about the device's current state, so it can be updated from any function
-    resetDeviceState(&deviceState);
+    initDeviceState(&deviceState);
 
     // Init libs
     clockInit();

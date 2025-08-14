@@ -4,30 +4,21 @@
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
-
+#include <ctype.h>
 
 #include "device_state.h"
 #include "client_communication.h"
 
 
-#define JSON_BUFFER_SIZE 4096
-#define MAX_STRING_SIZE_U32 88
-#define MAX_STRING_SIZE_U64 168
 
 
 
-/*******************************************
- *      Forward Declarations
- *******************************************/
-static char* getDisplayUnitsFromState(displayUnits_t displayUnits);
-static char* getDistanceUnitsFromState(displayUnits_t distanceUnits);
-static char* getDisplayModeFromState(displayMode_t displayMode);
-static char* getOperatingModeFromState(bool debugMode);
-static deviceStateStrings_t createDeviceStateStringObject(deviceStateInfo_t* deviceState);
-static bool getQueriedJSON(deviceStateInfo_t* deviceState, QueryType_t query, char jsonBuffer[JSON_BUFFER_SIZE], uint16_t* jsonBufferOffset);
-static const char* processClientCommand(const char* clientMsg, deviceStateInfo_t* deviceState, char* jsonBuffer, uint16_t* offset);
-static const char* handleTestCommand(const char* command, deviceStateInfo_t* state);
-static const char* handleFmCommand(const char* command, deviceStateInfo_t* state, char* buffer, uint16_t* offset);
+#define STR_LEN_OF_STEPS_EQUALS 6
+#define STR_LEN_OF_DISTANCE_EQUALS 9
+#define STR_LEN_OF_FM_EXCLAIMATION 3
+#define STR_LEN_OF_FMTEST_EXCLAIMATION 7
+#define STR_LEN_OF_SET___GOAL_EQUALS 9
+#define EQUIVALENT_STR 0
 
 /*******************************************
  *      Public functions
@@ -37,12 +28,12 @@ char* clientGetResponseJSON(char* clientMsg, deviceStateInfo_t* deviceState)
     static char jsonBuffer[JSON_BUFFER_SIZE];
     uint16_t jsonBufferOffset = 0;
 
-    jsonBufferOffset += snprintf(jsonBuffer, sizeof(jsonBuffer), "{\n");
+    jsonBufferOffset += snprintf(jsonBuffer, sizeof(jsonBuffer), "{");
 
     const char* statusMessage = processClientCommand(clientMsg, deviceState, jsonBuffer, &jsonBufferOffset);
 
     jsonBufferOffset += snprintf(jsonBuffer + jsonBufferOffset, JSON_BUFFER_SIZE - jsonBufferOffset,
-                                 "  \"status\": \"%s\"\n}", statusMessage);
+                                 "\"status\": \"%s\"}", statusMessage);
 
     return jsonBuffer;
 }
@@ -52,50 +43,62 @@ char* clientGetResponseJSON(char* clientMsg, deviceStateInfo_t* deviceState)
 /*******************************************
  *      Private functions
  *******************************************/
-
+static bool isValidNumber(const char* str);
  
-static const char* processClientCommand(const char* clientMsg, deviceStateInfo_t* deviceState, char* jsonBuffer, uint16_t* offset)
+const char* processClientCommand(const char* clientMsg, deviceStateInfo_t* deviceState, char* jsonBuffer, uint16_t* offset)
 {
-    if (strncmp(clientMsg, "!fm", 3) == 0) {
-        return handleFmCommand(clientMsg + 3, deviceState, jsonBuffer, offset);
-    } else if (strncmp(clientMsg, "!fmtest", 7) == 0) {
-        return handleTestCommand(clientMsg + 7, deviceState);
+    if (strncmp(clientMsg, "fm!test", STR_LEN_OF_FMTEST_EXCLAIMATION) == 0) {
+        return handleTestCommand(clientMsg + STR_LEN_OF_FMTEST_EXCLAIMATION, deviceState);
+    } else if (strncmp(clientMsg, "fm!", STR_LEN_OF_FM_EXCLAIMATION) == EQUIVALENT_STR) {
+        return handleFmCommand(clientMsg + STR_LEN_OF_FM_EXCLAIMATION, deviceState, jsonBuffer, offset);
     } else {
         return "error";
     }
 }
 
-static const char* handleFmCommand(const char* command, deviceStateInfo_t* state, char* buffer, uint16_t* offset)
+const char* handleFmCommand(const char* command, deviceStateInfo_t* state, char* buffer, uint16_t* offset)
 {
-    if (strcmp(command, "get") == 0) {
+    if (strcmp(command, "get") == EQUIVALENT_STR) {
         return getQueriedJSON(state, GET_ALL, buffer, offset) ? "ok" : "error";
-    } else if (strcmp(command, "distance_screen") == 0) {
+
+    } else if (strcmp(command, "distance_screen") == EQUIVALENT_STR) {
         state->displayMode = DISPLAY_DISTANCE;
         return "ok";
-    } else if (strcmp(command, "step_screen") == 0) {
+
+    } else if (strcmp(command, "step_screen") == EQUIVALENT_STR) {
         state->displayMode = DISPLAY_STEPS;
         return "ok";
-    } else if (strcmp(command, "switch_units_SI") == 0) {
+
+    } else if (strcmp(command, "switch_units_SI") == EQUIVALENT_STR) {
         state->displayUnits = UNITS_SI;
-        state->distanceUnits = UNITS_SI;
+        state->distanceUnits = UNITS_SI; //TODO: split these?
         return "ok";
-    } else if (strcmp(command, "switch_units_Alt") == 0) {
+
+    } else if (strcmp(command, "switch_units_Alt") == EQUIVALENT_STR) {
         state->displayUnits = UNITS_ALTERNATE;
         state->distanceUnits = UNITS_ALTERNATE;
         return "ok";
-    } else if (strcmp(command, "get_goal_progress") == 0) {
+
+    } else if (strcmp(command, "get_goal_progress") == EQUIVALENT_STR) {
         return getQueriedJSON(state, GET_PROGRESS, buffer, offset) ? "ok" : "error";
-    } else if (strcmp(command, "reset") == 0) {
-        resetDeviceState(state);
+
+    } else if (strcmp(command, "reset") == EQUIVALENT_STR) {
+        initDeviceState(state);
         return "ok";
-    } else if (strcmp(command, "test_mode") == 0) {
+
+    } else if (strcmp(command, "test_mode") == EQUIVALENT_STR) {
         state->debugMode = true;
         return "ok";
-    } else if (strcmp(command, "normal_mode") == 0) {
+
+    } else if (strcmp(command, "normal_mode") == EQUIVALENT_STR) {
         state->debugMode = false;
         return "ok";
-    } else if (strncmp(command, "set_goal=", 9) == 0) {
-        uint16_t goal = atoi(command + 9);
+
+    } else if (strncmp(command, "set_goal=", STR_LEN_OF_SET___GOAL_EQUALS) == EQUIVALENT_STR) {
+        if (!isValidNumber(command + STR_LEN_OF_SET___GOAL_EQUALS)) {
+            return "error";
+        }
+        uint16_t goal = atoi(command + STR_LEN_OF_SET___GOAL_EQUALS);
         state->currentGoal = goal;
         return "ok";
     }
@@ -103,22 +106,40 @@ static const char* handleFmCommand(const char* command, deviceStateInfo_t* state
     return "error";
 }
 
-static const char* handleTestCommand(const char* command, deviceStateInfo_t* state)
+static bool isValidNumber(const char* str)
 {
-    if ((strncmp(command, "steps=", 6) == 0) && (state->debugMode)) {
-        state->stepsTaken = atoi(command + 6);
+    if (*str == '\0') return false;
+    while (*str) {
+        if (!isdigit((unsigned char)*str)) {
+            return false;
+        }
+        str++;
+    }
+    return true;
+}
+
+const char* handleTestCommand(const char* command, deviceStateInfo_t* state)
+{
+    if ((strncmp(command, "steps=", STR_LEN_OF_STEPS_EQUALS) == EQUIVALENT_STR) && (state->debugMode)) {
+        if (!isValidNumber(command + STR_LEN_OF_STEPS_EQUALS)) {
+            return "error";
+        }
+        state->stepsTaken = atoi(command + STR_LEN_OF_STEPS_EQUALS);
         return "ok";
-    } else if ((strncmp(command, "distance=", 9) == 0) && (state->debugMode)) {
+    } else if ((strncmp(command, "distance=", STR_LEN_OF_DISTANCE_EQUALS) == EQUIVALENT_STR) && (state->debugMode)) {
+        if (!isValidNumber(command + STR_LEN_OF_DISTANCE_EQUALS)) {
+            return "error";
+        }
         state->distanceTravelledKm = atoi(command + 9);
         return "ok";
     }
     return "error";
 }
 
-static bool getQueriedJSON(deviceStateInfo_t* deviceState, QueryType_t query, char jsonBuffer[JSON_BUFFER_SIZE], uint16_t* jsonBufferOffset)
+bool getQueriedJSON(deviceStateInfo_t* deviceState, QueryType_t query, char jsonBuffer[JSON_BUFFER_SIZE], uint16_t* jsonBufferOffset)
 {
 
-    deviceStateStrings_t deviceStateStrings = createDeviceStateStringObject(deviceState);
+    deviceStateStrings_t deviceStateStrings = initDeviceStateStringObject(deviceState);
 
     JsonField fields[] = {
         {"stepCount", deviceStateStrings.stepsTaken},
@@ -136,10 +157,10 @@ static bool getQueriedJSON(deviceStateInfo_t* deviceState, QueryType_t query, ch
     if (query == GET_ALL) {
         for (uint8_t i = 0; i < numFields; i++) {
             *jsonBufferOffset += snprintf(jsonBuffer + *jsonBufferOffset, JSON_BUFFER_SIZE - *jsonBufferOffset,
-                "  \"%s\": \"%s\",\n", fields[i].key, fields[i].value);
+                "\"%s\": \"%s\", ", fields[i].key, fields[i].value);
         }
-    } else if (query == GET_PROGRESS) {
-        *jsonBufferOffset += snprintf(jsonBuffer + *jsonBufferOffset, JSON_BUFFER_SIZE - *jsonBufferOffset, "  \"goalProgress\": %lu / %lu,\n", deviceState->stepsTaken, deviceState->currentGoal);
+    } else if (query == GET_PROGRESS) { //TODO: Specify units for progress
+        *jsonBufferOffset += snprintf(jsonBuffer + *jsonBufferOffset, JSON_BUFFER_SIZE - *jsonBufferOffset, "\"goalProgress\": \"%s\"/\"%s\", ", deviceStateStrings.stepsTaken, deviceStateStrings.currentGoal);
     } 
 
     if (*jsonBufferOffset >= JSON_BUFFER_SIZE) {
@@ -149,26 +170,22 @@ static bool getQueriedJSON(deviceStateInfo_t* deviceState, QueryType_t query, ch
     return true;
 }
 
-static deviceStateStrings_t createDeviceStateStringObject(deviceStateInfo_t* deviceState)
+deviceStateStrings_t initDeviceStateStringObject(deviceStateInfo_t* deviceState)
 {
     deviceStateStrings_t deviceStateStrings;
-    deviceStateStrings.stepsTaken = "";
-    deviceStateStrings.distanceTravelledKm = "";
-    deviceStateStrings.currentGoal = "";
-    deviceStateStrings.millisSinceLastReset = "";
+    snprintf(deviceStateStrings.stepsTaken, MAX_STR_LEN_JSON_DATA, "%lu", deviceState->stepsTaken);
+    snprintf(deviceStateStrings.distanceTravelledKm, MAX_STR_LEN_JSON_DATA, "%lu", deviceState->distanceTravelledKm);
+    snprintf(deviceStateStrings.currentGoal, MAX_STR_LEN_JSON_DATA, "%lu", deviceState->currentGoal);
+    snprintf(deviceStateStrings.millisSinceLastReset, MAX_STR_LEN_JSON_DATA, "%llu", deviceState->millisSinceLastReset);
 
-    snprintf(deviceStateStrings.stepsTaken, MAX_STRING_SIZE_U32, "%lu", deviceState->stepsTaken);
-    snprintf(deviceStateStrings.distanceTravelledKm, MAX_STRING_SIZE_U32, "%lu", deviceState->distanceTravelledKm);
-    snprintf(deviceStateStrings.currentGoal, MAX_STRING_SIZE_U32, "%lu", deviceState->currentGoal);
-    snprintf(deviceStateStrings.millisSinceLastReset, MAX_STRING_SIZE_U64, "%llu", deviceState->millisSinceLastReset);
-    deviceStateStrings.stepUnitSetting = getDisplayUnitsFromState(deviceState->displayUnits); // TODO: fix the display units name
+    deviceStateStrings.stepUnitSetting = getDisplayUnitsFromState(deviceState->displayUnits);
     deviceStateStrings.distanceUnitSetting = getDistanceUnitsFromState(deviceState->distanceUnits);
     deviceStateStrings.currentScreenName = getDisplayModeFromState(deviceState->displayMode);
     deviceStateStrings.currentModeName = getOperatingModeFromState(deviceState->debugMode);
     return deviceStateStrings;
 }
 
-static char* getDisplayUnitsFromState(displayUnits_t displayUnits)
+char* getDisplayUnitsFromState(displayUnits_t displayUnits)
 {
     char* str = "unknown";
     switch(displayUnits)
@@ -185,7 +202,7 @@ static char* getDisplayUnitsFromState(displayUnits_t displayUnits)
     return str;
 }
 
-static char* getDistanceUnitsFromState(displayUnits_t distanceUnits)
+char* getDistanceUnitsFromState(displayUnits_t distanceUnits)
 {
     char* str = "unknown";
     switch(distanceUnits)
@@ -202,22 +219,22 @@ static char* getDistanceUnitsFromState(displayUnits_t distanceUnits)
     return str;
 }
 
-static char* getDisplayModeFromState(displayMode_t displayMode)
+char* getDisplayModeFromState(displayMode_t displayMode)
 {
     char* str = "unknown";
     switch(displayMode)
     {
         case (DISPLAY_STEPS):
-            str = "Steps";
+            str = "steps";
             break;
         case(DISPLAY_DISTANCE):
-            str = "Distance";
+            str = "distance";
             break;
         case(DISPLAY_SET_GOAL):
-            str = "Goal Setting";
+            str = "goal Setting";
             break;
         case(DISPLAY_FLASH_MESSAGE):
-            str = "Flash Message";
+            str = "flash Message";
             break;
         case(DISPLAY_NUM_STATES):
             break;
@@ -225,16 +242,16 @@ static char* getDisplayModeFromState(displayMode_t displayMode)
     return str;
 }
 
-static char* getOperatingModeFromState(bool debugMode)
+char* getOperatingModeFromState(bool debugMode)
 {
     char* str = "unknown";
     switch(debugMode)
     {
         case (true):
-            str = "Debug";
+            str = "debug";
             break;
         case(false):
-            str = "Operation";
+            str = "operation";
             break;
     }
     return str;
@@ -285,7 +302,7 @@ static char* getOperatingModeFromState(bool debugMode)
 
 4. The Fitness Monitor should allow the user to set a step goal 
 
-   4.1. The Fitness Monitor should display progress towards the current step goal QUERY?
+   4.1. The Fitness Monitor should display progress towards the current step goal QUERY
 
    4.2. The Fitness Monitor should notify the user when a goal is completed TODO: NOTIFY
 
