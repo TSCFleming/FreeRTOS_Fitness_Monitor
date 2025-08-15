@@ -9,6 +9,8 @@ add_compile_definitions(UNIT_TEST)
 set(SRC_DIR ../target/src)
 set(MOCKS_DIR mocks)
 set(TIVAWARE_DIR ../target/libs/tivaware)
+set(ORBITOLED_DIR ../target/libs/OrbitOLED)
+
 
 add_unity_test(test_example examples/test_example.c)
 
@@ -39,6 +41,14 @@ add_unity_test(test_average
    test_average.c 
    ${SRC_DIR}/average.c)
 target_include_directories(test_average PRIVATE ${SRC_DIR})
+
+# Display module (uncomment below when using)
+add_unity_test(test_display 
+   test_display.c 
+   ${SRC_DIR}/display.c
+   ${TIVAWARE_DIR}/utils/ustdlib.c
+   ${MOCKS_DIR}/tiva_mocks/OrbitOLEDInterface_mock.c)
+target_include_directories(test_display PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR} ${ORBITOLED_DIR})
 
 # ADC_read module (uncomment below when using)
 # add_unity_test(test_adc_read 

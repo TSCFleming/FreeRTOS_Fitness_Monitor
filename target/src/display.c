@@ -24,7 +24,7 @@
 #include "utils/ustdlib.h"
 #include "stdio.h"
 #include "stdlib.h"
-#include "OrbitOLED/OrbitOLEDInterface.h"
+#include "OrbitOLEDInterface.h"
 #include "utils/ustdlib.h"
 #include "clock.h"
 
@@ -33,15 +33,7 @@
 #include "display.h"
 #include "device_state.h"
 
-//********************************************************
-// Constants and static vars
-//********************************************************
 
-#define KM_TO_MILES 62/100 // Multiply by 0.6215 to convert, this should be good enough
-#define MS_TO_KMH 36/10
-#define TIME_UNIT_SCALE 60
-#define FLASH_MESSAGE_TIME 3/2 // seconds
-#define DISPLAY_WIDTH 16
 
 
 /*******************************************

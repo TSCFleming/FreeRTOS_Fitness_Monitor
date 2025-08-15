@@ -25,7 +25,7 @@
 // Static variables
 //*****************************************************************************
 static uint32_t adcValue;
-static Average_t* averageADCBuffer;
+static average_t* averageADCBuffer;
 
 //*****************************************************************************
 //
