@@ -13,35 +13,16 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include <stdlib.h>
-#include "inc/hw_memmap.h"
-#include "inc/hw_types.h"
-#include "inc/hw_ints.h"
-#include "driverlib/gpio.h"
-#include "driverlib/sysctl.h"
-#include "driverlib/systick.h"
-#include "driverlib/debug.h"
-#include "driverlib/pin_map.h"
-#include "utils/ustdlib.h"
 #include "stdio.h"
-#include "stdlib.h"
-#include "OrbitOLED/OrbitOLEDInterface.h"
-#include "utils/ustdlib.h"
+
 #include "clock.h"
 
 
 #include "display.h"
 #include "device_state.h"
+#include "display_hal.h"
 
-//********************************************************
-// Constants and static vars
-//********************************************************
-
-#define KM_TO_MILES 62/100 // Multiply by 0.6215 to convert, this should be good enough
-#define MS_TO_KMH 36/10
-#define TIME_UNIT_SCALE 60
-#define FLASH_MESSAGE_TIME 3/2 // seconds
-#define DISPLAY_WIDTH 16
-
+uint8_t display_width = 0;
 
 /*******************************************
  *      Local prototypes
@@ -57,7 +38,8 @@ static void displayTime(char* prefix, uint16_t time, uint8_t row, textAlignment_
 // Init the screen library
 void displayInit(void)
 {
-    OLEDInitialise();
+    display_hal_init();
+    display_width = display_hal_get_width();
 }
 
 
@@ -77,6 +59,10 @@ void displayUpdate(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
 
 
     uint32_t mTravelled = 0; // TODO: If I put this inside the case statement it won't compile. Work out why!
+    
+
+    // Display the step/distance preview
+    char toDraw[display_width + 1]; // Must be one character longer to account for EOFs
 
     switch (deviceState.displayMode) {
     case DISPLAY_STEPS:
@@ -113,8 +99,7 @@ void displayUpdate(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
         displayLine("Set goal:", 0, ALIGN_CENTRE);
         displayValue("Current:", "", deviceState.currentGoal, 2, ALIGN_CENTRE, false);
 
-        // Display the step/distance preview
-        char toDraw[DISPLAY_WIDTH+1]; // Must be one character longer to account for EOFs
+        
         uint16_t distance = deviceState.newGoal * M_PER_STEP;
         if (deviceState.displayUnits != UNITS_SI) {
             distance = distance * KM_TO_MILES;
@@ -122,9 +107,9 @@ void displayUpdate(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
 
         // if <10 km/miles, use a decimal point. Otherwise display whole units (to save space)
         if (distance < 10*1000) {
-            usnprintf(toDraw, DISPLAY_WIDTH + 1, "%d stps/%d.%01d%s", deviceState.newGoal, distance / 1000, (distance % 1000)/100, deviceState.displayUnits == UNITS_SI ? "km" : "mi");
+            display_hal_snprintf(toDraw, display_width + 1, "%d stps/%d.%01d%s", deviceState.newGoal, distance / 1000, (distance % 1000)/100, deviceState.displayUnits == UNITS_SI ? "km" : "mi");
         } else {
-            usnprintf(toDraw, DISPLAY_WIDTH + 1, "%d stps/%d%s", deviceState.newGoal, distance / 1000, deviceState.displayUnits == UNITS_SI ? "km" : "mi");
+            display_hal_snprintf(toDraw, display_width + 1, "%d stps/%d%s", deviceState.newGoal, distance / 1000, deviceState.displayUnits == UNITS_SI ? "km" : "mi");
         }
 
         displayLine(toDraw, 1, ALIGN_CENTRE);
@@ -132,10 +117,10 @@ void displayUpdate(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
         break;
     case DISPLAY_FLASH_MESSAGE:
         char* emptyLine = "                ";
-        OLEDStringDraw (emptyLine, 0, 0);
+        display_hal_draw_string (emptyLine, 0, 0);
         displayLine(deviceState.flashMessage, 1, ALIGN_CENTRE);
-        OLEDStringDraw (emptyLine, 0, 2);
-        OLEDStringDraw (emptyLine, 0, 3);
+        display_hal_draw_string (emptyLine, 0, 2);
+        display_hal_draw_string (emptyLine, 0, 3);
         break;
     case DISPLAY_NUM_STATES:
         break;
@@ -146,22 +131,22 @@ void displayUpdate(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
 /*******************************************
  *      Local Functions
  *******************************************/
-// Draw a line to the OLED screen, with the specified alignment
+// Draw a line to the screen, with the specified alignment
 static void displayLine(char* inStr, uint8_t row, textAlignment_t alignment)
 {
     // Get the length of the string, but prevent it from being more than 16 chars long
     uint8_t inStrLength = 0;
-    while (inStr[inStrLength] != '\0' && inStrLength < DISPLAY_WIDTH) {
+    while (inStr[inStrLength] != '\0' && inStrLength < display_width) {
         inStrLength++;
     }
 
     // Create a 16-char long array to write to
     uint8_t i = 0;
-    char toDraw[DISPLAY_WIDTH+1]; // Must be one character longer to account for EOFs
-    for (i = 0; i < DISPLAY_WIDTH; i++) {
+    char toDraw[display_width+1]; // Must be one character longer to account for EOFs
+    for (i = 0; i < display_width; i++) {
         toDraw[i] = ' ';
     }
-    toDraw[DISPLAY_WIDTH] = '\0'; // Set the last character to EOF
+    toDraw[display_width] = '\0'; // Set the last character to EOF
 
     // Set the starting position based on the alignment specified
     uint8_t startPos = 0;
@@ -170,10 +155,10 @@ static void displayLine(char* inStr, uint8_t row, textAlignment_t alignment)
         startPos = 0;
         break;
     case ALIGN_CENTRE:
-        startPos = (DISPLAY_WIDTH - inStrLength) /  2;
+        startPos = (display_width - inStrLength) /  2;
         break;
     case ALIGN_RIGHT:
-        startPos = (DISPLAY_WIDTH - inStrLength);
+        startPos = (display_width - inStrLength);
         break;
     }
 
@@ -182,7 +167,7 @@ static void displayLine(char* inStr, uint8_t row, textAlignment_t alignment)
         toDraw[i + startPos] = inStr[i];
     }
 
-    OLEDStringDraw (toDraw, 0, row);
+    display_hal_draw_string (toDraw, 0, row);
 }
 
 
@@ -191,14 +176,14 @@ static void displayLine(char* inStr, uint8_t row, textAlignment_t alignment)
 // Can optionally divide the value by 1000, to mimic floats without actually having to use them
 static void displayValue(char* prefix, char* suffix, int32_t value, uint8_t row, textAlignment_t alignment, bool thousandsFormatting)
 {
-    char toDraw[DISPLAY_WIDTH+1]; // Must be one character longer to account for EOFs
+    char toDraw[display_width+1]; // Must be one character longer to account for EOFs
 
     if (thousandsFormatting) {
         // Print a number/1000 to 3dp, with decimal point and sign
         // Use a mega cool ternary operator to decide whether to use a minus sign
-        usnprintf(toDraw, DISPLAY_WIDTH + 1, "%s%c%d.%03d %s", prefix, value<0? '-':' ', abs(value / 1000), abs(value) % 1000, suffix);
+        display_hal_snprintf(toDraw, display_width + 1, "%s%c%d.%03d %s", prefix, value<0? '-':' ', abs(value / 1000), abs(value) % 1000, suffix);
     } else {
-        usnprintf(toDraw, DISPLAY_WIDTH + 1, "%s %d %s", prefix, value, suffix); // Can use %4d if we want uniform spacing
+        display_hal_snprintf(toDraw, display_width + 1, "%s %d %s", prefix, value, suffix); // Can use %4d if we want uniform spacing
     }
 
     displayLine(toDraw, row, alignment);
@@ -209,15 +194,15 @@ static void displayValue(char* prefix, char* suffix, int32_t value, uint8_t row,
 // Display a given number of seconds, formatted as mm:ss or hh:mm:ss
 static void displayTime(char* prefix, uint16_t time, uint8_t row, textAlignment_t alignment)
 {
-    char toDraw[DISPLAY_WIDTH+1]; // Must be one character longer to account for EOFs
+    char toDraw[display_width+1]; // Must be one character longer to account for EOFs
     uint16_t minutes = (time / TIME_UNIT_SCALE) % TIME_UNIT_SCALE;
     uint16_t seconds = time % TIME_UNIT_SCALE;
     uint16_t hours =   time / (TIME_UNIT_SCALE * TIME_UNIT_SCALE);
 
     if (hours == 0) {
-        usnprintf(toDraw, DISPLAY_WIDTH + 1, "%s %01d:%02d", prefix, minutes, seconds);
+        display_hal_snprintf(toDraw, display_width + 1, "%s %01d:%02d", prefix, minutes, seconds);
     } else {
-        usnprintf(toDraw, DISPLAY_WIDTH + 1, "%s %01d:%02d:%02d", prefix, hours, minutes, seconds);
+        display_hal_snprintf(toDraw, display_width + 1, "%s %01d:%02d:%02d", prefix, hours, minutes, seconds);
     }
 
     displayLine(toDraw, row, alignment);
