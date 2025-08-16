@@ -119,10 +119,12 @@ const char* handleFmCommand(const char* command, deviceStateInfo_t* state, char*
 
         case CMD_TEST_MODE:
             state->debugMode = true;
+            state->debugModeSerial = true; // Enable serial debug mode
             return "ok";
 
         case CMD_NORMAL_MODE:
             state->debugMode = false;
+            state->debugModeSerial = false; // Disable serial debug mode
             return "ok";
 
         case CMD_GET:
@@ -160,12 +162,6 @@ const char* handleTestCommand(const char* command, deviceStateInfo_t* state)
             return "error";
         }
         state->stepsTaken = atoi(command + STR_LEN_OF_STEPS_EQUALS);
-        return "ok";
-    } else if ((strncmp(command, "distance=", STR_LEN_OF_DISTANCE_EQUALS) == EQUIVALENT_STR) && (state->debugMode)) {
-        if (!isValidNumber(command + STR_LEN_OF_DISTANCE_EQUALS)) {
-            return "error";
-        }
-        state->distanceTravelledKm = atoi(command + 9);
         return "ok";
     }
     return "error";

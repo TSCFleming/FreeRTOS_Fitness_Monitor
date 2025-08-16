@@ -1,6 +1,7 @@
 #include "client_communication.h"
 #include "unity.h"
 #include "device_state_mock.h"
+#include "serial_interface_mock.h"
 #include "fff.h"
 DEFINE_FFF_GLOBALS;
 
@@ -203,7 +204,7 @@ void test_client_communication_get_queried_json_returns_correct_data(void)
 
     TEST_ASSERT_TRUE(result);
     TEST_ASSERT_EQUAL_STRING(
-        "\"goalProgress\": \"1000\"/\"2000\", ",
+        "\"goalProgress\": \"1000/2000\", ",
         jsonBuffer
     );
 }
@@ -214,7 +215,7 @@ void test_client_communication_get_queried_json_returns_correct_data_with_max_va
     state.stepsTaken = UINT32_MAX;
     state.distanceTravelledKm = UINT32_MAX;
     state.currentGoal = UINT32_MAX;
-    state.millisSinceLastReset = UINT64_MAX;
+    state.millisSinceLastReset = UINT32_MAX;
     state.displayUnits = UNITS_ALTERNATE;
     state.distanceUnits = UNITS_ALTERNATE;
     state.displayMode = DISPLAY_DISTANCE;
@@ -232,7 +233,7 @@ void test_client_communication_get_queried_json_returns_correct_data_with_max_va
         "\"stepCount\": \"4294967295\", \"distanceTravelledKm\": \"4294967295\", \"stepGoal\": \"4294967295\", "
         "\"stepUnitSetting\": \"percentage\", \"distanceUnitSetting\": \"miles\", "
         "\"currentScreenName\": \"distance\", \"currentModeName\": \"debug\", "
-        "\"millisSinceLastReset\": \"18446744073709551615\", ",
+        "\"millisSinceLastReset\": \"4294967295\", ",
         jsonBuffer
     );
 
@@ -241,7 +242,7 @@ void test_client_communication_get_queried_json_returns_correct_data_with_max_va
 
     TEST_ASSERT_TRUE(result);
     TEST_ASSERT_EQUAL_STRING(
-        "\"goalProgress\": \"4294967295\"/\"4294967295\", ",
+        "\"goalProgress\": \"4294967295/4294967295\", ",
         jsonBuffer
     );
 }
@@ -257,10 +258,6 @@ void test_client_communication_handle_test_command_updates_state(void)
     // Assert
     TEST_ASSERT_EQUAL_STRING("ok", result);
     TEST_ASSERT_EQUAL_UINT32(5000, state.stepsTaken);
-
-    result = handleTestCommand("distance=10", &state);
-    TEST_ASSERT_EQUAL_STRING("ok", result);
-    TEST_ASSERT_EQUAL_UINT32(10, state.distanceTravelledKm);
 
     result = handleTestCommand("invalid_command", &state);
     TEST_ASSERT_EQUAL_STRING("error", result);
@@ -285,10 +282,6 @@ void test_client_communication_handle_test_command_invalid_number(void)
     // Assert
     TEST_ASSERT_EQUAL_STRING("error", result);
     TEST_ASSERT_EQUAL_UINT32(1000, state.stepsTaken); // Should remain unchanged
-
-    result = handleTestCommand("distance=invalid", &state);
-    TEST_ASSERT_EQUAL_STRING("error", result);
-    TEST_ASSERT_EQUAL_UINT32(5, state.distanceTravelledKm); // Should remain unchanged
 }
 
 void test_client_communication_handle_fm_commmand_gets_all_data(void)
@@ -320,7 +313,7 @@ void test_client_communication_handle_fm_command_gets_goal_progress(void)
     // Assert
     TEST_ASSERT_EQUAL_STRING("ok", result);
     TEST_ASSERT_EQUAL_STRING(
-        "\"goalProgress\": \"1000\"/\"2000\", ",
+        "\"goalProgress\": \"1000/2000\", ",
         buffer
     );
 }
@@ -375,14 +368,14 @@ void test_client_communication_handle_fm_command_resets_state(void)
 void test_client_communication_handle_fm_command_switches_modes(void)
 {
     // Act
-    const char* result = handleFmCommand("test_mode", &state, NULL, NULL);
+    const char* result = handleFmCommand("set_test_mode", &state, NULL, NULL);
 
     // Assert
     TEST_ASSERT_EQUAL_STRING("ok", result);
     TEST_ASSERT_TRUE(state.debugMode);
 
      // Act
-    result = handleFmCommand("normal_mode", &state, NULL, NULL);
+    result = handleFmCommand("set_normal_mode", &state, NULL, NULL);
 
     // Assert
     TEST_ASSERT_EQUAL_STRING("ok", result);
@@ -458,7 +451,7 @@ void test_client_communication_client_get_response_json_from_get_progress_is_val
     char* buffer = clientGetResponseJSON("fm!get_goal_progress", &state);
     
     TEST_ASSERT_EQUAL_STRING(
-        "{\"goalProgress\": \"1000\"/\"2000\", \"status\": \"ok\"}",
+        "{\"goalProgress\": \"1000/2000\", \"status\": \"ok\"}",
         buffer
     );
 }

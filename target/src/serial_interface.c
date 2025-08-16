@@ -97,14 +97,6 @@ void serialSend (char *pucBuffer)
     UARTCharPut(UART_USB_BASE, '\n'); // Add a newline at the end
 }
 
-// Plot four values over serial
-void serialPlot(int16_t value1, int16_t value2, int16_t value3, int16_t value4)
-{
-    usprintf(sendStr, "%d, %d, %d, %d\n", value1, value2, value3, value4);
-    serialSend(sendStr);
-}
-
-
 char* serialRecieve(char* receiveStr, uint16_t maxLength)
 {
     static char rxBuffer[MAX_SERIAL_STR_LEN];
