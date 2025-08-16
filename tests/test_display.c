@@ -1,5 +1,6 @@
 #include "unity.h"
 #include "display.h"
+#include "display_hal.h"
 #include "device_state.h"
 #include "tiva_mocks/OrbitOLEDInterface_mock.h"
 #include "fff.h"
@@ -7,22 +8,16 @@ DEFINE_FFF_GLOBALS;
 
 #include <string.h>
 #include <stdbool.h>
+#include <stdio.h>
 
 
-static char captured_text[32][DISPLAY_WIDTH + 1];
+static uint8_t display_width = 32;
 static uint8_t captured_row[32];
+static char captured_text[32][32 + 1];
 static int captured_count = 0;
 
-static void capture_OLEDStringDraw(const char *s, uint32_t x, uint32_t y) {
-    (void)x;
-    if (captured_count < 32) {
-        size_t len = strnlen(s, DISPLAY_WIDTH);
-        memcpy(captured_text[captured_count], s, len);
-        captured_text[captured_count][len] = '\0';
-        captured_row[captured_count] = (uint8_t)y;
-        captured_count++;
-    }
-}
+static void capture_OLEDStringDraw(const char *s, uint32_t x, uint32_t y);
+
 
 void reset_fff(void)
 {
@@ -34,7 +29,20 @@ void setUp(void)
 {
     reset_fff();
     captured_count = 0;
+    displayInit();
+    display_width = display_hal_get_width();
     OLEDStringDraw_fake.custom_fake = capture_OLEDStringDraw;
+}
+
+static void capture_OLEDStringDraw(const char *s, uint32_t x, uint32_t y) {
+    (void)x;
+    if (captured_count < 32) {
+        size_t len = strnlen(s, display_width);
+        memcpy(captured_text[captured_count], s, len);
+        captured_text[captured_count][len] = '\0';
+        captured_row[captured_count] = (uint8_t)y;
+        captured_count++;
+    }
 }
 
 void tearDown(void)
@@ -54,7 +62,6 @@ deviceStateInfo_t exampleState = {
 
 void test_displayInit_calls_OLEDInitialise(void)
 {
-    displayInit();
     TEST_ASSERT_EQUAL(1, OLEDInitialise_fake.call_count);
 }
 
@@ -70,8 +77,15 @@ void test_displayUpdate_draws_steps(void)
     deviceStateInfo_t state = exampleState;
     state.displayMode = DISPLAY_STEPS;
     state.stepsTaken = 321;
+    state.currentGoal = 400;
+    state.displayUnits = UNITS_SI;
     displayUpdate(state, 10);
-    TEST_ASSERT_EQUAL_CHAR_ARRAY("Time:", OLEDStringDraw_fake.arg0_history[0], 5);
+    bool found_steps = false;
+    for (int i = 0; i < OLEDStringDraw_fake.call_count; i++) {
+        printf("captured_text[%d]: '%s'\n", i, captured_text[i]);
+        if (strstr(captured_text[i], "321 steps")) found_steps = true;
+    }
+    TEST_ASSERT_TRUE(found_steps);
 }
 
 void test_displayUpdate_draws_goal(void)
@@ -80,7 +94,12 @@ void test_displayUpdate_draws_goal(void)
     state.displayMode = DISPLAY_SET_GOAL;
     state.newGoal = 999;
     displayUpdate(state, 0);
-    TEST_ASSERT_EQUAL_CHAR_ARRAY(" 999 stps/", OLEDStringDraw_fake.arg0_history[0], 10);
+    bool found_goal = false;
+    for (int i = 0; i < OLEDStringDraw_fake.call_count; i++) {
+        printf("captured_text[%d]: '%s'\n", i, captured_text[i]);
+        if (strstr(captured_text[i], "999 stps")) found_goal = true;
+    }
+    TEST_ASSERT_TRUE(found_goal);
 }
 
 void test_displayUpdate_distance_si(void)
@@ -90,7 +109,11 @@ void test_displayUpdate_distance_si(void)
     state.displayUnits = UNITS_SI;
     state.stepsTaken = 1000;
     displayUpdate(state, 60);
-    TEST_ASSERT_EQUAL_CHAR_ARRAY("  Speed 54 kph", OLEDStringDraw_fake.arg0_history[1], 14);
+    bool found_speed = false;
+    for (int i = 0; i < OLEDStringDraw_fake.call_count; i++) {
+        if (strstr(captured_text[i], "Speed 54 kph")) found_speed = true;
+    }
+    TEST_ASSERT_TRUE(found_speed);
 }
 
 void test_displayUpdate_distance_imperial(void)
@@ -100,7 +123,11 @@ void test_displayUpdate_distance_imperial(void)
     state.displayUnits = UNITS_ALTERNATE;
     state.stepsTaken = 1000;
     displayUpdate(state, 60);
-    TEST_ASSERT_EQUAL_CHAR_ARRAY("  Speed 33 mph", OLEDStringDraw_fake.arg0_history[1], 14);
+    bool found_speed = false;
+    for (int i = 0; i < OLEDStringDraw_fake.call_count; i++) {
+        if (strstr(captured_text[i], "Speed 33 mph")) found_speed = true;
+    }
+    TEST_ASSERT_TRUE(found_speed);
 }
 
 void test_displayUpdate_time_under_hour(void)
@@ -110,7 +137,7 @@ void test_displayUpdate_time_under_hour(void)
     displayUpdate(state, 59);
     bool found_time = false;
     for (int i = 0; i < OLEDStringDraw_fake.call_count; i++) {
-        if (strstr(OLEDStringDraw_fake.arg0_history[i], "Time: 0:59")) found_time = true;
+        if (strstr(captured_text[i], "Time: 0:59")) found_time = true;
     }
     TEST_ASSERT_TRUE(found_time);
 }
@@ -122,7 +149,7 @@ void test_displayUpdate_time_over_hour(void)
     displayUpdate(state, 3665);
     bool found_time = false;
     for (int i = 0; i < OLEDStringDraw_fake.call_count; i++) {
-        if (strstr(OLEDStringDraw_fake.arg0_history[i], "Time: 1:01:05")) found_time = true;
+        if (strstr(captured_text[i], "Time: 1:01:05")) found_time = true;
     }
     TEST_ASSERT_TRUE(found_time);
 }

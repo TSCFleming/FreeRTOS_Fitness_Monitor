@@ -24,7 +24,7 @@
 #include "device_state.h"
 #include "display_hal.h"
 
-uint16_t display_width = 0;
+uint8_t display_width = 0;
 
 /*******************************************
  *      Local prototypes
