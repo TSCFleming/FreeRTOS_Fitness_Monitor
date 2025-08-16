@@ -5,7 +5,7 @@
 
 
 #define MAX_STR_LEN_JSON_DATA 256
-#define JSON_BUFFER_SIZE 4096
+#define JSON_BUFFER_SIZE 512
 
 
 typedef struct {
@@ -31,11 +31,31 @@ typedef struct {
 } JsonField;
 
 
+typedef enum {
+    CMD_DISTANCE_SCREEN,
+    CMD_STEP_SCREEN,
+    CMD_SWITCH_UNITS_SI,
+    CMD_SWITCH_UNITS_ALT,
+    CMD_GET_GOAL_PROGRESS,
+    CMD_RESET,
+    CMD_TEST_MODE,
+    CMD_NORMAL_MODE,
+    CMD_GET,
+    CMD_SET_GOAL,
+    CMD_UNKNOWN
+} FmCommand_t;
+
+void pollClientCommunication(deviceStateInfo_t* deviceState);
+
 char* clientGetResponseJSON(char* clientMsg, deviceStateInfo_t* deviceState);
 
+
+// Functions are public for testing purposes
 char* getDisplayUnitsFromState(displayUnits_t displayUnits);
 
 char* getDistanceUnitsFromState(displayUnits_t distanceUnits);
+
+FmCommand_t parseFmCommand(const char* command);
 
 char* getDisplayModeFromState(displayMode_t displayMode);
 

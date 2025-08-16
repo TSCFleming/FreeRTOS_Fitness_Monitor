@@ -47,7 +47,7 @@ typedef struct {
     displayMode_t displayMode;
     displayUnits_t displayUnits;
     displayUnits_t distanceUnits;
-    uint64_t millisSinceLastReset;
+    uint32_t millisSinceLastReset;
     unsigned long workoutStartTick;
 
     // For displaying temporary messages over the top of everything else

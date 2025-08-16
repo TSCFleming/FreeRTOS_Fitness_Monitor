@@ -12,6 +12,8 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include <stdlib.h>
+#include <string.h>
+
 #include "inc/hw_memmap.h"
 #include "inc/hw_types.h"
 #include "inc/hw_ints.h"
@@ -25,7 +27,6 @@
 #include "stdio.h"
 #include "stdlib.h"
 #include "utils/ustdlib.h"
-
 
 #include "serial_interface.h"
 #include "device_state.h"
@@ -59,7 +60,7 @@ static char sendStr[MAX_SERIAL_STR_LEN + 1];
  *******************************************/
 
 // Init this library
-void SerialInit (void)
+void serialInit (void)
 {
     //
     // Enable GPIO port A which is used for UART0 pins.
@@ -82,8 +83,9 @@ void SerialInit (void)
 
 
 
+
 // Send a string over serial
-void SerialSend (char *pucBuffer)
+void serialSend (char *pucBuffer)
 {
     // Loop while there are more characters to send.
     while(*pucBuffer)
@@ -92,14 +94,46 @@ void SerialSend (char *pucBuffer)
         UARTCharPut(UART_USB_BASE, *pucBuffer);
         pucBuffer++;
     }
+    UARTCharPut(UART_USB_BASE, '\n'); // Add a newline at the end
 }
 
 // Plot four values over serial
-void SerialPlot(int16_t value1, int16_t value2, int16_t value3, int16_t value4)
+void serialPlot(int16_t value1, int16_t value2, int16_t value3, int16_t value4)
 {
     usprintf(sendStr, "%d, %d, %d, %d\n", value1, value2, value3, value4);
-    SerialSend(sendStr);
+    serialSend(sendStr);
 }
 
+
+char* serialRecieve(char* receiveStr, uint16_t maxLength)
+{
+    static char rxBuffer[MAX_SERIAL_STR_LEN];
+    static uint16_t rxIndex = 0;
+
+    // Read all available characters
+    while (UARTCharsAvail(UART_USB_BASE)) {
+        char c = UARTCharGetNonBlocking(UART_USB_BASE);
+        
+        // Ignore carriage return
+        if (c == '\r') continue;
+
+        // End of command
+        if (c == '\n') {
+            rxBuffer[rxIndex] = '\0';
+            // Copy to output
+            strncpy(receiveStr, rxBuffer, maxLength);
+            rxIndex = 0; // Reset for next command
+            return receiveStr;
+        }
+
+        // Store character if buffer has space
+        if (rxIndex < MAX_SERIAL_STR_LEN - 1) {
+            rxBuffer[rxIndex++] = c;
+        }
+    }
+
+    // No complete command yet
+    return NULL;
+}
 
 

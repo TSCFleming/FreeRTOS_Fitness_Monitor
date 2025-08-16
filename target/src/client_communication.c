@@ -8,7 +8,7 @@
 
 #include "device_state.h"
 #include "client_communication.h"
-
+#include "serial_interface.h"
 
 
 
@@ -20,9 +20,25 @@
 #define STR_LEN_OF_SET___GOAL_EQUALS 9
 #define EQUIVALENT_STR 0
 
+
+
+
+
 /*******************************************
  *      Public functions
  *******************************************/
+void pollClientCommunication(deviceStateInfo_t* deviceState)
+{
+    char receiveStr[MAX_SERIAL_STR_LEN + 1];
+    
+    if (serialRecieve(receiveStr, MAX_SERIAL_STR_LEN)) {
+        // Process the received command
+        char* response = clientGetResponseJSON(receiveStr, deviceState);
+        serialSend(response);
+    }
+}
+
+
 char* clientGetResponseJSON(char* clientMsg, deviceStateInfo_t* deviceState)
 {
     static char jsonBuffer[JSON_BUFFER_SIZE];
@@ -56,56 +72,75 @@ const char* processClientCommand(const char* clientMsg, deviceStateInfo_t* devic
     }
 }
 
-const char* handleFmCommand(const char* command, deviceStateInfo_t* state, char* buffer, uint16_t* offset)
-{
-    if (strcmp(command, "get") == EQUIVALENT_STR) {
-        return getQueriedJSON(state, GET_ALL, buffer, offset) ? "ok" : "error";
+FmCommand_t parseFmCommand(const char* command) {
+    if (strcmp(command, "distance_screen") == 0) return CMD_DISTANCE_SCREEN;
+    if (strcmp(command, "step_screen") == 0) return CMD_STEP_SCREEN;
+    if (strcmp(command, "switch_units_SI") == 0) return CMD_SWITCH_UNITS_SI;
+    if (strcmp(command, "switch_units_Alt") == 0) return CMD_SWITCH_UNITS_ALT;
+    if (strcmp(command, "get_goal_progress") == 0) return CMD_GET_GOAL_PROGRESS;
+    if (strcmp(command, "reset") == 0) return CMD_RESET;
+    if (strcmp(command, "set_test_mode") == 0) return CMD_TEST_MODE;
+    if (strcmp(command, "set_normal_mode") == 0) return CMD_NORMAL_MODE;
+    if (strcmp(command, "get") == 0) return CMD_GET;
 
-    } else if (strcmp(command, "distance_screen") == EQUIVALENT_STR) {
-        state->displayMode = DISPLAY_DISTANCE;
-        return "ok";
+    if (strncmp(command, "set_goal=", STR_LEN_OF_SET___GOAL_EQUALS) == 0)
+        return CMD_SET_GOAL;
 
-    } else if (strcmp(command, "step_screen") == EQUIVALENT_STR) {
-        state->displayMode = DISPLAY_STEPS;
-        return "ok";
-
-    } else if (strcmp(command, "switch_units_SI") == EQUIVALENT_STR) {
-        state->displayUnits = UNITS_SI;
-        state->distanceUnits = UNITS_SI; //TODO: split these?
-        return "ok";
-
-    } else if (strcmp(command, "switch_units_Alt") == EQUIVALENT_STR) {
-        state->displayUnits = UNITS_ALTERNATE;
-        state->distanceUnits = UNITS_ALTERNATE;
-        return "ok";
-
-    } else if (strcmp(command, "get_goal_progress") == EQUIVALENT_STR) {
-        return getQueriedJSON(state, GET_PROGRESS, buffer, offset) ? "ok" : "error";
-
-    } else if (strcmp(command, "reset") == EQUIVALENT_STR) {
-        initDeviceState(state);
-        return "ok";
-
-    } else if (strcmp(command, "test_mode") == EQUIVALENT_STR) {
-        state->debugMode = true;
-        return "ok";
-
-    } else if (strcmp(command, "normal_mode") == EQUIVALENT_STR) {
-        state->debugMode = false;
-        return "ok";
-
-    } else if (strncmp(command, "set_goal=", STR_LEN_OF_SET___GOAL_EQUALS) == EQUIVALENT_STR) {
-        if (!isValidNumber(command + STR_LEN_OF_SET___GOAL_EQUALS)) {
-            return "error";
-        }
-        uint16_t goal = atoi(command + STR_LEN_OF_SET___GOAL_EQUALS);
-        state->currentGoal = goal;
-        return "ok";
-    }
-
-    return "error";
+    return CMD_UNKNOWN;
 }
 
+const char* handleFmCommand(const char* command, deviceStateInfo_t* state, char* buffer, uint16_t* offset)
+{
+    switch (parseFmCommand(command)) {
+        case CMD_DISTANCE_SCREEN:
+            state->displayMode = DISPLAY_DISTANCE;
+            return "ok";
+
+        case CMD_STEP_SCREEN:
+            state->displayMode = DISPLAY_STEPS;
+            return "ok";
+
+        case CMD_SWITCH_UNITS_SI:
+            state->displayUnits = UNITS_SI;
+            state->distanceUnits = UNITS_SI;
+            return "ok";
+
+        case CMD_SWITCH_UNITS_ALT:
+            state->displayUnits = UNITS_ALTERNATE;
+            state->distanceUnits = UNITS_ALTERNATE;
+            return "ok";
+
+        case CMD_GET_GOAL_PROGRESS:
+            return getQueriedJSON(state, GET_PROGRESS, buffer, offset) ? "ok" : "error";
+
+        case CMD_RESET:
+            initDeviceState(state);
+            return "ok";
+
+        case CMD_TEST_MODE:
+            state->debugMode = true;
+            return "ok";
+
+        case CMD_NORMAL_MODE:
+            state->debugMode = false;
+            return "ok";
+
+        case CMD_GET:
+            return getQueriedJSON(state, GET_ALL, buffer, offset) ? "ok" : "error";
+
+        case CMD_SET_GOAL: {
+            if (!isValidNumber(command + STR_LEN_OF_SET___GOAL_EQUALS)) {
+                return "error";
+            }
+            uint16_t goal = atoi(command + STR_LEN_OF_SET___GOAL_EQUALS);
+            state->currentGoal = goal;
+            return "ok";
+        }
+
+        default:
+            return "error";
+    }
+}
 static bool isValidNumber(const char* str)
 {
     if (*str == '\0') return false;
@@ -160,7 +195,7 @@ bool getQueriedJSON(deviceStateInfo_t* deviceState, QueryType_t query, char json
                 "\"%s\": \"%s\", ", fields[i].key, fields[i].value);
         }
     } else if (query == GET_PROGRESS) { //TODO: Specify units for progress
-        *jsonBufferOffset += snprintf(jsonBuffer + *jsonBufferOffset, JSON_BUFFER_SIZE - *jsonBufferOffset, "\"goalProgress\": \"%s\"/\"%s\", ", deviceStateStrings.stepsTaken, deviceStateStrings.currentGoal);
+        *jsonBufferOffset += snprintf(jsonBuffer + *jsonBufferOffset, JSON_BUFFER_SIZE - *jsonBufferOffset,"\"%s\": \"%s/%s\", ", "goalProgress", deviceStateStrings.stepsTaken, deviceStateStrings.currentGoal);
     } 
 
     if (*jsonBufferOffset >= JSON_BUFFER_SIZE) {
@@ -176,7 +211,7 @@ deviceStateStrings_t initDeviceStateStringObject(deviceStateInfo_t* deviceState)
     snprintf(deviceStateStrings.stepsTaken, MAX_STR_LEN_JSON_DATA, "%lu", deviceState->stepsTaken);
     snprintf(deviceStateStrings.distanceTravelledKm, MAX_STR_LEN_JSON_DATA, "%lu", deviceState->distanceTravelledKm);
     snprintf(deviceStateStrings.currentGoal, MAX_STR_LEN_JSON_DATA, "%lu", deviceState->currentGoal);
-    snprintf(deviceStateStrings.millisSinceLastReset, MAX_STR_LEN_JSON_DATA, "%llu", deviceState->millisSinceLastReset);
+    snprintf(deviceStateStrings.millisSinceLastReset, MAX_STR_LEN_JSON_DATA, "%lu", deviceState->millisSinceLastReset);
 
     deviceStateStrings.stepUnitSetting = getDisplayUnitsFromState(deviceState->displayUnits);
     deviceStateStrings.distanceUnitSetting = getDistanceUnitsFromState(deviceState->distanceUnits);

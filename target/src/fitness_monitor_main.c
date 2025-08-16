@@ -8,11 +8,6 @@
  *
  *  FitnessThur9-1
  */
-
-// Comment this out to disable serial plotting
-// #define SERIAL_PLOTTING_ENABLED
-
-
 #include <stdint.h>
 #include <stdbool.h>
 #include <stdlib.h>
@@ -36,14 +31,13 @@
 #include "task.h"
 
 
-#ifdef SERIAL_PLOTTING_ENABLED
 #include "serial_interface.h"
-#endif //SERIAL_PLOTTING_ENABLED
 
 #include "display.h"
 #include "user_input.h"
 #include "device_state.h"
 #include "step_logic.h"
+#include "client_communication.h"
 
 /**********************************************************
  * Constants and types
@@ -53,9 +47,8 @@
 #define RATE_ACCL_HZ 200
 #define RATE_DISPLAY_UPDATE_HZ 5 
 
-#ifdef SERIAL_PLOTTING_ENABLED
-#define RATE_SERIAL_PLOT_HZ 100
-#endif // SERIAL_PLOTTING_ENABLED
+#define RATE_SERIAL_HZ 100
+
 
 
 
@@ -65,9 +58,7 @@ typedef struct {
     unsigned long lastIoProcess;
     unsigned long lastAcclProcess;
     unsigned long lastDisplayProcess;
-#ifdef SERIAL_PLOTTING_ENABLED
-    unsigned long* lastSerialProcess;
-#endif
+    unsigned long lastSerialProcess;
 } SuperLoopArgs_t;
 
 /**********************************************************
@@ -89,9 +80,7 @@ void superloop(void* args) {
     unsigned long lastIoProcess = loopArgs->lastIoProcess;
     unsigned long lastAcclProcess = loopArgs->lastAcclProcess;
     unsigned long lastDisplayProcess = loopArgs->lastDisplayProcess;
-    #ifdef SERIAL_PLOTTING_ENABLED
-    unsigned long* lastSerialProcess = loopArgs->lastSerialProcess;
-    #endif
+    unsigned long lastSerialProcess = loopArgs->lastSerialProcess;
 
 while(1) {
     unsigned long currentTick = readCurrentTick();
@@ -115,16 +104,10 @@ while(1) {
             displayUpdate(deviceState, secondsElapsed);
         }
 
-        // Send to USB via serial
-        #ifdef SERIAL_PLOTTING_ENABLED
-        if (lastSerialProcess + RATE_SYSTICK_HZ/RATE_SERIAL_PLOT_HZ < currentTick) {
+        if (lastSerialProcess + RATE_SYSTICK_HZ/RATE_SERIAL_HZ < currentTick) {
             lastSerialProcess = currentTick;
-
-            SerialPlot(deviceState.stepsTaken, mean.x, mean.y, mean.z);
+            pollClientCommunication(&deviceState);
         }
-        #endif // SERIAL_PLOTTING_ENABLED
-
-
 
         // Protection in the unlikely case the device is left running for long enough for the system tick counter to overflow
         // This prevents the last process ticks from being 'in the future', which would prevent the update functions from being called,
@@ -142,11 +125,9 @@ while(1) {
             lastDisplayProcess = 0;
         }
 
-        #ifdef SERIAL_PLOTTING_ENABLED
         if (currentTick < lastSerialProcess) {
             lastSerialProcess = 0;
         }
-        #endif // SERIAL_PLOTTING_ENABLED
     }
 }
    
@@ -161,10 +142,7 @@ int main(void)
     unsigned long lastIoProcess= 0;
     unsigned long lastAcclProcess = 0;
     unsigned long lastDisplayProcess = 0;
-
-    #ifdef SERIAL_PLOTTING_ENABLED
     unsigned long lastSerialProcess = 0;
-    #endif // SERIAL_PLOTTING_ENABLED
 
 
     // Device state
@@ -176,11 +154,8 @@ int main(void)
     displayInit();
     userInputInit();
     accelerometerInit();
+    serialInit();
 
-
-    #ifdef SERIAL_PLOTTING_ENABLED
-    SerialInit ();
-    #endif // SERIAL_PLOTTING_ENABLED
 
 
     SuperLoopArgs_t superLoopVars = {
@@ -188,12 +163,10 @@ int main(void)
         .lastIoProcess = lastIoProcess,
         .lastAcclProcess = lastAcclProcess,
         .lastDisplayProcess = lastDisplayProcess,
-    #ifdef SERIAL_PLOTTING_ENABLED
-        .lastSerialProcess = &lastSerialProcess,
-    #endif
+        .lastSerialProcess = lastSerialProcess,
     };
 
-    xTaskCreate(&superloop, "superloop", 512, &superLoopVars, 1, NULL);
+    xTaskCreate(&superloop, "superloop", 1024, &superLoopVars, 1, NULL);
     vTaskStartScheduler();
     return 0; // Should never reach here
 
