@@ -49,10 +49,11 @@ add_unity_test(test_client_communication
 target_include_directories(test_client_communication PRIVATE ${SRC_DIR} ${MOCKS_DIR})
 
 # ADC_read module (uncomment below when using)
-# add_unity_test(test_adc_read 
-#     test_adc_read.c
-#     ${SRC_DIR}/ADC_read.c
-#     ${MOCKS_DIR}/tiva_mocks/adc_mock.c
-#     ${MOCKS_DIR}/tiva_mocks/sysctl_mock.c
-#     ${MOCKS_DIR}/average_mock.c)
-# target_include_directories(test_adc_read PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR})
+add_unity_test(test_adc_read 
+    test_adc_read.c
+    ${SRC_DIR}/ADC_read.c
+    ${SRC_DIR}/adc_hal_tiva.c
+    ${MOCKS_DIR}/tiva_mocks/adc_mock.c
+    ${MOCKS_DIR}/tiva_mocks/sysctl_mock.c
+    ${MOCKS_DIR}/average_mock.c)
+target_include_directories(test_adc_read PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR})
