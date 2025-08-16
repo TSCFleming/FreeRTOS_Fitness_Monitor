@@ -14,6 +14,7 @@
 
 #include "device_state.h"
 
+
 //********************************************************
 // Constants and static vars
 //********************************************************
@@ -22,7 +23,7 @@
 #define MS_TO_KMH 36/10
 #define TIME_UNIT_SCALE 60
 #define FLASH_MESSAGE_TIME 3/2 // seconds
-#define DISPLAY_WIDTH 16
+
 
 typedef enum {
     ALIGN_LEFT,
