@@ -23,10 +23,10 @@ void reset_fff(void)
     SysCtlPeripheralReady_fake.return_val = true;
 }
 
-average_t* get_average_ptr_and_reset_fff(void)
+Average_t* get_average_ptr_and_reset_fff(void)
 {
     initADC();
-    average_t* buffer_ptr = averageBufferInit_fake.return_val;
+    Average_t* buffer_ptr = averageBufferInit_fake.return_val;
     reset_fff();
     return buffer_ptr;
 }
@@ -220,7 +220,7 @@ void test_ISR_writes_correct_value_to_buffer(void)
 
 void test_ISR_writes_ADC_value_to_correct_average_object(void)
 {
-    average_t* averageBuffer = get_average_ptr_and_reset_fff();
+    Average_t* averageBuffer = get_average_ptr_and_reset_fff();
 
     void (*ADCIntHandlerFunc)(void) = get_ADCIntHandler_ptr_and_reset_fff();
     ADCIntHandlerFunc();
@@ -233,7 +233,7 @@ void test_ISR_writes_ADC_value_to_correct_average_object(void)
 
 void test_average_object_read_from_is_correct(void)
 {
-    average_t* averageBuffer = get_average_ptr_and_reset_fff();
+    Average_t* averageBuffer = get_average_ptr_and_reset_fff();
     readADC();
 
     TEST_ASSERT_EQUAL(averageBuffer, averageBufferContents_fake.arg0_val);

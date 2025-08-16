@@ -2,7 +2,7 @@
 #include "unity.h"
 #define DEFAULT_BUFFER_SIZE 3
 
-static average_t* runningAverage;
+static Average_t* runningAverage;
 
 void setUp(void)
 {

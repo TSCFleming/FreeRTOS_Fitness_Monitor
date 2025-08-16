@@ -14,7 +14,7 @@
     FUNC(averageBufferContents)                \
     FUNC(averageBufferFree)      
 
-DECLARE_FAKE_VALUE_FUNC(average_t*, averageBufferInit, uint8_t);
-DECLARE_FAKE_VOID_FUNC(averageBufferAddValue, average_t*, int16_t);
-DECLARE_FAKE_VALUE_FUNC(int16_t, averageBufferContents, average_t*);
-DECLARE_FAKE_VOID_FUNC(averageBufferFree, average_t*);
+DECLARE_FAKE_VALUE_FUNC(Average_t*, averageBufferInit, uint8_t);
+DECLARE_FAKE_VOID_FUNC(averageBufferAddValue, Average_t*, int16_t);
+DECLARE_FAKE_VALUE_FUNC(int16_t, averageBufferContents, Average_t*);
+DECLARE_FAKE_VOID_FUNC(averageBufferFree, Average_t*);
