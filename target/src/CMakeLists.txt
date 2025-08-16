@@ -11,6 +11,7 @@ add_tiva_executable(fitness-tracker
     clock.c
     step_logic.c
     average.c
+    adc_hal_tiva.c
     display_hal_tiva.c
 )
 target_compile_options(fitness-tracker PRIVATE -Wall)
