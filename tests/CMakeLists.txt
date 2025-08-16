@@ -69,3 +69,11 @@ add_unity_test(test_adc_read
     ${MOCKS_DIR}/tiva_mocks/sysctl_mock.c
     ${MOCKS_DIR}/average_mock.c)
 target_include_directories(test_adc_read PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR})
+
+add_unity_test(test_serial_interface 
+   test_serial_interface.c
+   ${SRC_DIR}/serial_interface.c
+   ${SRC_DIR}/serial_hal_tiva.c
+   ${MOCKS_DIR}/tiva_mocks/uart_mock.c
+   ${MOCKS_DIR}/tiva_mocks/sysctl_mock.c)
+target_include_directories(test_serial_interface PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR})
