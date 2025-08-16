@@ -16,6 +16,14 @@
     "type_traits": "c",
     "utility": "c",
     "string": "c",
-    "string_view": "c"
+    "string_view": "c",
+    "compare": "c",
+    "cstddef": "c",
+    "limits": "c",
+    "xmemory": "c",
+    "xutility": "c",
+    "cstdio": "c",
+    "memory": "c",
+    "random": "c"
   }
 }
