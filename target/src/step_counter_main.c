@@ -32,7 +32,7 @@
 #include "ADC_read.h"
 #include "clock.h"
 #include "accelerometer.h"
-#include "freeFreeRTOS.h"
+#include "freeRTOS.h"
 #include "task.h"
 
 
