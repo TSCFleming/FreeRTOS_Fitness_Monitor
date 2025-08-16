@@ -5,12 +5,14 @@ add_tiva_executable(fitness-tracker
     buttons4.c
     display.c
     i2c_driver.c
-    serial_sender.c
-    step_counter_main.c
+    serial_interface.c
+    fitness_monitor_main.c
     switches.c
     clock.c
     step_logic.c
     average.c
+    client_communication.c
+    device_state.c
     adc_hal_tiva.c
 )
 target_compile_options(fitness-tracker PRIVATE -Wall)

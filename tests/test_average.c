@@ -52,7 +52,7 @@ void test_overwrite_first_value(void)
 
 void test_buffer_too_large(void)
 {
-    average_t* largeBuffer = averageBufferInit(SIZE_MAX+1);
+    Average_t* largeBuffer = averageBufferInit(SIZE_MAX+1);
 
     TEST_ASSERT_NULL(largeBuffer);
 }
@@ -60,7 +60,7 @@ void test_buffer_too_large(void)
 
 void test_buffer_too_small(void)
 {
-    average_t* largeBuffer = averageBufferInit(0);
+    Average_t* largeBuffer = averageBufferInit(0);
 
     TEST_ASSERT_NULL(largeBuffer);
 }

@@ -29,7 +29,6 @@
 #include "clock.h"
 
 
-#include "serial_sender.h"
 #include "display.h"
 #include "device_state.h"
 
