@@ -45,16 +45,6 @@
 #define UART_USB_GPIO_PIN_TX    GPIO_PIN_1
 #define UART_USB_GPIO_PINS      UART_USB_GPIO_PIN_RX | UART_USB_GPIO_PIN_TX
 
-
-//--Circular Buffer
-
-
-
-static char sendStr[MAX_SERIAL_STR_LEN + 1];
-
-
-
-
 /*******************************************
  *      Global functions
  *******************************************/

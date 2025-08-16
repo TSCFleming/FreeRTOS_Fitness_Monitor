@@ -115,6 +115,8 @@ const char* handleFmCommand(const char* command, deviceStateInfo_t* state, char*
 
         case CMD_RESET:
             initDeviceState(state);
+            state->displayMode = DISPLAY_FLASH_MESSAGE;
+            state->flashMessage = "Reset!";
             return "ok";
 
         case CMD_TEST_MODE:
