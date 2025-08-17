@@ -16,22 +16,14 @@
 #include "driverlib/gpio.h"
 #include "driverlib/sysctl.h"
 #include "inc/tm4c123gh6pm.h"
+
+#include "device_state.h"
 #include "buttons4.h"
 #include "user_input.h"
 #include "switches.h"
 #include "display.h"
 #include "ADC_read.h"
-#include "freeRTOS.h"
-
-// Queue post API (implemented in device_state.c)
-BaseType_t deviceStatePostSetDisplayMode(uint8_t mode, TickType_t ticksToWait);
-BaseType_t deviceStatePostSetUnits(uint8_t units, TickType_t ticksToWait);
-BaseType_t deviceStatePostIncrementSteps(uint32_t delta, TickType_t ticksToWait);
-BaseType_t deviceStatePostSetSteps(uint32_t steps, TickType_t ticksToWait);
-BaseType_t deviceStatePostResetWorkout(TickType_t ticksToWait);
-BaseType_t deviceStatePostSetGoal(uint32_t goal, TickType_t ticksToWait);
-BaseType_t deviceStatePostSetDebug(bool debug, TickType_t ticksToWait);
-BaseType_t deviceStatePostSetFlashMessage(const char* msg, TickType_t ticksToWait);
+#include "FreeRTOS.h"
 
 //********************************************************
 // Constants and static vars

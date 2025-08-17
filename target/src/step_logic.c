@@ -3,12 +3,6 @@
 #include "device_state.h"
 #include "math.h"
 #include "average.h"
-#include "freeRTOS.h"
-
-// Queue post API (implemented in device_state.c)
-BaseType_t deviceStatePostIncrementSteps(uint32_t delta, TickType_t ticksToWait);
-BaseType_t deviceStatePostSetFlashMessage(const char* msg, TickType_t ticksToWait);
-BaseType_t deviceStatePostSetDisplayMode(uint8_t mode, TickType_t ticksToWait);
 
 #define BUFFER_SIZE 20
 

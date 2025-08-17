@@ -11,15 +11,6 @@
 #include "serial_interface.h"
 #include "FreeRTOS.h"
 
-// Queue post API (implemented in device_state.c)
-BaseType_t deviceStatePostSetDisplayMode(uint8_t mode, TickType_t ticksToWait);
-BaseType_t deviceStatePostSetUnits(uint8_t units, TickType_t ticksToWait);
-BaseType_t deviceStatePostResetWorkout(TickType_t ticksToWait);
-BaseType_t deviceStatePostSetDebug(bool debug, TickType_t ticksToWait);
-BaseType_t deviceStatePostSetGoal(uint32_t goal, TickType_t ticksToWait);
-BaseType_t deviceStatePostSetSteps(uint32_t steps, TickType_t ticksToWait);
-BaseType_t deviceStatePostSetFlashMessage(const char* msg, TickType_t ticksToWait);
-
 #define STR_LEN_OF_STEPS_EQUALS 6
 #define STR_LEN_OF_DISTANCE_EQUALS 9
 #define STR_LEN_OF_FM_EXCLAIMATION 3

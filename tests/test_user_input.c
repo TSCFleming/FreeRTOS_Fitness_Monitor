@@ -9,6 +9,7 @@ DEFINE_FFF_GLOBALS;
 #include "display_mock.h"
 #include "buttons4_mock.h"
 #include "switches_mock.h"
+#include "device_state_mock.h"
 #include "adc_read_mock.h"
 
 deviceState_t state;
@@ -22,6 +23,7 @@ void reset_fff(void)
     FFF_BUTTONS4_FAKES_LIST(RESET_FAKE);
     FFF_SWITCHES_FAKES_LIST(RESET_FAKE);
     FFF_ADC_READ_FAKES_LIST(RESET_FAKE);
+    FFF_DEVICE_STATE_FAKES_LIST(RESET_FAKE);
 }
 
 

@@ -1,3 +1,12 @@
 #include "device_state_mock.h"
 
 DEFINE_FAKE_VOID_FUNC(initDeviceState, deviceState_t*);
+DEFINE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostSetDisplayMode, uint8_t, TickType_t);
+DEFINE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostIncrementSteps, uint32_t, TickType_t);
+DEFINE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostSetSteps, uint32_t, TickType_t);
+DEFINE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostResetWorkout, TickType_t);
+DEFINE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostSetGoal, uint32_t, TickType_t);
+DEFINE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostSetUnits, uint8_t, TickType_t);
+DEFINE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostSetDebug, bool, TickType_t);
+DEFINE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostSetFlashMessage, const char*, TickType_t);
+DEFINE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostClearFlashMessage, TickType_t);

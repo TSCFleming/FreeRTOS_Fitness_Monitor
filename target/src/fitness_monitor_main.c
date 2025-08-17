@@ -27,7 +27,7 @@
 #include "ADC_read.h"
 #include "clock.h"
 #include "accelerometer.h"
-#include "freeRTOS.h"
+#include "FreeRTOS.h"
 #include "task.h"
 #include "semphr.h"
 
@@ -171,8 +171,7 @@ int main(void)
     xTaskCreate(&deviceStateManager_Task, "deviceStateManager", 256, &deviceState, 4, NULL);
 
     vTaskStartScheduler();
-    return 0; // Should never reach here
-
+    return 0; 
 }
 
 

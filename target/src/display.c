@@ -20,10 +20,8 @@
 #include "display.h"
 #include "device_state.h"
 #include "display_hal.h"
-#include "freeRTOS.h"
+#include "FreeRTOS.h"
 
-// Queue post API (implemented in device_state.c)
-BaseType_t deviceStatePostSetDisplayMode(uint8_t mode, TickType_t ticksToWait);
 
 uint8_t display_width = 0;
 

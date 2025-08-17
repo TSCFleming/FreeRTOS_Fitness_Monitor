@@ -1,8 +1,9 @@
 #include "unity.h"
 #include "display.h"
 #include "display_hal.h"
-#include "device_state.h"
+
 #include "tiva_mocks/OrbitOLEDInterface_mock.h"
+#include "device_state_mock.h"
 #include "fff.h"
 DEFINE_FFF_GLOBALS;
 
@@ -22,6 +23,7 @@ static void capture_OLEDStringDraw(const char *s, uint32_t x, uint32_t y);
 void reset_fff(void)
 {
     FFF_ORBITOLED_FAKES_LIST(RESET_FAKE);
+    FFF_DEVICE_STATE_FAKES_LIST(RESET_FAKE);
     FFF_RESET_HISTORY();
 }
 

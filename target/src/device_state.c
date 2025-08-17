@@ -7,31 +7,8 @@
 
 #define TARGET_DISTANCE_DEFAULT 1000
 
-// Simple, private message API for future queue-based updates
-typedef enum {
-    DEVICE_STATE_MSG_SET_DISPLAY_MODE,
-    DEVICE_STATE_MSG_INCREMENT_STEPS,
-    DEVICE_STATE_MSG_SET_STEPS,
-    DEVICE_STATE_MSG_RESET_WORKOUT,
-    DEVICE_STATE_MSG_SET_GOAL,
-    DEVICE_STATE_MSG_SET_UNITS,          // applies to displayUnits and/or distanceUnits
-    DEVICE_STATE_MSG_SET_DEBUG,
-    DEVICE_STATE_MSG_SET_FLASH_MESSAGE,
-    DEVICE_STATE_MSG_CLEAR_FLASH_MESSAGE
-} DeviceStateMsgType_t;
 
-typedef struct {
-    DeviceStateMsgType_t type;
-    union {
-        uint8_t  displayMode;   // enum backing type
-        uint32_t stepDelta;
-        uint32_t stepCount;
-        uint32_t newGoal;
-        uint8_t  units;         // enum backing type
-        bool     debug;
-        const char* flashMessage;
-    } data;
-} DeviceStateMsg_t;
+
 
 // Private queue handle
 static QueueHandle_t s_deviceStateQueue = NULL;
