@@ -4,8 +4,8 @@
 #include "device_state.h"
 
 
-#define MAX_STR_LEN_JSON_DATA 256
-#define JSON_BUFFER_SIZE 512
+#define MAX_STR_LEN_JSON_DATA 64
+#define JSON_BUFFER_SIZE 256
 
 
 typedef struct {
@@ -34,6 +34,7 @@ typedef struct {
 typedef enum {
     CMD_DISTANCE_SCREEN,
     CMD_STEP_SCREEN,
+    CMD_GOAL_SCREEN,
     CMD_SWITCH_UNITS_SI,
     CMD_SWITCH_UNITS_ALT,
     CMD_GET_GOAL_PROGRESS,

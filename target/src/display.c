@@ -49,7 +49,6 @@ void displayUpdate(deviceState_t* deviceState, uint16_t secondsElapsed)
 {
     static uint32_t flashTicksLeft = 0;
     static bool flashTicksInit = false;
-
     if ((deviceState->displayMode == DISPLAY_FLASH_MESSAGE) && (!flashTicksInit)) {
         flashTicksInit = true;
         flashTicksLeft = FLASH_MESSAGE_TIME;

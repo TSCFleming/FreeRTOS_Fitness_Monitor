@@ -25,7 +25,7 @@
 //********************************************************
 // Constants and static vars
 //********************************************************
-#define LONG_PRESS_CYCLES 20
+#define LONG_PRESS_CYCLES 150
 #define STEP_GOAL_ROUNDING 100
 
 

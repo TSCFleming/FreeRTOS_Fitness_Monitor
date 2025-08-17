@@ -1,7 +1,7 @@
 #include "switches.h"
 #include "fff.h"
 
-#define FFF_SWITCH_FAKES_LIST(FUNC) \
+#define FFF_SWITCHES_FAKES_LIST(FUNC) \
     FUNC(initSwitch) \
     FUNC(updateSwitch) \
     FUNC(isSwitchUp)

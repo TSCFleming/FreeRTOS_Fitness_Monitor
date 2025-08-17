@@ -77,6 +77,7 @@ const char* processClientCommand(const char* clientMsg, deviceState_t* deviceSta
 FmCommand_t parseFmCommand(const char* command) {
     if (strcmp(command, "distance_screen") == 0) return CMD_DISTANCE_SCREEN;
     if (strcmp(command, "step_screen") == 0) return CMD_STEP_SCREEN;
+    if (strcmp(command, "goal_screen") == 0) return CMD_GOAL_SCREEN;
     if (strcmp(command, "switch_units_SI") == 0) return CMD_SWITCH_UNITS_SI;
     if (strcmp(command, "switch_units_Alt") == 0) return CMD_SWITCH_UNITS_ALT;
     if (strcmp(command, "get_goal_progress") == 0) return CMD_GET_GOAL_PROGRESS;
@@ -100,6 +101,10 @@ const char* handleFmCommand(const char* command, deviceState_t* state, char* buf
 
         case CMD_STEP_SCREEN:
             state->displayMode = DISPLAY_STEPS;
+            return "ok";
+        
+        case CMD_GOAL_SCREEN:
+            state->displayMode = DISPLAY_SET_GOAL;
             return "ok";
 
         case CMD_SWITCH_UNITS_SI:

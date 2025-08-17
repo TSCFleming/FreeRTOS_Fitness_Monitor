@@ -11,6 +11,7 @@ DEFINE_FFF_GLOBALS;
 #include "switches_mock.h"
 #include "adc_read_mock.h"
 
+deviceState_t state;
 
 
 void reset_fff(void) 
@@ -27,6 +28,14 @@ void reset_fff(void)
 void setUp()
 {
     reset_fff();
+    state.stepsTaken = 1000;
+    state.distanceTravelledKm = 5;
+    state.currentGoal = 2000;
+    state.millisSinceLastReset = 123456789;
+    state.displayUnits = UNITS_ALTERNATE;
+    state.distanceUnits = UNITS_ALTERNATE;
+    state.displayMode = DISPLAY_DISTANCE;
+    state.debugMode = false;
 }
 
 void tearDown()
@@ -42,7 +51,25 @@ void test_user_input_init_initialises_user_inputs(void)
     // ASSERT
     TEST_ASSERT_EQUAL(1, initButtons_fake.call_count); 
     TEST_ASSERT_EQUAL(1, initSwitch_fake.call_count);
-    TEST_ASSERT_EQUAL(1, initADC_fake.call_count)
+    TEST_ASSERT_EQUAL(1, initADC_fake.call_count);
+
 }
+
+
+void test_user_inputUpdateState_calls_updateButtons_updateSwitch_pollADC(void)
+{
+    // Arrange
+    deviceState_t deviceState = {0};
+
+    // Act
+    userInputUpdateState(&deviceState);
+
+    // ASSERT
+    TEST_ASSERT_EQUAL(1, updateButtons_fake.call_count);
+    TEST_ASSERT_EQUAL(1, updateSwitch_fake.call_count);
+    TEST_ASSERT_EQUAL(1, pollADC_fake.call_count);
+
+}
+
 
 
