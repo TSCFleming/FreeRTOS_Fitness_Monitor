@@ -8,7 +8,9 @@
 
 #include "device_state.h"
 #include "client_communication.h"
+#include "serial_hal.h"
 #include "serial_interface.h"
+
 
 
 

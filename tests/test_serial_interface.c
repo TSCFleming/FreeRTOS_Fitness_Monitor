@@ -12,6 +12,7 @@
 #include "tiva_mocks/uart_mock.h"
 #include "driverlib/pin_map.h"
 #include "serial_interface.h"
+#include "serial_hal.h"
 
 #define MAX_UART_SEQ 12  // Length of "Hello\nWorld\n"
 static char uart_sequence[MAX_UART_SEQ] = {'H','e','l','l','o','\n','W','o','r','l','d', '\n'};
