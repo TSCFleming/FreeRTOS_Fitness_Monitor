@@ -15,7 +15,6 @@
 #include "inc/hw_types.h"
 #include "driverlib/gpio.h"
 #include "driverlib/sysctl.h"
-#include "driverlib/debug.h"
 #include "inc/tm4c123gh6pm.h"
 #include "buttons4.h"
 #include "user_input.h"
