@@ -3,7 +3,12 @@
 #include "device_state.h"
 #include "math.h"
 #include "average.h"
+#include "freeRTOS.h"
 
+// Queue post API (implemented in device_state.c)
+BaseType_t deviceStatePostIncrementSteps(uint32_t delta, TickType_t ticksToWait);
+BaseType_t deviceStatePostSetFlashMessage(const char* msg, TickType_t ticksToWait);
+BaseType_t deviceStatePostSetDisplayMode(uint8_t mode, TickType_t ticksToWait);
 
 #define BUFFER_SIZE 20
 
@@ -24,7 +29,6 @@ void updateStepLogic(deviceState_t* deviceState, unsigned long currentTick)
         initBuffer = true;
     }
 
-
     averageBufferAddValue(averageAccBufferx, acc.x);
     averageBufferAddValue(averageAccBuffery, acc.y);
     averageBufferAddValue(averageAccBufferz, acc.z);
@@ -40,17 +44,20 @@ void updateStepLogic(deviceState_t* deviceState, unsigned long currentTick)
 
     if (combined >= STEP_THRESHOLD_HIGH && stepHigh == false) {
         stepHigh = true;
-        deviceState->stepsTaken++;
+
+        // Queue-based step increment
+        deviceStatePostIncrementSteps(1, 0);
+
+        // Predict step count locally for goal check
+        uint32_t predictedSteps = deviceState->stepsTaken + 1;
 
         // flash a message if the user has reached their goal
-
-        if ((deviceState->stepsTaken == deviceState->currentGoal) && (!deviceState->goalReached)) {
-        //     // flashMessage("Goal reached!", &deviceState, displayUpdateHz * FLASH_MESSAGE_TIME); FIXME!!
+        if ((predictedSteps == deviceState->currentGoal) && (!deviceState->goalReached)) {
             if (deviceState->displayMode != DISPLAY_FLASH_MESSAGE) {
                 deviceState->previousDisplayMode = deviceState->displayMode;
             }
-            deviceState->displayMode = DISPLAY_FLASH_MESSAGE;
-            deviceState->flashMessage = "Goal reached!!";
+            deviceStatePostSetDisplayMode(DISPLAY_FLASH_MESSAGE, 0);
+            deviceStatePostSetFlashMessage("Goal reached!!", 0);
             deviceState->goalReached = true;
         }
 

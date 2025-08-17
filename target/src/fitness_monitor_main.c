@@ -38,6 +38,9 @@
 #include "step_logic.h"
 #include "client_communication.h"
 
+// Declare the task function implemented in device_state.c
+extern void deviceStateManager_Task(void* args);
+
 /**********************************************************
  * Constants and types
  **********************************************************/
@@ -68,7 +71,7 @@ void vAssertCalled( const char * pcFile, unsigned long ulLine ) {
         on ^= 1u;
         GPIOPinWrite(GPIO_PORTF_BASE, GPIO_PIN_1, on ? GPIO_PIN_1 : 0);
         // crude ~100 ms @ current system clock
-        SysCtlDelay(SysCtlClockGet() / 30);
+        
     }
    }
    
@@ -144,11 +147,7 @@ int main(void)
     while(!SysCtlPeripheralReady(SYSCTL_PERIPH_GPIOF)) {}
     GPIOPinTypeGPIOOutput(GPIO_PORTF_BASE, GPIO_PIN_1);
 
-    deviceState_t deviceState;
-    SemaphoreHandle_t deviceStateMutex = xSemaphoreCreateMutex();
-    configASSERT(deviceStateMutex != NULL);
-
-    
+    static deviceState_t deviceState;
 
     // Device state
     // Omnibus struct that holds loads of info about the device's current state, so it can be updated from any function
@@ -160,15 +159,17 @@ int main(void)
     accelerometerInit();
     serialInit();
 
-    TaskArgs_t taskArgs;
+    static TaskArgs_t taskArgs;
     taskArgs.deviceState = &deviceState;
 
     xTaskCreate(&userInputUpdateState_Task, "userInputUpdateState", 256, &taskArgs, 2, NULL);
     xTaskCreate(&updateStepLogic_Task, "updateStepLogic", 256, &taskArgs, 3, NULL);
-    xTaskCreate(&displayUpdate_Task, "displayUpdate", 512, &taskArgs, 1, NULL);
+    xTaskCreate(&displayUpdate_Task, "displayUpdate", 256, &taskArgs, 1, NULL);
     xTaskCreate(&pollClientCommunication_Task, "pollClientCommunication", 256, &taskArgs, 2, NULL);
 
-    
+    // New: centralised device state manager (queue-based)
+    xTaskCreate(&deviceStateManager_Task, "deviceStateManager", 256, &deviceState, 4, NULL);
+
     vTaskStartScheduler();
     return 0; // Should never reach here
 

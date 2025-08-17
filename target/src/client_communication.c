@@ -1,4 +1,3 @@
-
 #include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
@@ -10,10 +9,16 @@
 #include "client_communication.h"
 #include "serial_hal.h"
 #include "serial_interface.h"
+#include "FreeRTOS.h"
 
-
-
-
+// Queue post API (implemented in device_state.c)
+BaseType_t deviceStatePostSetDisplayMode(uint8_t mode, TickType_t ticksToWait);
+BaseType_t deviceStatePostSetUnits(uint8_t units, TickType_t ticksToWait);
+BaseType_t deviceStatePostResetWorkout(TickType_t ticksToWait);
+BaseType_t deviceStatePostSetDebug(bool debug, TickType_t ticksToWait);
+BaseType_t deviceStatePostSetGoal(uint32_t goal, TickType_t ticksToWait);
+BaseType_t deviceStatePostSetSteps(uint32_t steps, TickType_t ticksToWait);
+BaseType_t deviceStatePostSetFlashMessage(const char* msg, TickType_t ticksToWait);
 
 #define STR_LEN_OF_STEPS_EQUALS 6
 #define STR_LEN_OF_DISTANCE_EQUALS 9
@@ -21,10 +26,6 @@
 #define STR_LEN_OF_FMTEST_EXCLAIMATION 7
 #define STR_LEN_OF_SET___GOAL_EQUALS 9
 #define EQUIVALENT_STR 0
-
-
-
-
 
 /*******************************************
  *      Public functions
@@ -40,7 +41,6 @@ void pollClientCommunication(deviceState_t* deviceState)
     }
 }
 
-
 char* clientGetResponseJSON(char* clientMsg, deviceState_t* deviceState)
 {
     static char jsonBuffer[JSON_BUFFER_SIZE];
@@ -55,8 +55,6 @@ char* clientGetResponseJSON(char* clientMsg, deviceState_t* deviceState)
 
     return jsonBuffer;
 }
-
-
 
 /*******************************************
  *      Private functions
@@ -96,44 +94,42 @@ const char* handleFmCommand(const char* command, deviceState_t* state, char* buf
 {
     switch (parseFmCommand(command)) {
         case CMD_DISTANCE_SCREEN:
-            state->displayMode = DISPLAY_DISTANCE;
+            deviceStatePostSetDisplayMode(DISPLAY_DISTANCE, 0);
             return "ok";
 
         case CMD_STEP_SCREEN:
-            state->displayMode = DISPLAY_STEPS;
+            deviceStatePostSetDisplayMode(DISPLAY_STEPS, 0);
             return "ok";
         
         case CMD_GOAL_SCREEN:
-            state->displayMode = DISPLAY_SET_GOAL;
+            deviceStatePostSetDisplayMode(DISPLAY_SET_GOAL, 0);
             return "ok";
 
         case CMD_SWITCH_UNITS_SI:
-            state->displayUnits = UNITS_SI;
-            state->distanceUnits = UNITS_SI;
+            deviceStatePostSetUnits(UNITS_SI, 0);
             return "ok";
 
         case CMD_SWITCH_UNITS_ALT:
-            state->displayUnits = UNITS_ALTERNATE;
-            state->distanceUnits = UNITS_ALTERNATE;
+            deviceStatePostSetUnits(UNITS_ALTERNATE, 0);
             return "ok";
 
         case CMD_GET_GOAL_PROGRESS:
             return getQueriedJSON(state, GET_PROGRESS, buffer, offset) ? "ok" : "error";
 
         case CMD_RESET:
-            initDeviceState(state);
-            state->displayMode = DISPLAY_FLASH_MESSAGE;
-            state->flashMessage = "Reset!";
+            deviceStatePostResetWorkout(0);
+            deviceStatePostSetFlashMessage("Reset!", 0);
+            deviceStatePostSetDisplayMode(DISPLAY_FLASH_MESSAGE, 0);
             return "ok";
 
         case CMD_TEST_MODE:
-            state->debugMode = true;
-            state->debugModeSerial = true; // Enable serial debug mode
+            deviceStatePostSetDebug(true, 0);
+            state->debugModeSerial = true; // Keep serial override direct
             return "ok";
 
         case CMD_NORMAL_MODE:
-            state->debugMode = false;
-            state->debugModeSerial = false; // Disable serial debug mode
+            deviceStatePostSetDebug(false, 0);
+            state->debugModeSerial = false; // Keep serial override direct
             return "ok";
 
         case CMD_GET:
@@ -144,7 +140,7 @@ const char* handleFmCommand(const char* command, deviceState_t* state, char* buf
                 return "error";
             }
             uint16_t goal = atoi(command + STR_LEN_OF_SET___GOAL_EQUALS);
-            state->currentGoal = goal;
+            deviceStatePostSetGoal(goal, 0);
             return "ok";
         }
 
@@ -152,6 +148,7 @@ const char* handleFmCommand(const char* command, deviceState_t* state, char* buf
             return "error";
     }
 }
+
 static bool isValidNumber(const char* str)
 {
     if (*str == '\0') return false;
@@ -170,7 +167,8 @@ const char* handleTestCommand(const char* command, deviceState_t* state)
         if (!isValidNumber(command + STR_LEN_OF_STEPS_EQUALS)) {
             return "error";
         }
-        state->stepsTaken = atoi(command + STR_LEN_OF_STEPS_EQUALS);
+        uint32_t steps = atoi(command + STR_LEN_OF_STEPS_EQUALS);
+        deviceStatePostSetSteps(steps, 0);
         return "ok";
     }
     return "error";
@@ -296,7 +294,6 @@ char* getOperatingModeFromState(bool debugMode)
     }
     return str;
 }
-
 
 /*
 7. The Fitness Monitor should provide a client/server interface to a mobile app

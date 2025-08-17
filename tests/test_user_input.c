@@ -70,6 +70,3 @@ void test_user_inputUpdateState_calls_updateButtons_updateSwitch_pollADC(void)
     TEST_ASSERT_EQUAL(1, pollADC_fake.call_count);
 
 }
-
-
-

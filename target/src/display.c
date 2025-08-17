@@ -17,10 +17,13 @@
 
 #include "clock.h"
 
-
 #include "display.h"
 #include "device_state.h"
 #include "display_hal.h"
+#include "freeRTOS.h"
+
+// Queue post API (implemented in device_state.c)
+BaseType_t deviceStatePostSetDisplayMode(uint8_t mode, TickType_t ticksToWait);
 
 uint8_t display_width = 0;
 
@@ -58,7 +61,7 @@ void displayUpdate(deviceState_t* deviceState, uint16_t secondsElapsed)
             flashTicksLeft--;
         } else  {
             flashTicksInit = false;
-            deviceState->displayMode = deviceState->previousDisplayMode;
+            deviceStatePostSetDisplayMode(deviceState->previousDisplayMode, 0);
         }
     }
     
