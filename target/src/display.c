@@ -112,9 +112,9 @@ void displayUpdate(deviceState_t* deviceState, uint16_t secondsElapsed)
 
         // if <10 km/miles, use a decimal point. Otherwise display whole units (to save space)
         if (distance < 10*1000) {
-            display_hal_snprintf(toDraw, display_width + 1, "%d stps/%d.%01d%s", deviceState.newGoal, distance / 1000, (distance % 1000)/100, deviceState.displayUnits == UNITS_SI ? "km" : "mi");
+            display_hal_snprintf(toDraw, display_width + 1, "%d stps/%d.%01d%s", deviceState->newGoal, distance / 1000, (distance % 1000)/100, deviceState->displayUnits == UNITS_SI ? "km" : "mi");
         } else {
-            display_hal_snprintf(toDraw, display_width + 1, "%d stps/%d%s", deviceState.newGoal, distance / 1000, deviceState.displayUnits == UNITS_SI ? "km" : "mi");
+            display_hal_snprintf(toDraw, display_width + 1, "%d stps/%d%s", deviceState->newGoal, distance / 1000, deviceState->displayUnits == UNITS_SI ? "km" : "mi");
         }
 
         displayLine(toDraw, 1, ALIGN_CENTRE);
@@ -124,7 +124,7 @@ void displayUpdate(deviceState_t* deviceState, uint16_t secondsElapsed)
         
         char* emptyLine = "                ";
         display_hal_draw_string (emptyLine, 0, 0);
-        displayLine(deviceState.flashMessage, 1, ALIGN_CENTRE);
+        displayLine(deviceState->flashMessage, 1, ALIGN_CENTRE);
         display_hal_draw_string (emptyLine, 0, 2);
         display_hal_draw_string (emptyLine, 0, 3);
         break;
