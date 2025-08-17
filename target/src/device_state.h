@@ -45,6 +45,7 @@ typedef struct {
     
     bool debugModeSerial;
     bool goalReached;
+    bool goalReached;
     bool debugMode;             // Is enable/disable debug functionality
     displayMode_t displayMode;
     displayUnits_t displayUnits;
