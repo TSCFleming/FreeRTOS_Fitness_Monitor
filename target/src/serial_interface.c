@@ -40,6 +40,15 @@
 #define UART_USB_GPIO_PIN_TX    GPIO_PIN_1
 #define UART_USB_GPIO_PINS      UART_USB_GPIO_PIN_RX | UART_USB_GPIO_PIN_TX
 
+#ifdef UNIT_TEST
+#ifndef GPIO_PA0_U0RX
+#define GPIO_PA0_U0RX 0
+#endif
+#ifndef GPIO_PA1_U0TX
+#define GPIO_PA1_U0TX 1
+#endif
+#endif
+
 /*******************************************
  *      Global functions
  *******************************************/
@@ -69,8 +78,8 @@ void serialInit (void)
 
 
 
-// Send a string over serial
-void serialSend (char *pucBuffer)
+// Send a string over serial with newline at end
+void serialSendWithNewline (char *pucBuffer)
 {
     // Loop while there are more characters to send.
     while(*pucBuffer)
@@ -82,7 +91,7 @@ void serialSend (char *pucBuffer)
     UARTCharPut(UART_USB_BASE, '\n'); // Add a newline at the end
 }
 
-char* serialRecieve(char* receiveStr, uint16_t maxLength)
+char* serialRecieveUntilNewline(char* receiveStr, uint16_t maxLength)
 {
     static char rxBuffer[MAX_SERIAL_STR_LEN];
     static uint16_t rxIndex = 0;

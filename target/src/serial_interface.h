@@ -16,9 +16,9 @@
 #define MAX_SERIAL_STR_LEN 32
 
 void serialInit (void); // Init this library
-void serialSend (char *pucBuffer); // Send an arbitrary string over serial
-char* serialRecieve (char* receiveStr, uint16_t maxLength);
+void serialSendWithNewline (char *pucBuffer);
+char* serialRecieveUntilNewline (char* receiveStr, uint16_t maxLength);
 
-
+    
 
 #endif /* SERIAL_INTERFACE_H_ */

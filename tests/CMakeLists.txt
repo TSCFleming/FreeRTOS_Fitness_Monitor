@@ -75,5 +75,7 @@ add_unity_test(test_serial_interface
    ${SRC_DIR}/serial_interface.c
    ${SRC_DIR}/serial_hal_tiva.c
    ${MOCKS_DIR}/tiva_mocks/uart_mock.c
+   ${MOCKS_DIR}/tiva_mocks/gpio_mock.c
    ${MOCKS_DIR}/tiva_mocks/sysctl_mock.c)
 target_include_directories(test_serial_interface PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR})
+target_compile_definitions(test_serial_interface PRIVATE UNIT_TEST)
