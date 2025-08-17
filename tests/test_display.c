@@ -56,7 +56,6 @@ deviceState_t exampleState = {
     .stepsTaken = 123,
     .currentGoal = 200,
     .newGoal = 0,
-    .flashTicksLeft = 0,
     .flashMessage = ""
 };
 
@@ -68,7 +67,7 @@ void test_displayInit_calls_OLEDInitialise(void)
 void test_displayUpdate_draws_string(void)
 {
     deviceState_t state = exampleState;
-    displayUpdate(state, 42);
+    displayUpdate(&state, 42);
     TEST_ASSERT_TRUE(OLEDStringDraw_fake.call_count > 0);
 }
 
@@ -79,7 +78,7 @@ void test_displayUpdate_draws_steps(void)
     state.stepsTaken = 321;
     state.currentGoal = 400;
     state.displayUnits = UNITS_SI;
-    displayUpdate(state, 10);
+    displayUpdate(&state, 10);
     bool found_steps = false;
     for (int i = 0; i < OLEDStringDraw_fake.call_count; i++) {
         printf("captured_text[%d]: '%s'\n", i, captured_text[i]);
@@ -93,7 +92,7 @@ void test_displayUpdate_draws_goal(void)
     deviceState_t state = exampleState;
     state.displayMode = DISPLAY_SET_GOAL;
     state.newGoal = 999;
-    displayUpdate(state, 0);
+    displayUpdate(&state, 0);
     bool found_goal = false;
     for (int i = 0; i < OLEDStringDraw_fake.call_count; i++) {
         printf("captured_text[%d]: '%s'\n", i, captured_text[i]);
@@ -108,7 +107,7 @@ void test_displayUpdate_distance_si(void)
     state.displayMode = DISPLAY_DISTANCE;
     state.displayUnits = UNITS_SI;
     state.stepsTaken = 1000;
-    displayUpdate(state, 60);
+    displayUpdate(&state, 60);
     bool found_speed = false;
     for (int i = 0; i < OLEDStringDraw_fake.call_count; i++) {
         if (strstr(captured_text[i], "Speed 54 kph")) found_speed = true;
@@ -122,7 +121,7 @@ void test_displayUpdate_distance_imperial(void)
     state.displayMode = DISPLAY_DISTANCE;
     state.displayUnits = UNITS_ALTERNATE;
     state.stepsTaken = 1000;
-    displayUpdate(state, 60);
+    displayUpdate(&state, 60);
     bool found_speed = false;
     for (int i = 0; i < OLEDStringDraw_fake.call_count; i++) {
         if (strstr(captured_text[i], "Speed 33 mph")) found_speed = true;
@@ -134,7 +133,7 @@ void test_displayUpdate_time_under_hour(void)
 {
     deviceState_t state = exampleState;
     state.displayMode = DISPLAY_STEPS;
-    displayUpdate(state, 59);
+    displayUpdate(&state, 59);
     bool found_time = false;
     for (int i = 0; i < OLEDStringDraw_fake.call_count; i++) {
         if (strstr(captured_text[i], "Time: 0:59")) found_time = true;
@@ -146,7 +145,7 @@ void test_displayUpdate_time_over_hour(void)
 {
     deviceState_t state = exampleState;
     state.displayMode = DISPLAY_STEPS;
-    displayUpdate(state, 3665);
+    displayUpdate(&state, 3665);
     bool found_time = false;
     for (int i = 0; i < OLEDStringDraw_fake.call_count; i++) {
         if (strstr(captured_text[i], "Time: 1:01:05")) found_time = true;
