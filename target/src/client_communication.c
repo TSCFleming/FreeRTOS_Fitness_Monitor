@@ -8,7 +8,9 @@
 
 #include "device_state.h"
 #include "client_communication.h"
+#include "serial_hal.h"
 #include "serial_interface.h"
+
 
 
 
@@ -31,10 +33,10 @@ void pollClientCommunication(deviceStateInfo_t* deviceState)
 {
     char receiveStr[MAX_SERIAL_STR_LEN + 1];
     
-    if (serialRecieve(receiveStr, MAX_SERIAL_STR_LEN)) {
+    if (serialRecieveUntilNewline(receiveStr, MAX_SERIAL_STR_LEN)) {
         // Process the received command
         char* response = clientGetResponseJSON(receiveStr, deviceState);
-        serialSend(response);
+        serialSendWithNewline(response);
     }
 }
 
