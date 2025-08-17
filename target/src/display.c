@@ -65,9 +65,9 @@ void displayUpdate(deviceState_t* deviceState, uint16_t secondsElapsed)
     
 
 
-    char toDraw[display_width + 1]; // Must be one character longer 
+    char toDraw[display_width+1];
     uint32_t mTravelled = 0; // TODO: If I put this inside the case statement it won't compile. Work out why!
-    
+
     switch (deviceState->displayMode) {
     case DISPLAY_STEPS:
         displayLine("", 0, ALIGN_CENTRE); // Clear the top line
@@ -103,8 +103,7 @@ void displayUpdate(deviceState_t* deviceState, uint16_t secondsElapsed)
         displayLine("Set goal:", 0, ALIGN_CENTRE);
         displayValue("Current:", "", deviceState->currentGoal, 2, ALIGN_CENTRE, false);
 
-        // Display the step/distance preview
-        char toDraw[DISPLAY_WIDTH+1]; // Must be one character longer to account for EOFs
+
         uint16_t distance = deviceState->newGoal * M_PER_STEP;
         if (deviceState->displayUnits != UNITS_SI) {
             distance = distance * KM_TO_MILES;
