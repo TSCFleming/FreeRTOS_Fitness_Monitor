@@ -5,15 +5,10 @@
 #include <stddef.h>
 
 // FreeRTOS type definitions for testing
-#ifndef BaseType_t
 typedef struct {} BaseType_t;
-#endif
-#ifndef UBaseType_t
 typedef struct {} UBaseType_t;
-#endif
-#ifndef TickType_t
 typedef uint32_t TickType_t;
-#endif
+
 typedef void* QueueHandle_t;
 typedef void* TaskHandle_t;
 typedef void* SemaphoreHandle_t;
