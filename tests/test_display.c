@@ -48,6 +48,7 @@ void reset_state(void)
     state.newGoal = 0;
     state.flashMessage = "";
     state.workoutStartTick = 0;  // Add this line
+    state.workoutStarted = false;  // Add this line
 }
 
 void reset_fff(void)
@@ -131,10 +132,13 @@ void test_displayUpdate_distance_si(void)
     state.displayMode = DISPLAY_DISTANCE;
     state.displayUnits = UNITS_SI;
     state.stepsTaken = 1000;
-    state.workoutStarted = true;
-    displayUpdate(pdMS_TO_TICKS(60000)); // Simulate 60 second elapsed
+    state.workoutStartTick = 0;
+    state.workoutStarted = true;  // Add this line!
+    
+    displayUpdate(pdMS_TO_TICKS(60000)); // 60 seconds
     bool found_speed = false;
     for (int i = 0; i < OLEDStringDraw_fake.call_count; i++) {
+        printf("captured_text[%d]: '%s'\n", i, captured_text[i]);
         if (strstr(captured_text[i], "Speed 54 kph")) found_speed = true;
     }
     TEST_ASSERT_TRUE(found_speed);
@@ -145,10 +149,13 @@ void test_displayUpdate_distance_imperial(void)
     state.displayMode = DISPLAY_DISTANCE;
     state.displayUnits = UNITS_ALTERNATE;
     state.stepsTaken = 1000;
-    state.workoutStarted = true;
+    state.workoutStartTick = 0;
+    state.workoutStarted = true; 
+    
     displayUpdate(pdMS_TO_TICKS(60000));
     bool found_speed = false;
     for (int i = 0; i < OLEDStringDraw_fake.call_count; i++) {
+        printf("captured_text[%d]: '%s'\n", i, captured_text[i]);
         if (strstr(captured_text[i], "Speed 33 mph")) found_speed = true;
     }
     TEST_ASSERT_TRUE(found_speed);
@@ -157,8 +164,7 @@ void test_displayUpdate_distance_imperial(void)
 void test_displayUpdate_time_under_hour(void)
 {
     state.displayMode = DISPLAY_STEPS;
-    state.workoutStarted = true;
-
+    state.workoutStarted = true;  // Add this line!
     displayUpdate(pdMS_TO_TICKS(59000));
     bool found_time = false;
     for (int i = 0; i < OLEDStringDraw_fake.call_count; i++) {
@@ -170,8 +176,9 @@ void test_displayUpdate_time_under_hour(void)
 void test_displayUpdate_time_over_hour(void)
 {
     state.displayMode = DISPLAY_STEPS;
-    state.workoutStarted = true;
+    state.workoutStarted = true; 
     displayUpdate(pdMS_TO_TICKS(3665000)); // 1 hour, 1 minute, 5 seconds
+     
     bool found_time = false;
     for (int i = 0; i < OLEDStringDraw_fake.call_count; i++) {
         if (strstr(captured_text[i], "Time: 1:01:05")) found_time = true;

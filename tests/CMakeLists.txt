@@ -99,3 +99,13 @@ add_unity_test(test_user_input
 target_include_directories(test_user_input PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR})
 
 
+add_unity_test(test_accelerometer 
+   test_accelerometer.c  
+   ${SRC_DIR}/accelerometer.c
+   ${SRC_DIR}/accelerometer_hal_tiva.c
+   ${MOCKS_DIR}/tiva_mocks/gpio_mock.c
+   ${MOCKS_DIR}/tiva_mocks/sysctl_mock.c
+   ${MOCKS_DIR}/tiva_mocks/i2c_mock.c)
+target_include_directories(test_accelerometer PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR})
+
+

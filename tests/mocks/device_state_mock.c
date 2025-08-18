@@ -16,3 +16,4 @@ DEFINE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostSetGoalReached, bool, TickType
 DEFINE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostSetWorkoutStartTick, unsigned long, TickType_t);
 DEFINE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostWorkoutStarted, bool, TickType_t);
 DEFINE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostSetResetTick, unsigned long, TickType_t);
+
