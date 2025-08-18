@@ -23,6 +23,7 @@
 #include "switches.h"
 #include "display.h"
 #include "ADC_read.h"
+#include "clock.h"
 #include "FreeRTOS.h"
 
 //********************************************************
