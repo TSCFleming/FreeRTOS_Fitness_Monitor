@@ -47,8 +47,7 @@ void setUp(void)
     state.distanceUnits = UNITS_ALTERNATE;
     state.displayMode = DISPLAY_DISTANCE;
     state.debugMode = true;
-    readCurrentTick_fake.return_val = 0; // Mock the tick count for consistency
-
+    readCurrentTick_fake.return_val = 123456789; // Mock the tick count to match resetTick for 0ms since reset
 }
 
 void tearDown(void)
@@ -155,6 +154,7 @@ void test_client_communication_init_device_state_string_object_initializes_corre
     state.distanceUnits = UNITS_SI;
     state.displayMode = DISPLAY_STEPS;
     state.debugMode = false;
+    readCurrentTick_fake.return_val = 0; // Set current tick to match reset tick
 
     // Act
     deviceStateStrings_t result = initDeviceStateStringObject(state);
@@ -179,7 +179,7 @@ void test_client_communication_init_device_state_string_object_with_non_default_
     TEST_ASSERT_EQUAL_STRING("1000", result.stepsTaken);
     TEST_ASSERT_EQUAL_STRING("5", result.distanceTravelledKm);
     TEST_ASSERT_EQUAL_STRING("2000", result.currentGoal);
-    TEST_ASSERT_EQUAL_STRING("123456789", result.millisSinceLastReset);
+    TEST_ASSERT_EQUAL_STRING("0", result.millisSinceLastReset); // Current tick matches reset tick = 0ms
     TEST_ASSERT_EQUAL_STRING("percentage", result.stepUnitSetting);
     TEST_ASSERT_EQUAL_STRING("miles", result.distanceUnitSetting);
     TEST_ASSERT_EQUAL_STRING("distance", result.currentScreenName);
@@ -200,7 +200,7 @@ void test_client_communication_get_queried_json_returns_correct_data(void)
     "\"stepCount\": \"1000\", \"distanceTravelledKm\": \"5\", \"stepGoal\": \"2000\", "
     "\"stepUnitSetting\": \"percentage\", \"distanceUnitSetting\": \"miles\", "
     "\"currentScreenName\": \"distance\", \"currentModeName\": \"debug\", "
-    "\"millisSinceLastReset\": \"123456789\", ",
+    "\"millisSinceLastReset\": \"0\", ",
     jsonBuffer
     );
 
@@ -225,6 +225,7 @@ void test_client_communication_get_queried_json_returns_correct_data_with_max_va
     state.distanceUnits = UNITS_ALTERNATE;
     state.displayMode = DISPLAY_DISTANCE;
     state.debugMode = true;
+    readCurrentTick_fake.return_val = UINT32_MAX; // Set current tick to match reset tick
 
     char jsonBuffer[JSON_BUFFER_SIZE];
     uint16_t jsonBufferOffset = 0;
@@ -238,7 +239,7 @@ void test_client_communication_get_queried_json_returns_correct_data_with_max_va
         "\"stepCount\": \"4294967295\", \"distanceTravelledKm\": \"4294967295\", \"stepGoal\": \"4294967295\", "
         "\"stepUnitSetting\": \"percentage\", \"distanceUnitSetting\": \"miles\", "
         "\"currentScreenName\": \"distance\", \"currentModeName\": \"debug\", "
-        "\"millisSinceLastReset\": \"4294967295\", ",
+        "\"millisSinceLastReset\": \"0\", ",
         jsonBuffer
     );
 
@@ -301,7 +302,7 @@ void test_client_communication_handle_fm_commmand_gets_all_data(void)
     // Assert
     TEST_ASSERT_EQUAL_STRING("ok", result);
     TEST_ASSERT_EQUAL_STRING(
-        "\"stepCount\": \"1000\", \"distanceTravelledKm\": \"5\", \"stepGoal\": \"2000\", ""\"stepUnitSetting\": \"percentage\", \"distanceUnitSetting\": \"miles\", ""\"currentScreenName\": \"distance\", \"currentModeName\": \"debug\", ""\"millisSinceLastReset\": \"123456789\", ",
+        "\"stepCount\": \"1000\", \"distanceTravelledKm\": \"5\", \"stepGoal\": \"2000\", ""\"stepUnitSetting\": \"percentage\", \"distanceUnitSetting\": \"miles\", ""\"currentScreenName\": \"distance\", \"currentModeName\": \"debug\", ""\"millisSinceLastReset\": \"0\", ",
         buffer
     );
 }
@@ -454,7 +455,7 @@ void test_client_communication_client_get_response_json_from_get_is_valid(void)
         "{\"stepCount\": \"1000\", \"distanceTravelledKm\": \"5\", \"stepGoal\": \"2000\", "
         "\"stepUnitSetting\": \"percentage\", \"distanceUnitSetting\": \"miles\", "
         "\"currentScreenName\": \"distance\", \"currentModeName\": \"debug\", "
-        "\"millisSinceLastReset\": \"123456789\", \"status\": \"ok\"}",
+        "\"millisSinceLastReset\": \"0\", \"status\": \"ok\"}",
         buffer
     );
 }
@@ -497,6 +498,73 @@ void test_client_communication_client_get_response_json_from__invalid_test_mode_
     
     TEST_ASSERT_EQUAL_STRING(
         "{\"status\": \"error\"}",
+        buffer
+    );
+}
+
+void test_client_communication_millis_since_last_reset_calculation_with_time_passed(void)
+{
+    // Arrange - simulate 5 seconds have passed (5000 ticks at 1000Hz)
+    state.resetTick = 100000;
+    readCurrentTick_fake.return_val = 105000; // 5000 ticks later
+    
+    // Act
+    deviceStateStrings_t result = initDeviceStateStringObject(state);
+    
+    // Assert - 5000 ticks * 1000ms/s / 1000 ticks/s = 5000ms
+    TEST_ASSERT_EQUAL_STRING("5000", result.millisSinceLastReset);
+}
+
+void test_client_communication_millis_since_last_reset_calculation_with_large_values(void)
+{
+    // Arrange - simulate 1 hour has passed (3600000 ticks at 1000Hz)
+    state.resetTick = 1000000;
+    readCurrentTick_fake.return_val = 4600000; // 3600000 ticks later
+    
+    // Act
+    deviceStateStrings_t result = initDeviceStateStringObject(state);
+    
+    // Assert - 3600000 ticks * 1000ms/s / 1000 ticks/s = 3600000ms (1 hour)
+    TEST_ASSERT_EQUAL_STRING("3600000", result.millisSinceLastReset);
+}
+
+void test_client_communication_get_queried_json_with_time_elapsed(void)
+{
+    // Arrange - simulate 10 seconds have passed
+    state.resetTick = 50000;
+    readCurrentTick_fake.return_val = 60000; // 10000 ticks later
+    
+    char jsonBuffer[JSON_BUFFER_SIZE];
+    uint16_t jsonBufferOffset = 0;
+
+    // Act
+    bool result = getQueriedJSON(state, GET_ALL, jsonBuffer, &jsonBufferOffset);
+
+    // Assert
+    TEST_ASSERT_TRUE(result);
+    TEST_ASSERT_EQUAL_STRING(
+        "\"stepCount\": \"1000\", \"distanceTravelledKm\": \"5\", \"stepGoal\": \"2000\", "
+        "\"stepUnitSetting\": \"percentage\", \"distanceUnitSetting\": \"miles\", "
+        "\"currentScreenName\": \"distance\", \"currentModeName\": \"debug\", "
+        "\"millisSinceLastReset\": \"10000\", ",
+        jsonBuffer
+    );
+}
+
+void test_client_communication_client_get_response_json_with_elapsed_time(void)
+{
+    // Arrange - simulate 2.5 seconds have passed
+    state.resetTick = 200000;
+    readCurrentTick_fake.return_val = 202500; // 2500 ticks later
+    
+    char* buffer = clientGetResponseJSON("fm!get", state);
+    
+    // Assert - 2500 ticks * 1000ms/s / 1000 ticks/s = 2500ms
+    TEST_ASSERT_EQUAL_STRING(
+        "{\"stepCount\": \"1000\", \"distanceTravelledKm\": \"5\", \"stepGoal\": \"2000\", "
+        "\"stepUnitSetting\": \"percentage\", \"distanceUnitSetting\": \"miles\", "
+        "\"currentScreenName\": \"distance\", \"currentModeName\": \"debug\", "
+        "\"millisSinceLastReset\": \"2500\", \"status\": \"ok\"}",
         buffer
     );
 }
