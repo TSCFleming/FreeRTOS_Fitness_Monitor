@@ -1,10 +1,12 @@
 #include "client_communication.h"
 #include "unity.h"
-#include "device_state_mock.h"
-#include "serial_interface_mock.h"
+
+
 #include "fff.h"
 DEFINE_FFF_GLOBALS;
-
+#include "device_state_mock.h"
+#include "serial_interface_mock.h"
+#include "clock_mock.h"
 
 DeviceStateSnapshot_t state;
 
@@ -29,6 +31,8 @@ void assert_f1_called_before_f2(void* f1, void* f2)
 void reset_fff(void)
 {
     FFF_DEVICE_STATE_FAKES_LIST(RESET_FAKE);
+    FFF_CLOCK_FAKES_LIST(RESET_FAKE);
+    FFF_SERIAL_INTERFACES_FAKES_LIST(RESET_FAKE);
     FFF_RESET_HISTORY();
 }
 
@@ -38,11 +42,12 @@ void setUp(void)
     state.stepsTaken = 1000;
     state.distanceTravelledKm = 5;
     state.currentGoal = 2000;
-    state.millisSinceLastReset = 123456789;
+    state.resetTick = 123456789;
     state.displayUnits = UNITS_ALTERNATE;
     state.distanceUnits = UNITS_ALTERNATE;
     state.displayMode = DISPLAY_DISTANCE;
     state.debugMode = true;
+    readCurrentTick_fake.return_val = 0; // Mock the tick count for consistency
 
 }
 
@@ -145,7 +150,7 @@ void test_client_communication_init_device_state_string_object_initializes_corre
     state.stepsTaken = 0;
     state.distanceTravelledKm = 0;
     state.currentGoal = 0;
-    state.millisSinceLastReset = 0;
+    state.resetTick = 0;
     state.displayUnits = UNITS_SI;
     state.distanceUnits = UNITS_SI;
     state.displayMode = DISPLAY_STEPS;
@@ -215,7 +220,7 @@ void test_client_communication_get_queried_json_returns_correct_data_with_max_va
     state.stepsTaken = UINT32_MAX;
     state.distanceTravelledKm = UINT32_MAX;
     state.currentGoal = UINT32_MAX;
-    state.millisSinceLastReset = UINT32_MAX;
+    state.resetTick = UINT32_MAX;
     state.displayUnits = UNITS_ALTERNATE;
     state.distanceUnits = UNITS_ALTERNATE;
     state.displayMode = DISPLAY_DISTANCE;

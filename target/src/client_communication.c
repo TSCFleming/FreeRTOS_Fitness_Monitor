@@ -10,6 +10,7 @@
 #include "serial_hal.h"
 #include "serial_interface.h"
 #include "FreeRTOS.h"
+#include "clock.h"
 
 #define STR_LEN_OF_STEPS_EQUALS 6
 #define STR_LEN_OF_DISTANCE_EQUALS 9
@@ -209,7 +210,7 @@ deviceStateStrings_t initDeviceStateStringObject(DeviceStateSnapshot_t deviceSta
     snprintf(deviceStateStrings.stepsTaken, MAX_STR_LEN_JSON_DATA, "%lu", deviceState.stepsTaken);
     snprintf(deviceStateStrings.distanceTravelledKm, MAX_STR_LEN_JSON_DATA, "%lu", deviceState.distanceTravelledKm);
     snprintf(deviceStateStrings.currentGoal, MAX_STR_LEN_JSON_DATA, "%lu", deviceState.currentGoal);
-    snprintf(deviceStateStrings.millisSinceLastReset, MAX_STR_LEN_JSON_DATA, "%lu", deviceState.millisSinceLastReset);
+    snprintf(deviceStateStrings.millisSinceLastReset, MAX_STR_LEN_JSON_DATA, "%lu", ((readCurrentTick() - deviceState.resetTick) / configTICK_RATE_HZ));
 
     deviceStateStrings.stepUnitSetting = getDisplayUnitsFromState(deviceState.displayUnits);
     deviceStateStrings.distanceUnitSetting = getDistanceUnitsFromState(deviceState.distanceUnits);

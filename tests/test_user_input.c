@@ -12,6 +12,7 @@ DEFINE_FFF_GLOBALS;
 #include "switches_mock.h"
 #include "device_state_mock.h"
 #include "adc_read_mock.h"
+#include "clock_mock.h"
 
 DeviceStateSnapshot_t state;
 
@@ -25,6 +26,7 @@ void reset_fff(void)
     FFF_SWITCHES_FAKES_LIST(RESET_FAKE);
     FFF_ADC_READ_FAKES_LIST(RESET_FAKE);
     FFF_DEVICE_STATE_FAKES_LIST(RESET_FAKE);
+    FFF_CLOCK_FAKES_LIST(RESET_FAKE);
 }
 
 BaseType_t deviceStateRequestSnapshotCustomFake(DeviceStateSnapshot_t* arg0, TickType_t arg1)
