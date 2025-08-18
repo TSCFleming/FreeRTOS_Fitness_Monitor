@@ -109,3 +109,13 @@ add_unity_test(test_accelerometer
 target_include_directories(test_accelerometer PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR})
 
 
+
+add_unity_test(test_device_state 
+   test_device_state.c  
+   ${SRC_DIR}/device_state.c
+   ${MOCKS_DIR}/task_mock.c
+   ${MOCKS_DIR}/clock_mock.c
+   ${MOCKS_DIR}/queue_mock.c)
+target_include_directories(test_device_state PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR})
+
+

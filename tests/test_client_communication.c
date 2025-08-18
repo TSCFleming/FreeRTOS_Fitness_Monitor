@@ -266,7 +266,7 @@ void test_client_communication_handle_test_command_updates_state(void)
     TEST_ASSERT_EQUAL(1, deviceStatePostSetSteps_fake.call_count);
 
     result = handleTestCommand("invalid_command", state);
-    TEST_ASSERT_EQUAL_STRING("error", result);
+    TEST_ASSERT_EQUAL_STRING("error: invalid test command", result);
 }
 
 void test_client_communication_handle_test_command_invalid_command(void)
@@ -275,7 +275,7 @@ void test_client_communication_handle_test_command_invalid_command(void)
     const char* result = handleTestCommand("invalid_command", state);
 
     // Assert
-    TEST_ASSERT_EQUAL_STRING("error", result);
+    TEST_ASSERT_EQUAL_STRING("error: invalid test command", result);
 }
 
 void test_client_communication_handle_test_command_invalid_number(void)
@@ -283,10 +283,10 @@ void test_client_communication_handle_test_command_invalid_number(void)
     state.debugMode = true;
 
     // Act
-    const char* result = handleTestCommand("steps=invalid", state);
+    const char* result = handleTestCommand("_steps=invalid", state);
 
     // Assert
-    TEST_ASSERT_EQUAL_STRING("error", result);
+    TEST_ASSERT_EQUAL_STRING("error: invalid number", result);
     TEST_ASSERT_EQUAL_UINT32(1000, state.stepsTaken); // Should remain unchanged
 }
 
@@ -390,7 +390,7 @@ void test_client_communication_handle_fm_command_sets_goal(void)
 
     // Test with invalid command
     result = handleFmCommand("set_goal=invalid", state, NULL, NULL);
-    TEST_ASSERT_EQUAL_STRING("error", result);
+    TEST_ASSERT_EQUAL_STRING("error: not a valid number", result);
 }
 
 void test_client_communication_handle_fm_command_invalid_command(void)
@@ -399,7 +399,7 @@ void test_client_communication_handle_fm_command_invalid_command(void)
     const char* result = handleFmCommand("invalid_command", state, NULL, NULL);
 
     // Assert
-    TEST_ASSERT_EQUAL_STRING("error", result);
+    TEST_ASSERT_EQUAL_STRING("error: not a valid operation", result);
 }
 
 
@@ -423,11 +423,11 @@ void test_client_communication_process_client_command_handles_invalid_commands(v
 
     // Test with an invalid command
     const char* result = processClientCommand("fm!invalid", state, jsonBuffer, &offset);
-    TEST_ASSERT_EQUAL_STRING("error", result);
+    TEST_ASSERT_EQUAL_STRING("error: not a valid operation", result);
 
     // Test with a command that is not recognized
     result = processClientCommand("!unknown_command", state, jsonBuffer, &offset);
-    TEST_ASSERT_EQUAL_STRING("error", result);
+    TEST_ASSERT_EQUAL_STRING("error: invalid fm command", result);
 }
 
 void test_client_communication_client_get_response_json_from_get_is_valid(void)
@@ -458,7 +458,7 @@ void test_client_communication_client_get_response_json_from_invalid_command_ret
     char* buffer = clientGetResponseJSON("fm!invalid_command", state);
     
     TEST_ASSERT_EQUAL_STRING(
-        "{\"status\": \"error\"}",
+        "{\"status\": \"error: not a valid operation\"}",
         buffer
     );
 }
@@ -479,7 +479,7 @@ void test_client_communication_client_get_response_json_from__invalid_test_mode_
     char* buffer = clientGetResponseJSON("fm!test_steps=invalid", state);
     
     TEST_ASSERT_EQUAL_STRING(
-        "{\"status\": \"error\"}",
+        "{\"status\": \"error: invalid number\"}",
         buffer
     );
 }

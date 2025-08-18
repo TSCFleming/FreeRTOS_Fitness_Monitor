@@ -121,7 +121,7 @@ const char* handleFmCommand(const char* command, DeviceStateSnapshot_t state, ch
 
         case CMD_SET_GOAL: {
             if (!isValidNumber(command + STR_LEN_OF_SET___GOAL_EQUALS)) {
-                return "error: not a valid number";
+                return "error: invalid number";
             }
             uint32_t goal = atoi(command + STR_LEN_OF_SET___GOAL_EQUALS);
             if (goal > UINT16_MAX) {
