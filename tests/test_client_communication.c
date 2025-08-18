@@ -257,7 +257,7 @@ void test_client_communication_handle_test_command_updates_state(void)
 
     // Assert
     TEST_ASSERT_EQUAL_STRING("ok", result);
-    TEST_ASSERT_EQUAL_UINT32(5000, state.stepsTaken);
+    TEST_ASSERT_EQUAL(1, deviceStatePostSetSteps_fake.call_count);
 
     result = handleTestCommand("invalid_command", &state);
     TEST_ASSERT_EQUAL_STRING("error", result);
@@ -325,16 +325,17 @@ void test_client_communication_handle_fm_command_switches_units(void)
 
     // Assert
     TEST_ASSERT_EQUAL_STRING("ok", result);
-    TEST_ASSERT_EQUAL(UNITS_SI, state.displayUnits);
-    TEST_ASSERT_EQUAL(UNITS_SI, state.distanceUnits);
+    TEST_ASSERT_EQUAL(1, deviceStatePostSetUnits_fake.call_count);
+    TEST_ASSERT_EQUAL(UNITS_SI, deviceStatePostSetUnits_fake.arg0_val);
 
     // Act
     result = handleFmCommand("switch_units_Alt", &state, NULL, NULL);
 
     // Assert
     TEST_ASSERT_EQUAL_STRING("ok", result);
-    TEST_ASSERT_EQUAL(UNITS_ALTERNATE, state.displayUnits);
-    TEST_ASSERT_EQUAL(UNITS_ALTERNATE, state.distanceUnits);
+    TEST_ASSERT_EQUAL(2, deviceStatePostSetUnits_fake.call_count);
+    TEST_ASSERT_EQUAL(UNITS_ALTERNATE, deviceStatePostSetUnits_fake.arg0_val);
+
 }
 
 void test_client_communication_handle_fm_command_switches_screens(void)
@@ -344,14 +345,16 @@ void test_client_communication_handle_fm_command_switches_screens(void)
 
     // Assert
     TEST_ASSERT_EQUAL_STRING("ok", result);
-    TEST_ASSERT_EQUAL(DISPLAY_DISTANCE, state.displayMode);
+    TEST_ASSERT_EQUAL(1, deviceStatePostSetDisplayMode_fake.call_count);
+    TEST_ASSERT_EQUAL(DISPLAY_DISTANCE, deviceStatePostSetDisplayMode_fake.arg0_val);
 
     // Act
     result = handleFmCommand("step_screen", &state, NULL, NULL);
 
     // Assert
     TEST_ASSERT_EQUAL_STRING("ok", result);
-    TEST_ASSERT_EQUAL(DISPLAY_STEPS, state.displayMode);
+    TEST_ASSERT_EQUAL(2, deviceStatePostSetDisplayMode_fake.call_count);
+    TEST_ASSERT_EQUAL(DISPLAY_STEPS, deviceStatePostSetDisplayMode_fake.arg0_val);
 }
 
 
@@ -362,7 +365,10 @@ void test_client_communication_handle_fm_command_resets_state(void)
 
     // Assert
     TEST_ASSERT_EQUAL_STRING("ok", result);
-    TEST_ASSERT_EQUAL(1, initDeviceState_fake.call_count);
+    TEST_ASSERT_EQUAL(1, deviceStatePostResetWorkout_fake.call_count);
+    TEST_ASSERT_EQUAL(1, deviceStatePostSetFlashMessage_fake.call_count);
+    TEST_ASSERT_EQUAL(1, deviceStatePostSetDisplayMode_fake.call_count);
+    TEST_ASSERT_EQUAL(DISPLAY_FLASH_MESSAGE, deviceStatePostSetDisplayMode_fake.arg0_val);
 }
 
 void test_client_communication_handle_fm_command_switches_modes(void)
@@ -372,14 +378,15 @@ void test_client_communication_handle_fm_command_switches_modes(void)
 
     // Assert
     TEST_ASSERT_EQUAL_STRING("ok", result);
-    TEST_ASSERT_TRUE(state.debugMode);
+    TEST_ASSERT_EQUAL(1, deviceStatePostSetDebug_fake.call_count);
+    TEST_ASSERT_EQUAL(true, deviceStatePostSetDebug_fake.arg0_val);
 
      // Act
     result = handleFmCommand("set_normal_mode", &state, NULL, NULL);
-
     // Assert
     TEST_ASSERT_EQUAL_STRING("ok", result);
-    TEST_ASSERT_FALSE(state.debugMode);
+    TEST_ASSERT_EQUAL(2, deviceStatePostSetDebug_fake.call_count);
+    TEST_ASSERT_EQUAL(false, deviceStatePostSetDebug_fake.arg0_val);
 }
 
 void test_client_communication_handle_fm_command_sets_goal(void)
@@ -389,7 +396,8 @@ void test_client_communication_handle_fm_command_sets_goal(void)
 
     // Assert
     TEST_ASSERT_EQUAL_STRING("ok", result);
-    TEST_ASSERT_EQUAL_UINT32(3000, state.currentGoal);
+    TEST_ASSERT_EQUAL(1, deviceStatePostSetGoal_fake.call_count);
+    TEST_ASSERT_EQUAL(3000, deviceStatePostSetGoal_fake.arg0_val);
 
     // Test with invalid command
     result = handleFmCommand("set_goal=invalid", &state, NULL, NULL);
