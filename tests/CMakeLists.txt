@@ -48,7 +48,8 @@ add_unity_test(test_display
    ${SRC_DIR}/display.c
    ${SRC_DIR}/display_hal_tiva.c
    ${TIVAWARE_DIR}/utils/ustdlib.c
-   ${MOCKS_DIR}/tiva_mocks/OrbitOLEDInterface_mock.c)
+   ${MOCKS_DIR}/tiva_mocks/OrbitOLEDInterface_mock.c
+   ${MOCKS_DIR}/device_state_mock.c)
 target_include_directories(test_display PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR} ${LIBS_DIR})
 
 
@@ -56,7 +57,8 @@ add_unity_test(test_client_communication
    test_client_communication.c 
    ${SRC_DIR}/client_communication.c
    ${MOCKS_DIR}/device_state_mock.c
-   ${MOCKS_DIR}/serial_interface_mock.c)
+   ${MOCKS_DIR}/serial_interface_mock.c
+   ${MOCKS_DIR}/device_state_mock.c)
 target_include_directories(test_client_communication PRIVATE ${SRC_DIR} ${MOCKS_DIR})
 
 
@@ -78,4 +80,19 @@ add_unity_test(test_serial_interface
    ${MOCKS_DIR}/tiva_mocks/gpio_mock.c
    ${MOCKS_DIR}/tiva_mocks/sysctl_mock.c)
 target_include_directories(test_serial_interface PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR})
-target_compile_definitions(test_serial_interface PRIVATE UNIT_TEST)
+
+
+
+add_unity_test(test_user_input 
+   test_user_input.c 
+   ${SRC_DIR}/user_input.c
+   ${MOCKS_DIR}/tiva_mocks/gpio_mock.c
+   ${MOCKS_DIR}/tiva_mocks/sysctl_mock.c
+   ${MOCKS_DIR}/buttons4_mock.c
+   ${MOCKS_DIR}/display_mock.c
+   ${MOCKS_DIR}/switches_mock.c
+   ${MOCKS_DIR}/adc_read_mock.c
+   ${MOCKS_DIR}/device_state_mock.c)
+target_include_directories(test_user_input PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR})
+
+

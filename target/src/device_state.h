@@ -13,6 +13,11 @@
 #include <stdint.h>
 #include <stdbool.h>
 
+#include "FreeRTOS.h"
+
+
+
+
 #define M_PER_STEP 9/10
 #define MAX_STR_LEN 16
 
@@ -37,27 +42,42 @@ typedef enum {
     UNITS_NUM_TYPES,
 } displayUnits_t;
 
+// Add snapshot structure for race-free reads
 typedef struct {
-    uint32_t stepsTaken;
-    uint32_t distanceTravelledKm;
-    uint32_t currentGoal;       // Goal the user is aiming for
-    uint32_t newGoal;           // Value from the potentiometer, processed to give a new goal
-    
-    bool debugModeSerial;
-    bool debugMode;             // Is enable/disable debug functionality
     displayMode_t displayMode;
+    uint32_t stepsTaken;
+    uint32_t currentGoal;
+    bool debugMode;
     displayUnits_t displayUnits;
     displayUnits_t distanceUnits;
-    uint32_t millisSinceLastReset;
     unsigned long workoutStartTick;
-    
+    uint32_t millisSinceLastReset;
+    char* flashMessage;
+    bool goalReached;
+    uint32_t newGoal;
+    displayMode_t previousDisplayMode;
+    bool debugModeSerial;
+    uint32_t distanceTravelledKm;
+    bool workoutStarted;
+} DeviceStateSnapshot_t;
 
-    // For displaying temporary messages over the top of everything else
-    char *flashMessage;
-    unsigned long flashTicksLeft;
-} deviceStateInfo_t;
 
+BaseType_t deviceStatePostSetDisplayMode(uint8_t mode, TickType_t ticksToWait);
+BaseType_t deviceStatePostIncrementSteps(uint32_t delta, TickType_t ticksToWait);
+BaseType_t deviceStatePostSetSteps(uint32_t steps, TickType_t ticksToWait);
+BaseType_t deviceStatePostResetWorkout(TickType_t ticksToWait);
+BaseType_t deviceStatePostSetGoal(uint32_t goal, TickType_t ticksToWait);
+BaseType_t deviceStatePostSetUnits(uint8_t units, TickType_t ticksToWait);
+BaseType_t deviceStatePostSetDebug(bool debug, TickType_t ticksToWait);
+BaseType_t deviceStatePostSetFlashMessage(const char* msg, TickType_t ticksToWait);
+BaseType_t deviceStatePostClearFlashMessage(TickType_t ticksToWait);
+BaseType_t deviceStatePostSetSteps(uint32_t steps, TickType_t ticksToWait);
+BaseType_t deviceStateRequestSnapshot(DeviceStateSnapshot_t* snapshot, TickType_t ticksToWait);
+BaseType_t deviceStatePostSetGoalReached(bool reached, TickType_t ticksToWait);
+BaseType_t deviceStatePostSetWorkoutStartTick(unsigned long tick, TickType_t ticksToWait);
+BaseType_t deviceStatePostSetNewGoal(uint32_t newGoal, TickType_t ticksToWait);
+BaseType_t deviceStatePostWorkoutStarted(bool started, TickType_t ticksToWait);
 
-void initDeviceState(deviceStateInfo_t* deviceState);
+void initDeviceState(void);
 
 #endif /* DEVICE_STATE_H_ */

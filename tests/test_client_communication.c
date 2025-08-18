@@ -6,7 +6,7 @@
 DEFINE_FFF_GLOBALS;
 
 
-deviceStateInfo_t state;
+DeviceStateSnapshot_t state;
 
 
 void assert_f1_called_before_f2(void* f1, void* f2)
@@ -54,7 +54,7 @@ void tearDown(void)
 void test_client_communication_get_operating_state_returns_correct_string(void)
 {
     // Arrange
-    deviceStateInfo_t state;
+    DeviceStateSnapshot_t state;
     state.debugMode = true;
 
     // Act
@@ -152,7 +152,7 @@ void test_client_communication_init_device_state_string_object_initializes_corre
     state.debugMode = false;
 
     // Act
-    deviceStateStrings_t result = initDeviceStateStringObject(&state);
+    deviceStateStrings_t result = initDeviceStateStringObject(state);
 
     // Assert
     TEST_ASSERT_EQUAL_STRING("0", result.stepsTaken);
@@ -168,7 +168,7 @@ void test_client_communication_init_device_state_string_object_initializes_corre
 void test_client_communication_init_device_state_string_object_with_non_default_values(void)
 {
     // Act
-    deviceStateStrings_t result = initDeviceStateStringObject(&state);
+    deviceStateStrings_t result = initDeviceStateStringObject(state);
 
     // Assert
     TEST_ASSERT_EQUAL_STRING("1000", result.stepsTaken);
@@ -187,7 +187,7 @@ void test_client_communication_get_queried_json_returns_correct_data(void)
     uint16_t jsonBufferOffset = 0;
 
     // Act
-    bool result = getQueriedJSON(&state, GET_ALL, jsonBuffer, &jsonBufferOffset);
+    bool result = getQueriedJSON(state, GET_ALL, jsonBuffer, &jsonBufferOffset);
 
     // Assert
     TEST_ASSERT_TRUE(result);
@@ -200,7 +200,7 @@ void test_client_communication_get_queried_json_returns_correct_data(void)
     );
 
     jsonBufferOffset = 0; // Reset offset for next test
-    result = getQueriedJSON(&state, GET_PROGRESS, jsonBuffer, &jsonBufferOffset);
+    result = getQueriedJSON(state, GET_PROGRESS, jsonBuffer, &jsonBufferOffset);
 
     TEST_ASSERT_TRUE(result);
     TEST_ASSERT_EQUAL_STRING(
@@ -225,7 +225,7 @@ void test_client_communication_get_queried_json_returns_correct_data_with_max_va
     uint16_t jsonBufferOffset = 0;
 
     // Act
-    bool result = getQueriedJSON(&state, GET_ALL, jsonBuffer, &jsonBufferOffset);
+    bool result = getQueriedJSON(state, GET_ALL, jsonBuffer, &jsonBufferOffset);
 
     // Assert
     TEST_ASSERT_TRUE(result);
@@ -238,7 +238,7 @@ void test_client_communication_get_queried_json_returns_correct_data_with_max_va
     );
 
     jsonBufferOffset = 0; // Reset offset for next test
-    result = getQueriedJSON(&state, GET_PROGRESS, jsonBuffer, &jsonBufferOffset);
+    result = getQueriedJSON(state, GET_PROGRESS, jsonBuffer, &jsonBufferOffset);
 
     TEST_ASSERT_TRUE(result);
     TEST_ASSERT_EQUAL_STRING(
@@ -253,20 +253,20 @@ void test_client_communication_handle_test_command_updates_state(void)
     state.debugMode = true;
 
     // Act
-    const char* result = handleTestCommand("steps=5000", &state);
+    const char* result = handleTestCommand("steps=5000", state);
 
     // Assert
     TEST_ASSERT_EQUAL_STRING("ok", result);
-    TEST_ASSERT_EQUAL_UINT32(5000, state.stepsTaken);
+    TEST_ASSERT_EQUAL(1, deviceStatePostSetSteps_fake.call_count);
 
-    result = handleTestCommand("invalid_command", &state);
+    result = handleTestCommand("invalid_command", state);
     TEST_ASSERT_EQUAL_STRING("error", result);
 }
 
 void test_client_communication_handle_test_command_invalid_command(void)
 {
     // Act
-    const char* result = handleTestCommand("invalid_command", &state);
+    const char* result = handleTestCommand("invalid_command", state);
 
     // Assert
     TEST_ASSERT_EQUAL_STRING("error", result);
@@ -277,7 +277,7 @@ void test_client_communication_handle_test_command_invalid_number(void)
     state.debugMode = true;
 
     // Act
-    const char* result = handleTestCommand("steps=invalid", &state);
+    const char* result = handleTestCommand("steps=invalid", state);
 
     // Assert
     TEST_ASSERT_EQUAL_STRING("error", result);
@@ -290,7 +290,7 @@ void test_client_communication_handle_fm_commmand_gets_all_data(void)
     uint16_t offset = 0;
 
     // Act
-    const char* result = handleFmCommand("get", &state, buffer, &offset);
+    const char* result = handleFmCommand("get", state, buffer, &offset);
 
 
     // Assert
@@ -308,7 +308,7 @@ void test_client_communication_handle_fm_command_gets_goal_progress(void)
     uint16_t offset = 0;
 
     // Act
-    const char* result = handleFmCommand("get_goal_progress", &state, buffer, &offset);
+    const char* result = handleFmCommand("get_goal_progress", state, buffer, &offset);
 
     // Assert
     TEST_ASSERT_EQUAL_STRING("ok", result);
@@ -321,85 +321,93 @@ void test_client_communication_handle_fm_command_gets_goal_progress(void)
 void test_client_communication_handle_fm_command_switches_units(void)
 {
     // Act
-    const char* result = handleFmCommand("switch_units_SI", &state, NULL, NULL);
+    const char* result = handleFmCommand("switch_units_SI", state, NULL, NULL);
 
     // Assert
     TEST_ASSERT_EQUAL_STRING("ok", result);
-    TEST_ASSERT_EQUAL(UNITS_SI, state.displayUnits);
-    TEST_ASSERT_EQUAL(UNITS_SI, state.distanceUnits);
+    TEST_ASSERT_EQUAL(1, deviceStatePostSetUnits_fake.call_count);
+    TEST_ASSERT_EQUAL(UNITS_SI, deviceStatePostSetUnits_fake.arg0_val);
 
     // Act
-    result = handleFmCommand("switch_units_Alt", &state, NULL, NULL);
+    result = handleFmCommand("switch_units_Alt", state, NULL, NULL);
 
     // Assert
     TEST_ASSERT_EQUAL_STRING("ok", result);
-    TEST_ASSERT_EQUAL(UNITS_ALTERNATE, state.displayUnits);
-    TEST_ASSERT_EQUAL(UNITS_ALTERNATE, state.distanceUnits);
+    TEST_ASSERT_EQUAL(2, deviceStatePostSetUnits_fake.call_count);
+    TEST_ASSERT_EQUAL(UNITS_ALTERNATE, deviceStatePostSetUnits_fake.arg0_val);
+
 }
 
 void test_client_communication_handle_fm_command_switches_screens(void)
 {
     // Act
-    const char* result = handleFmCommand("distance_screen", &state, NULL, NULL);
+    const char* result = handleFmCommand("distance_screen", state, NULL, NULL);
 
     // Assert
     TEST_ASSERT_EQUAL_STRING("ok", result);
-    TEST_ASSERT_EQUAL(DISPLAY_DISTANCE, state.displayMode);
+    TEST_ASSERT_EQUAL(1, deviceStatePostSetDisplayMode_fake.call_count);
+    TEST_ASSERT_EQUAL(DISPLAY_DISTANCE, deviceStatePostSetDisplayMode_fake.arg0_val);
 
     // Act
-    result = handleFmCommand("step_screen", &state, NULL, NULL);
+    result = handleFmCommand("step_screen", state, NULL, NULL);
 
     // Assert
     TEST_ASSERT_EQUAL_STRING("ok", result);
-    TEST_ASSERT_EQUAL(DISPLAY_STEPS, state.displayMode);
+    TEST_ASSERT_EQUAL(2, deviceStatePostSetDisplayMode_fake.call_count);
+    TEST_ASSERT_EQUAL(DISPLAY_STEPS, deviceStatePostSetDisplayMode_fake.arg0_val);
 }
 
 
 void test_client_communication_handle_fm_command_resets_state(void)
 {
     // Act
-    const char* result = handleFmCommand("reset", &state, NULL, NULL);
+    const char* result = handleFmCommand("reset", state, NULL, NULL);
 
     // Assert
     TEST_ASSERT_EQUAL_STRING("ok", result);
-    TEST_ASSERT_EQUAL(1, initDeviceState_fake.call_count);
+    TEST_ASSERT_EQUAL(1, deviceStatePostResetWorkout_fake.call_count);
+    TEST_ASSERT_EQUAL(1, deviceStatePostSetFlashMessage_fake.call_count);
+    TEST_ASSERT_EQUAL(1, deviceStatePostSetDisplayMode_fake.call_count);
+    TEST_ASSERT_EQUAL(DISPLAY_FLASH_MESSAGE, deviceStatePostSetDisplayMode_fake.arg0_val);
 }
 
 void test_client_communication_handle_fm_command_switches_modes(void)
 {
     // Act
-    const char* result = handleFmCommand("set_test_mode", &state, NULL, NULL);
+    const char* result = handleFmCommand("set_test_mode", state, NULL, NULL);
 
     // Assert
     TEST_ASSERT_EQUAL_STRING("ok", result);
-    TEST_ASSERT_TRUE(state.debugMode);
+    TEST_ASSERT_EQUAL(1, deviceStatePostSetDebug_fake.call_count);
+    TEST_ASSERT_EQUAL(true, deviceStatePostSetDebug_fake.arg0_val);
 
      // Act
-    result = handleFmCommand("set_normal_mode", &state, NULL, NULL);
-
+    result = handleFmCommand("set_normal_mode", state, NULL, NULL);
     // Assert
     TEST_ASSERT_EQUAL_STRING("ok", result);
-    TEST_ASSERT_FALSE(state.debugMode);
+    TEST_ASSERT_EQUAL(2, deviceStatePostSetDebug_fake.call_count);
+    TEST_ASSERT_EQUAL(false, deviceStatePostSetDebug_fake.arg0_val);
 }
 
 void test_client_communication_handle_fm_command_sets_goal(void)
 {
     // Act
-    const char* result = handleFmCommand("set_goal=3000", &state, NULL, NULL);
+    const char* result = handleFmCommand("set_goal=3000", state, NULL, NULL);
 
     // Assert
     TEST_ASSERT_EQUAL_STRING("ok", result);
-    TEST_ASSERT_EQUAL_UINT32(3000, state.currentGoal);
+    TEST_ASSERT_EQUAL(1, deviceStatePostSetGoal_fake.call_count);
+    TEST_ASSERT_EQUAL(3000, deviceStatePostSetGoal_fake.arg0_val);
 
     // Test with invalid command
-    result = handleFmCommand("set_goal=invalid", &state, NULL, NULL);
+    result = handleFmCommand("set_goal=invalid", state, NULL, NULL);
     TEST_ASSERT_EQUAL_STRING("error", result);
 }
 
 void test_client_communication_handle_fm_command_invalid_command(void)
 {
     // Act
-    const char* result = handleFmCommand("invalid_command", &state, NULL, NULL);
+    const char* result = handleFmCommand("invalid_command", state, NULL, NULL);
 
     // Assert
     TEST_ASSERT_EQUAL_STRING("error", result);
@@ -410,12 +418,12 @@ void test_client_communication_process_client_command_handles_valid_commands(voi
 {
     char jsonBuffer[JSON_BUFFER_SIZE];
     uint16_t offset = 0;
-    const char* result  = processClientCommand("fm!get", &state, jsonBuffer, &offset);
+    const char* result  = processClientCommand("fm!get", state, jsonBuffer, &offset);
 
     TEST_ASSERT_EQUAL_STRING("ok", result);
 
     state.debugMode = true;
-    result = processClientCommand("fm!teststeps=5000", &state, jsonBuffer, &offset);
+    result = processClientCommand("fm!teststeps=5000", state, jsonBuffer, &offset);
     TEST_ASSERT_EQUAL_STRING("ok", result);
 }
 
@@ -425,17 +433,17 @@ void test_client_communication_process_client_command_handles_invalid_commands(v
     uint16_t offset = 0;
 
     // Test with an invalid command
-    const char* result = processClientCommand("fm!invalid", &state, jsonBuffer, &offset);
+    const char* result = processClientCommand("fm!invalid", state, jsonBuffer, &offset);
     TEST_ASSERT_EQUAL_STRING("error", result);
 
     // Test with a command that is not recognized
-    result = processClientCommand("!unknown_command", &state, jsonBuffer, &offset);
+    result = processClientCommand("!unknown_command", state, jsonBuffer, &offset);
     TEST_ASSERT_EQUAL_STRING("error", result);
 }
 
 void test_client_communication_client_get_response_json_from_get_is_valid(void)
 {
-    char* buffer = clientGetResponseJSON("fm!get", &state);
+    char* buffer = clientGetResponseJSON("fm!get", state);
     
     TEST_ASSERT_EQUAL_STRING(
         "{\"stepCount\": \"1000\", \"distanceTravelledKm\": \"5\", \"stepGoal\": \"2000\", "
@@ -448,7 +456,7 @@ void test_client_communication_client_get_response_json_from_get_is_valid(void)
 
 void test_client_communication_client_get_response_json_from_get_progress_is_valid(void)
 {
-    char* buffer = clientGetResponseJSON("fm!get_goal_progress", &state);
+    char* buffer = clientGetResponseJSON("fm!get_goal_progress", state);
     
     TEST_ASSERT_EQUAL_STRING(
         "{\"goalProgress\": \"1000/2000\", \"status\": \"ok\"}",
@@ -458,7 +466,7 @@ void test_client_communication_client_get_response_json_from_get_progress_is_val
 
 void test_client_communication_client_get_response_json_from_invalid_command_returns_error(void)
 {
-    char* buffer = clientGetResponseJSON("fm!invalid_command", &state);
+    char* buffer = clientGetResponseJSON("fm!invalid_command", state);
     
     TEST_ASSERT_EQUAL_STRING(
         "{\"status\": \"error\"}",
@@ -469,7 +477,7 @@ void test_client_communication_client_get_response_json_from_invalid_command_ret
 void test_client_communication_client_get_response_json_from_test_mode_is_valid(void)
 {
     state.debugMode = true;
-    char* buffer = clientGetResponseJSON("fm!teststeps=500", &state);
+    char* buffer = clientGetResponseJSON("fm!teststeps=500", state);
     
     TEST_ASSERT_EQUAL_STRING(
         "{\"status\": \"ok\"}",
@@ -480,7 +488,7 @@ void test_client_communication_client_get_response_json_from_test_mode_is_valid(
 void test_client_communication_client_get_response_json_from__invalid_test_mode_is_invalid(void)
 {
     state.debugMode = true;
-    char* buffer = clientGetResponseJSON("fm!teststeps=invalid", &state);
+    char* buffer = clientGetResponseJSON("fm!teststeps=invalid", state);
     
     TEST_ASSERT_EQUAL_STRING(
         "{\"status\": \"error\"}",

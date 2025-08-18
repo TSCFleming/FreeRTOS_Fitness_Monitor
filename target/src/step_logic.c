@@ -3,12 +3,17 @@
 #include "device_state.h"
 #include "math.h"
 #include "average.h"
+#include "clock.h"
 
+#define BUFFER_SIZE 20
 
-#define BUFFER_SIZE 25
-
-void updateStepLogic(deviceStateInfo_t* deviceState, unsigned long currentTick)
+void updateStepLogic(void)
 {
+    DeviceStateSnapshot_t snapshot;
+    if (deviceStateRequestSnapshot(&snapshot, pdMS_TO_TICKS(10)) != pdPASS) {
+        return; 
+    }
+
     static uint8_t stepHigh = false;
     static bool initBuffer = false;
 
@@ -24,7 +29,6 @@ void updateStepLogic(deviceStateInfo_t* deviceState, unsigned long currentTick)
         initBuffer = true;
     }
 
-    //TODO rename
     averageBufferAddValue(averageAccBufferx, acc.x);
     averageBufferAddValue(averageAccBuffery, acc.y);
     averageBufferAddValue(averageAccBufferz, acc.z);
@@ -40,19 +44,26 @@ void updateStepLogic(deviceStateInfo_t* deviceState, unsigned long currentTick)
 
     if (combined >= STEP_THRESHOLD_HIGH && stepHigh == false) {
         stepHigh = true;
-        deviceState->stepsTaken++;
+
+        // Queue-based step increment
+        deviceStatePostIncrementSteps(1, 0);
+        // Use local step count for goal check to avoid race condition
 
         // flash a message if the user has reached their goal
-        if (deviceState->stepsTaken == deviceState->currentGoal && deviceState->flashTicksLeft == 0) {
-            // flashMessage("Goal reached!", &deviceState, displayUpdateHz * FLASH_MESSAGE_TIME); FIXME!!
-        }
-
+        
     } else if (combined <= STEP_THRESHOLD_LOW) {
         stepHigh = false;
     }
 
     // Don't start the workout until the user begins walking
-    if (deviceState->stepsTaken == 0) {
-        deviceState->workoutStartTick = currentTick;
+    if ((snapshot.stepsTaken >= 1) && (!snapshot.workoutStarted)) { // First step detected
+        deviceStatePostSetWorkoutStartTick(readCurrentTick(), 0);
+        deviceStatePostWorkoutStarted(true, 0); // Mark workout as started
+    }
+    if ((snapshot.stepsTaken >= snapshot.currentGoal) && (!snapshot.goalReached)) {
+        deviceStatePostSetDisplayMode(DISPLAY_FLASH_MESSAGE, 0);
+        deviceStatePostSetFlashMessage("Goal reached!!", 0);
+        // Post goal reached flag via queue system too
+        deviceStatePostSetGoalReached(true, 0);
     }
 }

@@ -15,12 +15,11 @@
 #include <stdlib.h>
 #include "stdio.h"
 
-#include "clock.h"
-
-
 #include "display.h"
 #include "device_state.h"
 #include "display_hal.h"
+#include "FreeRTOS.h"
+
 
 uint8_t display_width = 0;
 
@@ -45,83 +44,98 @@ void displayInit(void)
 
 
 // Update the display, called on a loop
-void displayUpdate(deviceStateInfo_t deviceState, uint16_t secondsElapsed)
+void displayUpdate(uint32_t currentTick)
 {
+    static uint32_t flashTicksLeft = 0;
+    static bool flashTicksInit = false;
+    static displayMode_t savedPreviousMode = DISPLAY_STEPS;
+    
+    // Get atomic snapshot - NO MORE DIRECT READS
+    DeviceStateSnapshot_t snapshot;
+    if (deviceStateRequestSnapshot(&snapshot, pdMS_TO_TICKS(10)) == pdFAIL) {
+        return; // Failed to get snapshot, skip this update
+    }
 
-    if (deviceState.flashTicksLeft > 0) {
-        deviceState.flashTicksLeft--;
+    uint16_t secondsElapsed = snapshot.workoutStarted ? (uint16_t)((currentTick - snapshot.workoutStartTick) / configTICK_RATE_HZ) : 0;
+    // Flash message logic using snapshot
+    if ((snapshot.displayMode == DISPLAY_FLASH_MESSAGE) && (!flashTicksInit)) {
+        flashTicksInit = true;
+        flashTicksLeft = FLASH_MESSAGE_TIME;
+        savedPreviousMode = snapshot.previousDisplayMode; // Cache from snapshot
     }
     
-    // Check for flash message override
-    if (deviceState.flashTicksLeft != 0) {
-        deviceState.displayMode = DISPLAY_FLASH_MESSAGE;
-    }
-
-
-    uint32_t mTravelled = 0; // TODO: If I put this inside the case statement it won't compile. Work out why!
-    
-
-    // Display the step/distance preview
-    char toDraw[display_width + 1]; // Must be one character longer to account for EOFs
-
-    switch (deviceState.displayMode) {
-    case DISPLAY_STEPS:
-        displayLine("", 0, ALIGN_CENTRE); // Clear the top line
-        if (deviceState.displayUnits == UNITS_SI) {
-            displayValue("", "steps", deviceState.stepsTaken, 1, ALIGN_CENTRE, false);
+    if (flashTicksInit) {
+        if (flashTicksLeft > 0) {
+            flashTicksLeft--;
         } else {
-            displayValue("", "% of goal", deviceState.stepsTaken * 100 / deviceState.currentGoal, 1, ALIGN_CENTRE, false);
+            flashTicksInit = false;
+            deviceStatePostSetDisplayMode(savedPreviousMode, 0);
+        }
+    }
+    
+    char toDraw[display_width+1];
+    uint32_t mTravelled = 0;
+
+    switch (snapshot.displayMode) { // Use snapshot.displayMode
+    case DISPLAY_STEPS:
+        displayLine("", 0, ALIGN_CENTRE);
+        if (snapshot.displayUnits == UNITS_SI) { // Use snapshot.displayUnits
+            displayValue("", "steps", snapshot.stepsTaken, 1, ALIGN_CENTRE, false); // Use snapshot.stepsTaken
+        } else {
+            displayValue("", "% of goal", snapshot.stepsTaken * 100 / snapshot.currentGoal, 1, ALIGN_CENTRE, false);
         }
         displayTime("Time:", secondsElapsed, 2, ALIGN_CENTRE);
         break;
+        
     case DISPLAY_DISTANCE:
         displayTime("Time:", secondsElapsed, 1, ALIGN_CENTRE);
-        mTravelled = deviceState.stepsTaken * M_PER_STEP;
+        mTravelled = snapshot.stepsTaken * M_PER_STEP; // Use snapshot.stepsTaken
 
-        // Protection against division by zero
         uint16_t speed;
         if (secondsElapsed != 0) {
-            speed = (mTravelled / secondsElapsed) * MS_TO_KMH; // in km/h
+            speed = (mTravelled / secondsElapsed) * MS_TO_KMH;
         } else {
-            speed = mTravelled * MS_TO_KMH; // if zero seconds elapsed, act as if it's at least one
+            speed = mTravelled * MS_TO_KMH;
         }
 
-        if (deviceState.displayUnits == UNITS_SI) {
+        if (snapshot.displayUnits == UNITS_SI) { // Use snapshot.displayUnits
             displayValue("Dist:", "km", mTravelled, 0, ALIGN_CENTRE, true);
             displayValue("Speed", "kph", speed, 2, ALIGN_CENTRE, false);
         } else {
             displayValue("Dist:", "mi", mTravelled * KM_TO_MILES, 0, ALIGN_CENTRE, true);
             displayValue("Speed", "mph", speed * KM_TO_MILES, 2, ALIGN_CENTRE, false);
         }
-
         break;
+        
     case DISPLAY_SET_GOAL:
         displayLine("Set goal:", 0, ALIGN_CENTRE);
-        displayValue("Current:", "", deviceState.currentGoal, 2, ALIGN_CENTRE, false);
+        displayValue("Current:", "", snapshot.currentGoal, 2, ALIGN_CENTRE, false); // Use snapshot.currentGoal
 
-        
-        uint16_t distance = deviceState.newGoal * M_PER_STEP;
-        if (deviceState.displayUnits != UNITS_SI) {
+        uint16_t distance = snapshot.newGoal * M_PER_STEP; // Use snapshot.newGoal
+        if (snapshot.displayUnits != UNITS_SI) { // Use snapshot.displayUnits
             distance = distance * KM_TO_MILES;
         }
 
-        // if <10 km/miles, use a decimal point. Otherwise display whole units (to save space)
         if (distance < 10*1000) {
-            display_hal_snprintf(toDraw, display_width + 1, "%d stps/%d.%01d%s", deviceState.newGoal, distance / 1000, (distance % 1000)/100, deviceState.displayUnits == UNITS_SI ? "km" : "mi");
+            display_hal_snprintf(toDraw, display_width + 1, "%d stps/%d.%01d%s", 
+                snapshot.newGoal, distance / 1000, (distance % 1000)/100, 
+                snapshot.displayUnits == UNITS_SI ? "km" : "mi");
         } else {
-            display_hal_snprintf(toDraw, display_width + 1, "%d stps/%d%s", deviceState.newGoal, distance / 1000, deviceState.displayUnits == UNITS_SI ? "km" : "mi");
+            display_hal_snprintf(toDraw, display_width + 1, "%d stps/%d%s", 
+                snapshot.newGoal, distance / 1000, 
+                snapshot.displayUnits == UNITS_SI ? "km" : "mi");
         }
-
         displayLine(toDraw, 1, ALIGN_CENTRE);
-
         break;
+        
     case DISPLAY_FLASH_MESSAGE:
         char* emptyLine = "                ";
-        display_hal_draw_string (emptyLine, 0, 0);
-        displayLine(deviceState.flashMessage, 1, ALIGN_CENTRE);
-        display_hal_draw_string (emptyLine, 0, 2);
-        display_hal_draw_string (emptyLine, 0, 3);
+        display_hal_draw_string(emptyLine, 0, 0);
+        displayLine(snapshot.flashMessage, 1, ALIGN_CENTRE); // Use snapshot.flashMessage
+        display_hal_draw_string(emptyLine, 0, 2);
+        display_hal_draw_string(emptyLine, 0, 3);
         break;
+        
     case DISPLAY_NUM_STATES:
         break;
     }
@@ -207,20 +221,3 @@ static void displayTime(char* prefix, uint16_t time, uint8_t row, textAlignment_
 
     displayLine(toDraw, row, alignment);
 }
-
-// Flash a message onto the screen, overriding everything else
-void flashMessage(char* toShow, deviceStateInfo_t* deviceState, uint16_t flashMessageDurationSeconds)
-{   
-
-    deviceState->flashTicksLeft =  flashMessageDurationSeconds * RATE_SYSTICK_HZ; // Convert seconds to ticks
-
-    uint8_t i = 0;
-    while (toShow[i] != '\0' && i < MAX_STR_LEN) {
-        (deviceState->flashMessage)[i] = toShow[i];
-
-        i++;
-    }
-
-    deviceState->flashMessage[i] = '\0';
-}
-
