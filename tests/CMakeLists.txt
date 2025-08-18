@@ -119,3 +119,13 @@ add_unity_test(test_device_state
 target_include_directories(test_device_state PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR})
 
 
+
+add_unity_test(test_clock
+   test_clock.c
+   ${SRC_DIR}/clock.c
+   ${SRC_DIR}/clock_hal_tiva.c
+   ${MOCKS_DIR}/task_mock.c
+   ${MOCKS_DIR}/tiva_mocks/sysctl_mock.c)
+target_include_directories(test_clock PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR})
+
+

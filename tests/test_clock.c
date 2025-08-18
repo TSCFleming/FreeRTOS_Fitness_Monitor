@@ -1,11 +1,13 @@
 #include "unity.h"
 #include "clock.h"
+#include "clock_hal.h"
 
 #include "fff.h"
 DEFINE_FFF_GLOBALS
 
 #include "tiva_mocks/sysctl_mock.h"
 #include "FreeRTOS.h"
+#include "task_mock.h"
 
 
 void reset_fff(void)
@@ -16,7 +18,7 @@ void reset_fff(void)
 
 void setUp(void)
 {
-
+    reset_fff();
 }
 
 void tearDown(void)
@@ -40,5 +42,5 @@ void test_clock_reads_current_tick(void)
     unsigned long currentTick = readCurrentTick();
 
     //Assert
-    TEST_ASSERT_EQUAL(1, )
+    TEST_ASSERT_EQUAL(1, xTaskGetTickCount_fake.call_count);
 }
