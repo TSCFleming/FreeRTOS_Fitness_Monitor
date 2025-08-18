@@ -47,7 +47,7 @@ void setUp(void)
     state.distanceUnits = UNITS_ALTERNATE;
     state.displayMode = DISPLAY_DISTANCE;
     state.debugMode = true;
-    clockGetTickCount_fake.return_val = 0; // Mock the tick count for consistency
+    readCurrentTick_fake.return_val = 0; // Mock the tick count for consistency
 
 }
 
