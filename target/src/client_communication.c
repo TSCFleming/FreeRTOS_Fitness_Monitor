@@ -64,7 +64,7 @@ const char* processClientCommand(const char* clientMsg, DeviceStateSnapshot_t de
     } else if (strncmp(clientMsg, "fm!", STR_LEN_OF_FM_EXCLAIMATION) == EQUIVALENT_STR) {
         return handleFmCommand(clientMsg + STR_LEN_OF_FM_EXCLAIMATION, deviceState, jsonBuffer, offset);
     } else {
-        return "error";
+        return "error: invalid fm command";
     }
 }
 
@@ -121,18 +121,18 @@ const char* handleFmCommand(const char* command, DeviceStateSnapshot_t state, ch
 
         case CMD_SET_GOAL: {
             if (!isValidNumber(command + STR_LEN_OF_SET___GOAL_EQUALS)) {
-                return "error";
+                return "error: not a valid number";
             }
             uint32_t goal = atoi(command + STR_LEN_OF_SET___GOAL_EQUALS);
             if (goal > UINT16_MAX) {
-                return "error"; // Goal too large
+                return "error: number too large"; // Goal too large
             }
             deviceStatePostSetGoal((uint16_t) goal, 0);
             return "ok";
         }
 
         default:
-            return "error";
+            return "error: not a valid operation";
     }
 }
 
@@ -152,13 +152,13 @@ const char* handleTestCommand(const char* command, DeviceStateSnapshot_t state)
 {
     if ((strncmp(command, "_steps=", STR_LEN_OF__STEPS_EQUALS) == EQUIVALENT_STR)) {
         if (!isValidNumber(command + STR_LEN_OF__STEPS_EQUALS)) {
-            return "error";
+            return "error: invalid number";
         }
         uint32_t steps = atoi(command + STR_LEN_OF__STEPS_EQUALS);
         deviceStatePostSetSteps(steps, 0);
         return "ok";
     }
-    return "error";
+    return "error: invalid test command";
 }
 
 bool getQueriedJSON(DeviceStateSnapshot_t deviceState, QueryType_t query, char jsonBuffer[JSON_BUFFER_SIZE], uint16_t* jsonBufferOffset)

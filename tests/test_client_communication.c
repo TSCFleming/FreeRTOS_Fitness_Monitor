@@ -465,7 +465,6 @@ void test_client_communication_client_get_response_json_from_invalid_command_ret
 
 void test_client_communication_client_get_response_json_from_test_mode_is_valid(void)
 {
-    state.debugMode = true;
     char* buffer = clientGetResponseJSON("fm!test_steps=500", state);
     
     TEST_ASSERT_EQUAL_STRING(
