@@ -51,7 +51,7 @@ typedef struct {
     displayUnits_t displayUnits;
     displayUnits_t distanceUnits;
     unsigned long workoutStartTick;
-    uint32_t millisSinceLastReset;
+    unsigned long resetTick;
     char* flashMessage;
     bool goalReached;
     uint32_t newGoal;
@@ -71,12 +71,12 @@ BaseType_t deviceStatePostSetUnits(uint8_t units, TickType_t ticksToWait);
 BaseType_t deviceStatePostSetDebug(bool debug, TickType_t ticksToWait);
 BaseType_t deviceStatePostSetFlashMessage(const char* msg, TickType_t ticksToWait);
 BaseType_t deviceStatePostClearFlashMessage(TickType_t ticksToWait);
-BaseType_t deviceStatePostSetSteps(uint32_t steps, TickType_t ticksToWait);
 BaseType_t deviceStateRequestSnapshot(DeviceStateSnapshot_t* snapshot, TickType_t ticksToWait);
 BaseType_t deviceStatePostSetGoalReached(bool reached, TickType_t ticksToWait);
 BaseType_t deviceStatePostSetWorkoutStartTick(unsigned long tick, TickType_t ticksToWait);
 BaseType_t deviceStatePostSetNewGoal(uint32_t newGoal, TickType_t ticksToWait);
 BaseType_t deviceStatePostWorkoutStarted(bool started, TickType_t ticksToWait);
+BaseType_t deviceStatePostSetResetTick(unsigned long tick, TickType_t ticksToWait);
 
 void initDeviceState(void);
 

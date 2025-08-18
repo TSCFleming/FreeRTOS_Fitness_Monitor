@@ -117,6 +117,7 @@ static void checkGoalUpdate(DeviceStateSnapshot_t deviceState)
             allowLongPress = false; // Protection against double-registering
             deviceStatePostSetFlashMessage("Reset!", 0);
             deviceStatePostSetDisplayMode(DISPLAY_FLASH_MESSAGE, 0);
+            deviceStatePostSetResetTick(readCurrentTick(), 0);
         }
     } else {
         if ((deviceState.displayMode == DISPLAY_SET_GOAL) && checkButton(DOWN) == PUSHED) {

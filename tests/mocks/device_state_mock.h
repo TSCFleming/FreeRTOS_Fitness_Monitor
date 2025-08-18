@@ -15,6 +15,10 @@
     FUNC(deviceStatePostClearFlashMessage) \
     FUNC(deviceStatePostSetNewGoal) \
     FUNC(deviceStateRequestSnapshot) \
+    FUNC(deviceStatePostSetGoalReached) \
+    FUNC(deviceStatePostSetWorkoutStartTick) \
+    FUNC(deviceStatePostWorkoutStarted) \
+    FUNC(deviceStatePostSetResetTick) \
 
 DECLARE_FAKE_VOID_FUNC(initDeviceState);
 DECLARE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostSetDisplayMode, uint8_t, TickType_t);
@@ -28,3 +32,7 @@ DECLARE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostSetFlashMessage, const char*,
 DECLARE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostClearFlashMessage, TickType_t);
 DECLARE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostSetNewGoal, uint32_t, TickType_t);
 DECLARE_FAKE_VALUE_FUNC(BaseType_t, deviceStateRequestSnapshot, DeviceStateSnapshot_t*, TickType_t);
+DECLARE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostSetGoalReached, bool, TickType_t);
+DECLARE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostSetWorkoutStartTick, unsigned long, TickType_t);
+DECLARE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostWorkoutStarted, bool, TickType_t);
+DECLARE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostSetResetTick, unsigned long, TickType_t);

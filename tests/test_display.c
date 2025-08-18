@@ -131,6 +131,7 @@ void test_displayUpdate_distance_si(void)
     state.displayMode = DISPLAY_DISTANCE;
     state.displayUnits = UNITS_SI;
     state.stepsTaken = 1000;
+    state.workoutStarted = true;
     displayUpdate(pdMS_TO_TICKS(60000)); // Simulate 60 second elapsed
     bool found_speed = false;
     for (int i = 0; i < OLEDStringDraw_fake.call_count; i++) {
@@ -144,6 +145,7 @@ void test_displayUpdate_distance_imperial(void)
     state.displayMode = DISPLAY_DISTANCE;
     state.displayUnits = UNITS_ALTERNATE;
     state.stepsTaken = 1000;
+    state.workoutStarted = true;
     displayUpdate(pdMS_TO_TICKS(60000));
     bool found_speed = false;
     for (int i = 0; i < OLEDStringDraw_fake.call_count; i++) {
@@ -155,6 +157,7 @@ void test_displayUpdate_distance_imperial(void)
 void test_displayUpdate_time_under_hour(void)
 {
     state.displayMode = DISPLAY_STEPS;
+    state.workoutStarted = true;
 
     displayUpdate(pdMS_TO_TICKS(59000));
     bool found_time = false;
@@ -167,6 +170,7 @@ void test_displayUpdate_time_under_hour(void)
 void test_displayUpdate_time_over_hour(void)
 {
     state.displayMode = DISPLAY_STEPS;
+    state.workoutStarted = true;
     displayUpdate(pdMS_TO_TICKS(3665000)); // 1 hour, 1 minute, 5 seconds
     bool found_time = false;
     for (int i = 0; i < OLEDStringDraw_fake.call_count; i++) {
