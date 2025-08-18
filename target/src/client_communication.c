@@ -24,7 +24,7 @@
  *******************************************/
 void pollClientCommunication(void)
 {
-    char receiveStr[MAX_SERIAL_STR_LEN + 1];
+    char* receiveStr = "";
     DeviceStateSnapshot_t snapshot;
     if (deviceStateRequestSnapshot(&snapshot, pdMS_TO_TICKS(10)) != pdPASS) {
         return; // Failed to get snapshot, skip this update

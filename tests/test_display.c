@@ -185,3 +185,32 @@ void test_displayUpdate_time_over_hour(void)
     }
     TEST_ASSERT_TRUE(found_time);
 }
+
+
+void test_displayUpdate_speed_calculation_zero_time(void)
+{
+    state.displayMode = DISPLAY_DISTANCE;
+    state.displayUnits = UNITS_SI;
+    state.stepsTaken = 1000;
+    state.workoutStarted = false; // No workout started, time = 0
+    
+    displayUpdate(0);
+    
+    // Should handle zero division gracefully
+    bool found_speed = false;
+    for (int i = 0; i < OLEDStringDraw_fake.call_count; i++) {
+        if (strstr(captured_text[i], "Speed")) found_speed = true;
+    }
+    TEST_ASSERT_TRUE(found_speed);
+}
+
+void test_displayUpdate_snapshot_failure(void)
+{
+    deviceStateRequestSnapshot_fake.custom_fake = NULL; // Disable custom fake
+    deviceStateRequestSnapshot_fake.return_val = pdFAIL;
+    
+    displayUpdate(0);
+    
+    // Should not attempt to draw anything if snapshot fails
+    TEST_ASSERT_EQUAL(0, OLEDStringDraw_fake.call_count);
+}

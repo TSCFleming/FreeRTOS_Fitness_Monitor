@@ -38,8 +38,7 @@
 #include "step_logic.h"
 #include "client_communication.h"
 
-// Declare the task function implemented in device_state.c
-extern void deviceStateManager_Task(void* args);
+
 
 /**********************************************************
  * Constants and types
@@ -150,12 +149,12 @@ int main(void)
 
     static TaskArgs_t taskArgs;
 
-    xTaskCreate(&userInputUpdateState_Task, "userInputUpdateState", 256, &taskArgs, 2, NULL);
-    xTaskCreate(&updateStepLogic_Task, "updateStepLogic", 256, &taskArgs, 3, NULL);
+    xTaskCreate(&userInputUpdateState_Task, "userInputUpdateState", 128, &taskArgs, 2, NULL);
+    xTaskCreate(&updateStepLogic_Task, "updateStepLogic", 128, &taskArgs, 3, NULL);
     xTaskCreate(&displayUpdate_Task, "displayUpdate", 256, &taskArgs, 1, NULL);
-    xTaskCreate(&pollClientCommunication_Task, "pollClientCommunication", 1024, &taskArgs, 2, NULL);
+    xTaskCreate(&pollClientCommunication_Task, "pollClientCommunication", 2048, &taskArgs, 2, NULL);
 
-    xTaskCreate(&deviceStateManager_Task, "deviceStateManager", 256, &taskArgs, 4, NULL);
+    xTaskCreate(&deviceStateManager_Task, "deviceStateManager", 128, &taskArgs, 4, NULL);
 
     vTaskStartScheduler();
     return 0; 

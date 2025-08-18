@@ -79,5 +79,6 @@ BaseType_t deviceStatePostSetResetTick(unsigned long tick, TickType_t ticksToWai
 
 
 void initDeviceState(void);
+void deviceStateManager_Task(void* args);
 
 #endif /* DEVICE_STATE_H_ */
