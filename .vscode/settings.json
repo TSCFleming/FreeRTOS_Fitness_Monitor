@@ -24,6 +24,7 @@
     "xutility": "c",
     "cstdio": "c",
     "memory": "c",
-    "random": "c"
+    "random": "c",
+    "cstdint": "c"
   }
 }

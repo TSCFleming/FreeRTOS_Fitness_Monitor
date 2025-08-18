@@ -4,7 +4,7 @@
 #include "device_state.h"
 
 
-#define MAX_STR_LEN_JSON_DATA 64
+#define MAX_STR_LEN_JSON_DATA 32
 #define JSON_BUFFER_SIZE 256
 
 
