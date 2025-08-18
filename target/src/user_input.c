@@ -29,11 +29,12 @@
 //********************************************************
 // Constants and static vars
 //********************************************************
+#ifdef UNIT_TEST
+#define LONG_PRESS_CYCLES 0
+#else
 #define LONG_PRESS_CYCLES 150
+#endif
 #define STEP_GOAL_ROUNDING 100
-
-static uint16_t longPressCount = 0;
-static bool allowLongPress = true;
 
 //********************************************************
 // Function Declarations
@@ -103,6 +104,8 @@ static void checkUnitChange(DeviceStateSnapshot_t deviceState)
 
 static void checkGoalUpdate(DeviceStateSnapshot_t deviceState)
 {
+    static uint16_t longPressCount = 0;
+    static bool allowLongPress = true;
     // Resetting steps and updating goal with long and short presses
     if ((isDown(DOWN) == true) && (deviceState.displayMode != DISPLAY_SET_GOAL) && (allowLongPress)) {
         longPressCount++;
@@ -110,11 +113,6 @@ static void checkGoalUpdate(DeviceStateSnapshot_t deviceState)
             // Reset workout via queue; keep local flags for now
             deviceStatePostResetWorkout(0);
             deviceState.goalReached = false;
-
-            // Preserve previous screen locally, then request flash message + screen
-            if (deviceState.displayMode != DISPLAY_FLASH_MESSAGE) {
-                deviceState.previousDisplayMode = deviceState.displayMode;
-            }
             allowLongPress = false; // Protection against double-registering
             deviceStatePostSetFlashMessage("Reset!", 0);
             deviceStatePostSetDisplayMode(DISPLAY_FLASH_MESSAGE, 0);

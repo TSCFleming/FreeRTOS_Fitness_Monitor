@@ -344,7 +344,16 @@ void test_user_input_sets_current_goal(void)
 
 void test_user_input_resets_info(void)
 {
+    //Arrange
+    isDown_fake.return_val = true;
+    state.displayMode = DISPLAY_STEPS;
     
+
+    //Act
+    userInputUpdateState();
+
+    //Assert
+    TEST_ASSERT_EQUAL(1, deviceStatePostResetWorkout_fake.call_count);
 }
 
 
