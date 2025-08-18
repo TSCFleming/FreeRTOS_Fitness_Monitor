@@ -12,3 +12,6 @@ DEFINE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostSetFlashMessage, const char*, 
 DEFINE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostClearFlashMessage, TickType_t);
 DEFINE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostSetNewGoal, uint32_t, TickType_t);
 DEFINE_FAKE_VALUE_FUNC(BaseType_t, deviceStateRequestSnapshot, DeviceStateSnapshot_t*, TickType_t);
+DEFINE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostSetGoalReached, bool, TickType_t);
+DEFINE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostSetWorkoutStartTick, unsigned long, TickType_t);
+DEFINE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostWorkoutStarted, bool, TickType_t);
