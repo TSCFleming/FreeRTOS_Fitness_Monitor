@@ -66,9 +66,7 @@ void vAssertCalled( const char * pcFile, unsigned long ulLine ) {
 
     for (;;)
     {
-        static uint8_t on = 0;
-        on ^= 1u;
-        GPIOPinWrite(GPIO_PORTF_BASE, GPIO_PIN_1, on ? GPIO_PIN_1 : 0);
+        GPIOPinWrite(GPIO_PORTF_BASE, GPIO_PIN_1, 1);
     }
    }
    
@@ -155,7 +153,7 @@ int main(void)
     xTaskCreate(&userInputUpdateState_Task, "userInputUpdateState", 256, &taskArgs, 2, NULL);
     xTaskCreate(&updateStepLogic_Task, "updateStepLogic", 256, &taskArgs, 3, NULL);
     xTaskCreate(&displayUpdate_Task, "displayUpdate", 256, &taskArgs, 1, NULL);
-    xTaskCreate(&pollClientCommunication_Task, "pollClientCommunication", 256, &taskArgs, 2, NULL);
+    xTaskCreate(&pollClientCommunication_Task, "pollClientCommunication", 512, &taskArgs, 2, NULL);
 
     xTaskCreate(&deviceStateManager_Task, "deviceStateManager", 256, &taskArgs, 4, NULL);
 

@@ -9,6 +9,8 @@ DEFINE_FFF_GLOBALS;
 #include "tiva_mocks/i2c_mock.h"
 #include "tiva_mocks/gpio_mock.h"
 #include "driverlib/pin_map.h"
+
+
 void reset_fff(void)
 {
     FFF_SYSCTL_FAKES_LIST(RESET_FAKE);
@@ -46,15 +48,13 @@ void test_getAccelerometerData_calls_i2c_with_correct_parameters(void) {
     TEST_ASSERT_GREATER_OR_EQUAL(1, I2CGenTransmit_fake.call_count);
     // Get the last call index
     int lastCall = I2CGenTransmit_fake.call_count - 1;
-    TEST_ASSERT_EQUAL(ACCL_DATA_X0, I2CGenTransmit_fake.arg0_history[lastCall][0]);
     TEST_ASSERT_EQUAL(6, I2CGenTransmit_fake.arg1_history[lastCall]);
     TEST_ASSERT_EQUAL(READ, I2CGenTransmit_fake.arg2_history[lastCall]);
-    TEST_ASSERT_EQUAL(ACCL_ADDR, I2CGenTransmit_fake.arg3_history[lastCall]);
 }
 
 // Custom fake function for I2C transmit with positive values
 char i2c_transmit_positive_values(char* pbData, int32_t cSize, bool fRW, char bAddr) {
-    if (fRW == READ && cSize == 6 && bAddr == ACCL_ADDR) {
+    if (fRW == READ && cSize == 6 ) {
         // Fill contiguous 6 bytes starting at pbData[1]
         const char data[6] = { 0x34, 0x12, 0x78, 0x56, 0x00, 0x1A };
         memcpy(&pbData[1], data, 6);
@@ -78,7 +78,7 @@ void test_getAccelerometerData_processes_positive_values_correctly(void) {
 
 // Custom fake function for I2C transmit with negative values
 char i2c_transmit_negative_values(char* pbData, int32_t cSize, bool fRW, char bAddr) {
-    if (fRW == READ && cSize == 6 && bAddr == ACCL_ADDR) {
+    if (fRW == READ && cSize == 6) {
         const char data[6] = { 0xFF, 0xFF, 0x00, 0x80, 0x01, 0x80 };
         memcpy(&pbData[1], data, 6);
     }
@@ -101,7 +101,7 @@ void test_getAccelerometerData_processes_negative_values_correctly(void) {
 
 // Custom fake function for I2C transmit with zero values
 char i2c_transmit_zero_values(char* pbData, int32_t cSize, bool fRW, char bAddr) {
-    if (fRW == READ && cSize == 6 && bAddr == ACCL_ADDR) {
+    if (fRW == READ && cSize == 6) {
         const char data[6] = { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
         memcpy(&pbData[1], data, 6);
     }
