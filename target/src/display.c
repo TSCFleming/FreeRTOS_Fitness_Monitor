@@ -15,8 +15,6 @@
 #include <stdlib.h>
 #include "stdio.h"
 
-#include "clock.h"
-
 #include "display.h"
 #include "device_state.h"
 #include "display_hal.h"
@@ -46,7 +44,7 @@ void displayInit(void)
 
 
 // Update the display, called on a loop
-void displayUpdate(void)
+void displayUpdate(uint32_t currentTick)
 {
     static uint32_t flashTicksLeft = 0;
     static bool flashTicksInit = false;
@@ -57,7 +55,7 @@ void displayUpdate(void)
     if (deviceStateRequestSnapshot(&snapshot, pdMS_TO_TICKS(10)) == pdFAIL) {
         return; // Failed to get snapshot, skip this update
     }
-    unsigned long currentTick = readCurrentTick();
+
     uint16_t secondsElapsed = (uint16_t)((currentTick - snapshot.workoutStartTick) / configTICK_RATE_HZ);
     // Flash message logic using snapshot
     if ((snapshot.displayMode == DISPLAY_FLASH_MESSAGE) && (!flashTicksInit)) {

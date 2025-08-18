@@ -33,7 +33,7 @@ typedef enum {
 
 
 void displayInit(void); // Initalize the display
-void displayUpdate(void);
+void displayUpdate(uint32_t currentTick); // Update the display, called on a loop
 
 
 #endif /* DISPLAY_MANAGER_H_ */

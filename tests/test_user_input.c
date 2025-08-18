@@ -12,7 +12,7 @@ DEFINE_FFF_GLOBALS;
 #include "device_state_mock.h"
 #include "adc_read_mock.h"
 
-deviceState_t state;
+DeviceStateSnapshot_t state;
 
 
 void reset_fff(void) 
@@ -60,11 +60,9 @@ void test_user_input_init_initialises_user_inputs(void)
 
 void test_user_inputUpdateState_calls_updateButtons_updateSwitch_pollADC(void)
 {
-    // Arrange
-    deviceState_t deviceState = {0};
 
     // Act
-    userInputUpdateState(&deviceState);
+    userInputUpdateState();
 
     // ASSERT
     TEST_ASSERT_EQUAL(1, updateButtons_fake.call_count);

@@ -12,9 +12,11 @@
     FUNC(deviceStatePostSetUnits)       \
     FUNC(deviceStatePostSetDebug)       \
     FUNC(deviceStatePostSetFlashMessage) \
-    FUNC(deviceStatePostClearFlashMessage) 
+    FUNC(deviceStatePostClearFlashMessage) \
+    FUNC(deviceStatePostSetNewGoal) \
+    FUNC(deviceStateRequestSnapshot) \
 
-DECLARE_FAKE_VOID_FUNC(initDeviceState, deviceState_t*);
+DECLARE_FAKE_VOID_FUNC(initDeviceState);
 DECLARE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostSetDisplayMode, uint8_t, TickType_t);
 DECLARE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostIncrementSteps, uint32_t, TickType_t);
 DECLARE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostSetSteps, uint32_t, TickType_t);
@@ -24,3 +26,5 @@ DECLARE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostSetUnits, uint8_t, TickType_t
 DECLARE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostSetDebug, bool, TickType_t);
 DECLARE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostSetFlashMessage, const char*, TickType_t);
 DECLARE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostClearFlashMessage, TickType_t);
+DECLARE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostSetNewGoal, uint32_t, TickType_t);
+DECLARE_FAKE_VALUE_FUNC(BaseType_t, deviceStateRequestSnapshot, DeviceStateSnapshot_t*, TickType_t);

@@ -108,7 +108,7 @@ void vAssertCalled( const char * pcFile, unsigned long ulLine ) {
        for (;;) {
             /* Use FreeRTOS tick rate instead of SysCtlClockGet() */
            
-            displayUpdate();
+            displayUpdate(readCurrentTick());
             vTaskDelayUntil(&xLastWakeTime, period);
        }
    }

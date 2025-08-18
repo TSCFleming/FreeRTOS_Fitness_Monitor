@@ -5,8 +5,8 @@
 #include <stddef.h>
 
 // FreeRTOS type definitions for testing
-typedef struct {} BaseType_t;
-typedef struct {} UBaseType_t;
+typedef long BaseType_t;
+typedef unsigned long UBaseType_t;
 typedef uint32_t TickType_t;
 
 typedef void* QueueHandle_t;
@@ -14,10 +14,10 @@ typedef void* TaskHandle_t;
 typedef void* SemaphoreHandle_t;
 
 // FreeRTOS constants
-#define pdTRUE          1
-#define pdFALSE         0
-#define pdPASS          1
-#define pdFAIL          0
+#define pdTRUE          (BaseType_t) 1
+#define pdFALSE         (BaseType_t) 0
+#define pdPASS          (BaseType_t) 1
+#define pdFAIL          (BaseType_t) 0
 #define errQUEUE_EMPTY  0
 #define errQUEUE_FULL   0
 #define portMAX_DELAY   0xFFFFFFFFUL
