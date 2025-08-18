@@ -27,6 +27,10 @@
 
 #include "accelerometer.h"
 
+#ifdef UNIT_TEST
+#define GPIO_PB2_I2C0SCL 0x00000402
+#define GPIO_PB3_I2C0SDA 0x00000403
+#endif
 
 //********************************************************
 // Constants and static vars
@@ -139,9 +143,9 @@ static vector3_t getAccelerometerData(void)
     fromAccl[0] = ACCL_DATA_X0;
     I2CGenTransmit(fromAccl, bytesToRead, READ, ACCL_ADDR);
 
-    acceleration.x = (fromAccl[2] << 8) | fromAccl[1]; // Return 16-bit acceleration readings.
-    acceleration.y = (fromAccl[4] << 8) | fromAccl[3];
-    acceleration.z = (fromAccl[6] << 8) | fromAccl[5];
+    acceleration.x = (int16_t) ((fromAccl[2] << 8) | fromAccl[1]); // Return 16-bit acceleration readings.
+    acceleration.y = (int16_t) ((fromAccl[4] << 8) | fromAccl[3]);
+    acceleration.z = (int16_t) ((fromAccl[6] << 8) | fromAccl[5]);
 
     return acceleration;
 }

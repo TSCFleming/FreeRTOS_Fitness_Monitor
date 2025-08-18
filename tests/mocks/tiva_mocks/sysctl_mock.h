@@ -14,8 +14,10 @@
 #define FFF_SYSCTL_FAKES_LIST(FUNC)     \
     FUNC(SysCtlPeripheralEnable)        \
     FUNC(SysCtlPeripheralReady) \
-    FUNC(SysCtlClockGet)
+    FUNC(SysCtlClockGet) \
+    FUNC(SysCtlPeripheralReset)
 
 DECLARE_FAKE_VOID_FUNC(SysCtlPeripheralEnable, uint32_t);
 DECLARE_FAKE_VALUE_FUNC(bool, SysCtlPeripheralReady, uint32_t);
 DECLARE_FAKE_VALUE_FUNC(uint32_t, SysCtlClockGet);
+DECLARE_FAKE_VOID_FUNC(SysCtlPeripheralReset, uint32_t);
