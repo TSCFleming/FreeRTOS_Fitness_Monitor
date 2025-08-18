@@ -11,28 +11,24 @@
 
 #include <stdint.h>
 #include <stdbool.h>
-#include "inc/hw_memmap.h"
-#include "inc/hw_types.h"
-#include "driverlib/gpio.h"
-#include "driverlib/sysctl.h"
-#include "inc/tm4c123gh6pm.h"
 
-#include "device_state.h"
-#include "buttons4.h"
-#include "user_input.h"
 #include "switches.h"
+#include "user_input.h"
+#include "user_input_hal.h"
 #include "display.h"
+#include "device_state.h"
 #include "ADC_read.h"
-#include "FreeRTOS.h"
+#include "clock.h"
 
 //********************************************************
 // Constants and static vars
 //********************************************************
+#ifdef UNIT_TEST
+#define LONG_PRESS_CYCLES 0
+#else
 #define LONG_PRESS_CYCLES 150
+#endif
 #define STEP_GOAL_ROUNDING 100
-
-static uint16_t longPressCount = 0;
-static bool allowLongPress = true;
 
 //********************************************************
 // Function Declarations
@@ -49,18 +45,16 @@ static void updateStepGoal(DeviceStateSnapshot_t deviceState);
 //********************************************************
 void userInputInit(void)
 {
-    initButtons();
-    initSwitch();
-    initADC();
+    user_input_hal_init(); // Initialize the hardware state of the buttons and switches
 }
 
 static void checkScreenState(DeviceStateSnapshot_t deviceState)
 {
     // Changing screens
-    if (checkButton(LEFT) == PUSHED) {
+    if (user_input_hal_selectPreviousScreen()) {
         uint8_t next = (deviceState.displayMode < DISPLAY_SET_GOAL) ? (deviceState.displayMode + 1) : DISPLAY_STEPS;
         deviceStatePostSetDisplayMode(next, 0);
-    } else if (checkButton(RIGHT) == PUSHED) {
+    } else if (user_input_hal_selectNextScreen()) {
         uint8_t next = (deviceState.displayMode > 0) ? (deviceState.displayMode - 1) : DISPLAY_SET_GOAL;
         deviceStatePostSetDisplayMode(next, 0);
     }
@@ -69,7 +63,7 @@ static void checkScreenState(DeviceStateSnapshot_t deviceState)
 static void checkDebugMode(DeviceStateSnapshot_t deviceState)
 {
     // Enable/Disable test mode
-    if (isSwitchUp()) {
+    if (user_input_hal_selectDebugMode()) {
         deviceStatePostSetDebug(true, 0);
     } else if (!deviceState.debugModeSerial) {
         deviceStatePostSetDebug(false, 0);
@@ -79,11 +73,11 @@ static void checkDebugMode(DeviceStateSnapshot_t deviceState)
 static void manualStepUpdate(DeviceStateSnapshot_t deviceState)
 {
     // TEST MODE OPERATION
-    if (checkButton(UP) == PUSHED) {
+    if (user_input_hal_incrementStepsManually()) {
         deviceStatePostIncrementSteps(DEBUG_STEP_INCREMENT, 0);
     }
 
-    if (checkButton(DOWN) == PUSHED) {
+    if (user_input_hal_decrementStepsManually()) {
         uint32_t newCount = (deviceState.stepsTaken >= DEBUG_STEP_DECREMENT)
             ? (deviceState.stepsTaken - DEBUG_STEP_DECREMENT)
             : 0u;
@@ -94,7 +88,7 @@ static void manualStepUpdate(DeviceStateSnapshot_t deviceState)
 static void checkUnitChange(DeviceStateSnapshot_t deviceState)
 {
     // Changing units
-    if (checkButton(UP) == PUSHED) {
+    if (user_input_hal_selectNewUnits()) {
         uint8_t newUnits = (deviceState.displayUnits == UNITS_SI) ? UNITS_ALTERNATE : UNITS_SI;
         deviceStatePostSetUnits(newUnits, 0);
     }
@@ -102,24 +96,22 @@ static void checkUnitChange(DeviceStateSnapshot_t deviceState)
 
 static void checkGoalUpdate(DeviceStateSnapshot_t deviceState)
 {
+    static uint16_t longPressCount = 0;
+    static bool allowLongPress = true;
     // Resetting steps and updating goal with long and short presses
-    if ((isDown(DOWN) == true) && (deviceState.displayMode != DISPLAY_SET_GOAL) && (allowLongPress)) {
+    if (user_input_hal_resetInputActive() && (deviceState.displayMode != DISPLAY_SET_GOAL) && (allowLongPress)) {
         longPressCount++;
         if ((longPressCount >= LONG_PRESS_CYCLES)) {
             // Reset workout via queue; keep local flags for now
             deviceStatePostResetWorkout(0);
             deviceState.goalReached = false;
-
-            // Preserve previous screen locally, then request flash message + screen
-            if (deviceState.displayMode != DISPLAY_FLASH_MESSAGE) {
-                deviceState.previousDisplayMode = deviceState.displayMode;
-            }
             allowLongPress = false; // Protection against double-registering
             deviceStatePostSetFlashMessage("Reset!", 0);
             deviceStatePostSetDisplayMode(DISPLAY_FLASH_MESSAGE, 0);
+            deviceStatePostSetResetTick(readCurrentTick(), 0);
         }
     } else {
-        if ((deviceState.displayMode == DISPLAY_SET_GOAL) && checkButton(DOWN) == PUSHED) {
+        if ((deviceState.displayMode == DISPLAY_SET_GOAL) &&  user_input_hal_selectNewGoal()) {
             if (deviceState.newGoal > deviceState.stepsTaken) {
                 deviceStatePostSetGoalReached(false, 0); // Reset goal reached flag
             }
@@ -131,7 +123,7 @@ static void checkGoalUpdate(DeviceStateSnapshot_t deviceState)
         longPressCount = 0;
     }
 
-    if (checkButton(DOWN) == RELEASED) {
+    if (user_input_hal_resetInputReleased()) {
         allowLongPress = true;
     }
 }
@@ -156,10 +148,7 @@ static void updateStepGoal(DeviceStateSnapshot_t deviceState)
 //********************************************************
 void userInputUpdateState(void)
 {
-    updateButtons();
-    updateSwitch();
-    pollADC();
-
+    user_input_hal_update_hardware(); // Update the hardware state of the buttons and switches
     DeviceStateSnapshot_t snapshot;
     if (deviceStateRequestSnapshot(&snapshot, pdMS_TO_TICKS(10)) != pdPASS) {
         return; // Failed to get snapshot, skip this update

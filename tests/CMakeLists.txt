@@ -58,7 +58,8 @@ add_unity_test(test_client_communication
    ${SRC_DIR}/client_communication.c
    ${MOCKS_DIR}/device_state_mock.c
    ${MOCKS_DIR}/serial_interface_mock.c
-   ${MOCKS_DIR}/device_state_mock.c)
+   ${MOCKS_DIR}/device_state_mock.c
+   ${MOCKS_DIR}/clock_mock.c)
 target_include_directories(test_client_communication PRIVATE ${SRC_DIR} ${MOCKS_DIR})
 
 
@@ -86,13 +87,15 @@ target_include_directories(test_serial_interface PRIVATE ${SRC_DIR} ${MOCKS_DIR}
 add_unity_test(test_user_input 
    test_user_input.c 
    ${SRC_DIR}/user_input.c
+   ${SRC_DIR}/user_input_hal_tiva.c
    ${MOCKS_DIR}/tiva_mocks/gpio_mock.c
    ${MOCKS_DIR}/tiva_mocks/sysctl_mock.c
    ${MOCKS_DIR}/buttons4_mock.c
    ${MOCKS_DIR}/display_mock.c
    ${MOCKS_DIR}/switches_mock.c
    ${MOCKS_DIR}/adc_read_mock.c
-   ${MOCKS_DIR}/device_state_mock.c)
+   ${MOCKS_DIR}/device_state_mock.c
+   ${MOCKS_DIR}/clock_mock.c)
 target_include_directories(test_user_input PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR})
 
 

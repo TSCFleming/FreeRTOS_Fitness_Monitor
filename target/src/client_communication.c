@@ -10,6 +10,7 @@
 #include "serial_hal.h"
 #include "serial_interface.h"
 #include "FreeRTOS.h"
+#include "clock.h"
 
 #define STR_LEN_OF_STEPS_EQUALS 6
 #define STR_LEN_OF_DISTANCE_EQUALS 9
@@ -206,10 +207,13 @@ bool getQueriedJSON(DeviceStateSnapshot_t deviceState, QueryType_t query, char j
 deviceStateStrings_t initDeviceStateStringObject(DeviceStateSnapshot_t deviceState)
 {
     deviceStateStrings_t deviceStateStrings;
+    unsigned long millisSinceLastReset = (readCurrentTick() - deviceState.resetTick) * 1000 / configTICK_RATE_HZ;
+    millisSinceLastReset = millisSinceLastReset > 0 ? millisSinceLastReset : 0; // Ensure non-negative
+    
     snprintf(deviceStateStrings.stepsTaken, MAX_STR_LEN_JSON_DATA, "%lu", deviceState.stepsTaken);
     snprintf(deviceStateStrings.distanceTravelledKm, MAX_STR_LEN_JSON_DATA, "%lu", deviceState.distanceTravelledKm);
     snprintf(deviceStateStrings.currentGoal, MAX_STR_LEN_JSON_DATA, "%lu", deviceState.currentGoal);
-    snprintf(deviceStateStrings.millisSinceLastReset, MAX_STR_LEN_JSON_DATA, "%lu", deviceState.millisSinceLastReset);
+    snprintf(deviceStateStrings.millisSinceLastReset, MAX_STR_LEN_JSON_DATA, "%lu", millisSinceLastReset);
 
     deviceStateStrings.stepUnitSetting = getDisplayUnitsFromState(deviceState.displayUnits);
     deviceStateStrings.distanceUnitSetting = getDistanceUnitsFromState(deviceState.distanceUnits);

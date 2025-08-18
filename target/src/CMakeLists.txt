@@ -16,6 +16,7 @@ add_tiva_executable(fitness-tracker
     adc_hal_tiva.c
     display_hal_tiva.c
     serial_hal_tiva.c
+    user_input_hal_tiva.c
     accelerometer_hal_tiva.c
 )
 target_compile_options(fitness-tracker PRIVATE -Wall)

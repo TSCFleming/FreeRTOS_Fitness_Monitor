@@ -1,9 +1,9 @@
 #include "fff.h"
 #include <stdint.h>
 
-#define FFF_ADC_FAKES_LIST(FUNC)        \
-    FUNC(serialSend) \
-    FUNC(serialRecieve) \
+#define FFF_SERIAL_INTERFACES_FAKES_LIST(FUNC)        \
+    FUNC(serialSendWithNewline) \
+    FUNC(serialRecieveUntilNewline) \
     FUNC(serialInit) \
 
 DECLARE_FAKE_VOID_FUNC(serialSendWithNewline, char *);
