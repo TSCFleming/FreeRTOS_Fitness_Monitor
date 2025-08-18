@@ -243,13 +243,13 @@ void test_user_input_decrements_steps_manually(void)
     TEST_ASSERT_EQUAL(state.stepsTaken - DEBUG_STEP_DECREMENT, deviceStatePostSetSteps_fake.arg0_val);
 }
 
+
 void test_user_input_decrements_steps_to_zero(void)
 {
     //Arrange
     checkButton_fake.custom_fake = checkButtonDownPushedCustomFake;
     state.debugMode = true;
     state.stepsTaken = 1;
-
 
     // Act
     userInputUpdateState();
@@ -258,3 +258,61 @@ void test_user_input_decrements_steps_to_zero(void)
     TEST_ASSERT_EQUAL(1, deviceStatePostSetSteps_fake.call_count);
     TEST_ASSERT_EQUAL(0, deviceStatePostSetSteps_fake.arg0_val);
 }
+
+
+void test_user_input_changes_between_units(void)
+{
+    //Arrange
+    checkButton_fake.custom_fake = checkButtonUpPushedCustomFake;
+    state.debugMode = false;
+    state.displayUnits = UNITS_SI;
+
+    //Act
+    userInputUpdateState();
+
+    //Assert
+    TEST_ASSERT_EQUAL(1, deviceStatePostSetUnits_fake.call_count);
+    TEST_ASSERT_EQUAL(UNITS_ALTERNATE, deviceStatePostSetUnits_fake.arg0_val);
+
+    //Arrange
+    state.displayUnits = UNITS_ALTERNATE;
+
+    //Act
+    userInputUpdateState();
+
+    //Assert
+    TEST_ASSERT_EQUAL(2, deviceStatePostSetUnits_fake.call_count);
+    TEST_ASSERT_EQUAL(UNITS_SI, deviceStatePostSetUnits_fake.arg0_val);
+}
+
+
+void test_user_input_sets_new_goal(void)
+{
+    //Arrange
+    readADC_fake.return_val = 102;
+
+    //Act
+    userInputUpdateState();
+
+    //Assert
+    TEST_ASSERT_EQUAL(1, deviceStatePostSetNewGoal_fake.call_count);
+    TEST_ASSERT_EQUAL(500, deviceStatePostSetNewGoal_fake.arg0_val);
+}
+
+
+void test_user_input_sets_minimum_goal(void)
+{
+        //Arrange
+    readADC_fake.return_val = 0;
+    
+    //Act
+    userInputUpdateState();
+
+    //Assert
+    TEST_ASSERT_EQUAL(2, deviceStatePostSetNewGoal_fake.call_count);
+    TEST_ASSERT_EQUAL(100, deviceStatePostSetNewGoal_fake.arg0_val);
+}
+
+
+
+
