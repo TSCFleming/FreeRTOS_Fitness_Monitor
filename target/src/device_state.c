@@ -259,7 +259,6 @@ void deviceStateManager_Task(void* args)
             snapshot.goalReached = deviceState->goalReached;
             snapshot.newGoal = deviceState->newGoal;
             snapshot.previousDisplayMode = deviceState->previousDisplayMode;
-            snapshot.debugModeSerial = deviceState->debugModeSerial;
             snapshot.distanceTravelledKm = deviceState->stepsTaken * M_PER_STEP; // Calculate here
             snapshot.workoutStarted = deviceState->workoutStarted; // Add workoutStarted to snapshot
             // Send snapshot back

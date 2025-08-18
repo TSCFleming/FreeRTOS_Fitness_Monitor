@@ -28,18 +28,6 @@ typedef void* SemaphoreHandle_t;
 // Configuration constants
 #define configTICK_RATE_HZ 1000
 
-// Mock variables for testing
-extern uint32_t mock_tick_count;
-extern int mock_queue_send_result;
-extern int mock_queue_receive_result;
-
-// Mock function declarations
-TickType_t xTaskGetTickCount(void);
-QueueHandle_t xQueueCreate(UBaseType_t uxQueueLength, UBaseType_t uxItemSize);
-BaseType_t xQueueSend(QueueHandle_t xQueue, const void *pvItemToQueue, TickType_t xTicksToWait);
-BaseType_t xQueueReceive(QueueHandle_t xQueue, void *pvBuffer, TickType_t xTicksToWait);
-void vTaskDelay(const TickType_t xTicksToDelay);
-void vTaskStartScheduler(void);
 
 // Mock assert
 #define configASSERT(x) do { if(!(x)) { /* handle assert failure in tests */ } } while(0)

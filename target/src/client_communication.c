@@ -12,7 +12,7 @@
 #include "FreeRTOS.h"
 #include "clock.h"
 
-#define STR_LEN_OF_STEPS_EQUALS 6
+#define STR_LEN_OF__STEPS_EQUALS 7
 #define STR_LEN_OF_DISTANCE_EQUALS 9
 #define STR_LEN_OF_FM_EXCLAIMATION 3
 #define STR_LEN_OF_FMTEST_EXCLAIMATION 7
@@ -64,7 +64,7 @@ const char* processClientCommand(const char* clientMsg, DeviceStateSnapshot_t de
     } else if (strncmp(clientMsg, "fm!", STR_LEN_OF_FM_EXCLAIMATION) == EQUIVALENT_STR) {
         return handleFmCommand(clientMsg + STR_LEN_OF_FM_EXCLAIMATION, deviceState, jsonBuffer, offset);
     } else {
-        return "error";
+        return "error: invalid fm command";
     }
 }
 
@@ -76,8 +76,6 @@ FmCommand_t parseFmCommand(const char* command) {
     if (strcmp(command, "switch_units_Alt") == 0) return CMD_SWITCH_UNITS_ALT;
     if (strcmp(command, "get_goal_progress") == 0) return CMD_GET_GOAL_PROGRESS;
     if (strcmp(command, "reset") == 0) return CMD_RESET;
-    if (strcmp(command, "set_test_mode") == 0) return CMD_TEST_MODE;
-    if (strcmp(command, "set_normal_mode") == 0) return CMD_NORMAL_MODE;
     if (strcmp(command, "get") == 0) return CMD_GET;
 
     if (strncmp(command, "set_goal=", STR_LEN_OF_SET___GOAL_EQUALS) == 0)
@@ -118,30 +116,23 @@ const char* handleFmCommand(const char* command, DeviceStateSnapshot_t state, ch
             deviceStatePostSetDisplayMode(DISPLAY_FLASH_MESSAGE, 0);
             return "ok";
 
-        case CMD_TEST_MODE:
-            deviceStatePostSetDebug(true, 0);
-            state.debugModeSerial = true; // Keep serial override direct
-            return "ok";
-
-        case CMD_NORMAL_MODE:
-            deviceStatePostSetDebug(false, 0);
-            state.debugModeSerial = false; // Keep serial override direct
-            return "ok";
-
         case CMD_GET:
             return getQueriedJSON(state, GET_ALL, buffer, offset) ? "ok" : "error";
 
         case CMD_SET_GOAL: {
             if (!isValidNumber(command + STR_LEN_OF_SET___GOAL_EQUALS)) {
-                return "error";
+                return "error: invalid number";
             }
-            uint16_t goal = atoi(command + STR_LEN_OF_SET___GOAL_EQUALS);
-            deviceStatePostSetGoal(goal, 0);
+            uint32_t goal = atoi(command + STR_LEN_OF_SET___GOAL_EQUALS);
+            if (goal > UINT16_MAX) {
+                return "error: number too large"; // Goal too large
+            }
+            deviceStatePostSetGoal((uint16_t) goal, 0);
             return "ok";
         }
 
         default:
-            return "error";
+            return "error: not a valid operation";
     }
 }
 
@@ -159,15 +150,15 @@ static bool isValidNumber(const char* str)
 
 const char* handleTestCommand(const char* command, DeviceStateSnapshot_t state)
 {
-    if ((strncmp(command, "steps=", STR_LEN_OF_STEPS_EQUALS) == EQUIVALENT_STR) && (state.debugMode)) {
-        if (!isValidNumber(command + STR_LEN_OF_STEPS_EQUALS)) {
-            return "error";
+    if ((strncmp(command, "_steps=", STR_LEN_OF__STEPS_EQUALS) == EQUIVALENT_STR)) {
+        if (!isValidNumber(command + STR_LEN_OF__STEPS_EQUALS)) {
+            return "error: invalid number";
         }
-        uint32_t steps = atoi(command + STR_LEN_OF_STEPS_EQUALS);
+        uint32_t steps = atoi(command + STR_LEN_OF__STEPS_EQUALS);
         deviceStatePostSetSteps(steps, 0);
         return "ok";
     }
-    return "error";
+    return "error: invalid test command";
 }
 
 bool getQueriedJSON(DeviceStateSnapshot_t deviceState, QueryType_t query, char jsonBuffer[JSON_BUFFER_SIZE], uint16_t* jsonBufferOffset)
