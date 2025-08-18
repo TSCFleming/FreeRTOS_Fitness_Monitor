@@ -4,7 +4,7 @@
 #include "device_state.h"
 
 
-#define MAX_STR_LEN_JSON_DATA 32
+#define MAX_STR_LEN_JSON_DATA 48
 #define JSON_BUFFER_SIZE 256
 
 
@@ -39,8 +39,6 @@ typedef enum {
     CMD_SWITCH_UNITS_ALT,
     CMD_GET_GOAL_PROGRESS,
     CMD_RESET,
-    CMD_TEST_MODE,
-    CMD_NORMAL_MODE,
     CMD_GET,
     CMD_SET_GOAL,
     CMD_UNKNOWN

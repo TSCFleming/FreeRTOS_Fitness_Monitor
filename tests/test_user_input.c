@@ -208,7 +208,7 @@ void test_user_input_exits_debug_mode(void)
 {
     //Arrange
     isSwitchUp_fake.return_val = false;
-    state.debugModeSerial = false;
+
 
     // Act
     userInputUpdateState();
