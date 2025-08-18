@@ -100,15 +100,12 @@ void initDeviceState(void) {
     deviceState->debugModeSerial = false;  // Add this missing initialization
     deviceState->distanceTravelledKm = 0;  // Add this missing initialization
     deviceState->workoutStarted = false;  // Add this missing initialization
-    // Prepare queue for future producers (modules migrating to queue-based updates)
-    if (s_deviceStateQueue == NULL) {
-        // Depth tuned conservatively; adjust as producers migrate
-        s_deviceStateQueue = xQueueCreate(16, sizeof(DeviceStateMsg_t));
-    }
 
-    // Create snapshot queues
+
+    s_deviceStateQueue = xQueueCreate(16, sizeof(DeviceStateMsg_t));
     s_snapshotRequestQueue = xQueueCreate(4, sizeof(uint8_t));
     s_snapshotResponseQueue = xQueueCreate(4, sizeof(DeviceStateSnapshot_t));
+    configASSERT(s_deviceStateQueue != NULL);
     configASSERT(s_snapshotRequestQueue != NULL);
     configASSERT(s_snapshotResponseQueue != NULL);
 }

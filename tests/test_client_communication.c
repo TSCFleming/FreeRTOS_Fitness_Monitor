@@ -390,7 +390,7 @@ void test_client_communication_handle_fm_command_sets_goal(void)
 
     // Test with invalid command
     result = handleFmCommand("set_goal=invalid", state, NULL, NULL);
-    TEST_ASSERT_EQUAL_STRING("error: not a valid number", result);
+    TEST_ASSERT_EQUAL_STRING("error: invalid number", result);
 }
 
 void test_client_communication_handle_fm_command_invalid_command(void)
@@ -549,4 +549,57 @@ void test_client_communication_client_get_response_json_with_elapsed_time(void)
         "\"millisSinceLastReset\": \"2500\", \"status\": \"ok\"}",
         buffer
     );
+}
+
+void test_client_communication_handle_fm_command_set_goal_boundary_values(void)
+{
+    // Test maximum valid goal value
+    const char* result = handleFmCommand("set_goal=65535", state, NULL, NULL);
+    TEST_ASSERT_EQUAL_STRING("ok", result);
+    TEST_ASSERT_EQUAL(65535, deviceStatePostSetGoal_fake.arg0_val);
+    
+    // Test value too large
+    result = handleFmCommand("set_goal=65536", state, NULL, NULL);
+    TEST_ASSERT_EQUAL_STRING("error: number too large", result);
+    
+    // Test empty goal value
+    result = handleFmCommand("set_goal=", state, NULL, NULL);
+    TEST_ASSERT_EQUAL_STRING("error: invalid number", result);
+}
+
+void test_client_communication_parse_fm_command_boundary_cases(void)
+{
+    TEST_ASSERT_EQUAL(CMD_SET_GOAL, parseFmCommand("set_goal=0"));
+    TEST_ASSERT_EQUAL(CMD_SET_GOAL, parseFmCommand("set_goal=123"));
+    TEST_ASSERT_EQUAL(CMD_UNKNOWN, parseFmCommand("set_goal"));
+    TEST_ASSERT_EQUAL(CMD_UNKNOWN, parseFmCommand(""));
+}
+
+void test_client_communication_process_client_command_edge_cases(void)
+{
+    char jsonBuffer[JSON_BUFFER_SIZE];
+    uint16_t offset = 0;
+    
+    // Test command without fm! prefix
+    const char* result = processClientCommand("get", state, jsonBuffer, &offset);
+    TEST_ASSERT_EQUAL_STRING("error: invalid fm command", result);
+    
+    // Test fm!test without proper suffix
+    result = processClientCommand("fm!test", state, jsonBuffer, &offset);
+    TEST_ASSERT_EQUAL_STRING("error: invalid test command", result);
+}
+
+void test_client_communication_handle_test_command_edge_cases(void)
+{
+    // Test with leading/trailing spaces in number
+    const char* result = handleTestCommand("_steps= 123 ", state);
+    TEST_ASSERT_EQUAL_STRING("error: invalid number", result);
+    
+    // Test with negative number
+    result = handleTestCommand("_steps=-100", state);
+    TEST_ASSERT_EQUAL_STRING("error: invalid number", result);
+    
+    // Test with empty steps value
+    result = handleTestCommand("_steps=", state);
+    TEST_ASSERT_EQUAL_STRING("error: invalid number", result);
 }
