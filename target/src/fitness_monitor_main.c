@@ -59,7 +59,7 @@ typedef struct {
  * Function Definitions
  **********************************************************/
 
-//TODO add LED blinking to assert failure
+
 void vAssertCalled( const char * pcFile, unsigned long ulLine ) {
     (void)pcFile; // unused
     (void)ulLine; // unused
@@ -70,8 +70,6 @@ void vAssertCalled( const char * pcFile, unsigned long ulLine ) {
         static uint8_t on = 0;
         on ^= 1u;
         GPIOPinWrite(GPIO_PORTF_BASE, GPIO_PIN_1, on ? GPIO_PIN_1 : 0);
-        // crude ~100 ms @ current system clock
-        
     }
    }
    
@@ -167,7 +165,6 @@ int main(void)
     xTaskCreate(&displayUpdate_Task, "displayUpdate", 256, &taskArgs, 1, NULL);
     xTaskCreate(&pollClientCommunication_Task, "pollClientCommunication", 256, &taskArgs, 2, NULL);
 
-    // New: centralised device state manager (queue-based)
     xTaskCreate(&deviceStateManager_Task, "deviceStateManager", 256, &deviceState, 4, NULL);
 
     vTaskStartScheduler();

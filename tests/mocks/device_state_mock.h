@@ -12,7 +12,7 @@
     FUNC(deviceStatePostSetUnits)       \
     FUNC(deviceStatePostSetDebug)       \
     FUNC(deviceStatePostSetFlashMessage) \
-    FUNC(deviceStatePostClearFlashMessage)
+    FUNC(deviceStatePostClearFlashMessage) 
 
 DECLARE_FAKE_VOID_FUNC(initDeviceState, deviceState_t*);
 DECLARE_FAKE_VALUE_FUNC(BaseType_t, deviceStatePostSetDisplayMode, uint8_t, TickType_t);

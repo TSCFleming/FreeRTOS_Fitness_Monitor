@@ -114,6 +114,7 @@ static void checkGoalUpdate(deviceState_t* deviceState)
             if (deviceState->displayMode != DISPLAY_FLASH_MESSAGE) {
                 deviceState->previousDisplayMode = deviceState->displayMode;
             }
+            allowLongPress = false; // Protection against double-registering
             deviceStatePostSetFlashMessage("Reset!", 0);
             deviceStatePostSetDisplayMode(DISPLAY_FLASH_MESSAGE, 0);
         }

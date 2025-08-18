@@ -10,6 +10,7 @@ void updateStepLogic(deviceState_t* deviceState, unsigned long currentTick)
 {
     static uint8_t stepHigh = false;
     static bool initBuffer = false;
+    static uint32_t localStepCount = 0; // Track steps locally to avoid race conditions
 
     static Average_t* averageAccBufferx;
     static Average_t* averageAccBuffery;
@@ -21,6 +22,7 @@ void updateStepLogic(deviceState_t* deviceState, unsigned long currentTick)
         averageAccBuffery = averageBufferInit(BUFFER_SIZE);
         averageAccBufferz = averageBufferInit(BUFFER_SIZE);
         initBuffer = true;
+        localStepCount = deviceState->stepsTaken; // Initialize local counter
     }
 
     averageBufferAddValue(averageAccBufferx, acc.x);
@@ -40,19 +42,19 @@ void updateStepLogic(deviceState_t* deviceState, unsigned long currentTick)
         stepHigh = true;
 
         // Queue-based step increment
-        deviceStatePostIncrementSteps(1, 0);
+        if (deviceStatePostIncrementSteps(1, 0) == pdPASS) {
+            localStepCount++; // Update local counter only if queue post succeeded
+        }
 
-        // Predict step count locally for goal check
-        uint32_t predictedSteps = deviceState->stepsTaken + 1;
+        // Use local step count for goal check to avoid race condition
+        uint32_t predictedSteps = localStepCount;
 
         // flash a message if the user has reached their goal
-        if ((predictedSteps == deviceState->currentGoal) && (!deviceState->goalReached)) {
-            if (deviceState->displayMode != DISPLAY_FLASH_MESSAGE) {
-                deviceState->previousDisplayMode = deviceState->displayMode;
-            }
+        if ((predictedSteps >= deviceState->currentGoal) && (!deviceState->goalReached)) {
             deviceStatePostSetDisplayMode(DISPLAY_FLASH_MESSAGE, 0);
             deviceStatePostSetFlashMessage("Goal reached!!", 0);
-            deviceState->goalReached = true;
+            // Post goal reached flag via queue system too
+            deviceStatePostSetGoalReached(true, 0);
         }
 
     } else if (combined <= STEP_THRESHOLD_LOW) {
@@ -60,7 +62,7 @@ void updateStepLogic(deviceState_t* deviceState, unsigned long currentTick)
     }
 
     // Don't start the workout until the user begins walking
-    if (deviceState->stepsTaken == 0) {
-        deviceState->workoutStartTick = currentTick;
+    if (localStepCount == 1) { // First step detected
+        deviceStatePostSetWorkoutStartTick(currentTick, 0);
     }
 }

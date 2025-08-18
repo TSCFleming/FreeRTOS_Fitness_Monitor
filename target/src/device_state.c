@@ -7,7 +7,39 @@
 
 #define TARGET_DISTANCE_DEFAULT 1000
 
+// Simple, private message API for future queue-based updates
 
+
+typedef enum {
+    DEVICE_STATE_MSG_SET_DISPLAY_MODE,
+    DEVICE_STATE_MSG_INCREMENT_STEPS,
+    DEVICE_STATE_MSG_SET_STEPS,
+    DEVICE_STATE_MSG_RESET_WORKOUT,
+    DEVICE_STATE_MSG_SET_GOAL,
+    DEVICE_STATE_MSG_SET_UNITS,
+    DEVICE_STATE_MSG_SET_DEBUG,
+    DEVICE_STATE_MSG_SET_FLASH_MESSAGE,
+    DEVICE_STATE_MSG_CLEAR_FLASH_MESSAGE,
+    DEVICE_STATE_MSG_SET_GOAL_REACHED,
+    DEVICE_STATE_MSG_SET_WORKOUT_START_TICK
+} DeviceStateMsgType_t;
+
+typedef union {
+    uint8_t displayMode;
+    uint32_t stepDelta;
+    uint32_t stepCount;
+    uint32_t newGoal;
+    uint8_t units;
+    bool debug;
+    const char* flashMessage;
+    bool goalReached;
+    unsigned long workoutStartTick;
+} DeviceStateMsgData_t;
+
+typedef struct {
+    DeviceStateMsgType_t type;
+    DeviceStateMsgData_t data;
+} DeviceStateMsg_t;
 
 
 // Private queue handle
@@ -29,7 +61,6 @@ void initDeviceState(deviceState_t* deviceState) {
         // Depth tuned conservatively; adjust as producers migrate
         s_deviceStateQueue = xQueueCreate(16, sizeof(DeviceStateMsg_t));
     }
-    configASSERT(s_deviceStateQueue != NULL);
 }
 
 // Optional helper to be used later when migrating producers
@@ -103,6 +134,20 @@ BaseType_t deviceStatePostClearFlashMessage(TickType_t ticksToWait)
     return deviceStatePost_(&m, ticksToWait);
 }
 
+BaseType_t deviceStatePostSetGoalReached(bool reached, TickType_t ticksToWait)
+{
+    DeviceStateMsg_t m = { .type = DEVICE_STATE_MSG_SET_GOAL_REACHED };
+    m.data.goalReached = reached;
+    return deviceStatePost_(&m, ticksToWait);
+}
+
+BaseType_t deviceStatePostSetWorkoutStartTick(unsigned long tick, TickType_t ticksToWait)
+{
+    DeviceStateMsg_t m = { .type = DEVICE_STATE_MSG_SET_WORKOUT_START_TICK };
+    m.data.workoutStartTick = tick;
+    return deviceStatePost_(&m, ticksToWait);
+}
+
 // FreeRTOS task: consumes messages and mutates deviceState atomically in one place
 void deviceStateManager_Task(void* args)
 {
@@ -131,10 +176,7 @@ void deviceStateManager_Task(void* args)
 
                 case DEVICE_STATE_MSG_RESET_WORKOUT:
                     deviceState->stepsTaken = 0;
-                    deviceState->workoutStartTick = readCurrentTick();
-                    deviceState->millisSinceLastReset = 0;
-                    // Optional: clear any flash message when resetting workout
-                    // deviceState->flashMessage = NULL;
+                    deviceState->workoutStartTick = xTaskGetTickCount();
                     break;
 
                 case DEVICE_STATE_MSG_SET_GOAL:
@@ -142,8 +184,8 @@ void deviceStateManager_Task(void* args)
                     break;
 
                 case DEVICE_STATE_MSG_SET_UNITS:
-                    deviceState->displayUnits = (int)msg.data.units;
-                    deviceState->distanceUnits = (int)msg.data.units;
+                    deviceState->displayUnits = (uint8_t)msg.data.units;
+                    deviceState->distanceUnits = (uint8_t)msg.data.units;
                     break;
 
                 case DEVICE_STATE_MSG_SET_DEBUG:
@@ -151,11 +193,19 @@ void deviceStateManager_Task(void* args)
                     break;
 
                 case DEVICE_STATE_MSG_SET_FLASH_MESSAGE:
-                    deviceState->flashMessage = (char*)msg.data.flashMessage;
+                    deviceState->flashMessage = (char*) msg.data.flashMessage;
                     break;
 
                 case DEVICE_STATE_MSG_CLEAR_FLASH_MESSAGE:
                     deviceState->flashMessage = NULL;
+                    break;
+
+                case DEVICE_STATE_MSG_SET_GOAL_REACHED:
+                    deviceState->goalReached = msg.data.goalReached;
+                    break;
+
+                case DEVICE_STATE_MSG_SET_WORKOUT_START_TICK:
+                    deviceState->workoutStartTick = msg.data.workoutStartTick;
                     break;
 
                 default:
