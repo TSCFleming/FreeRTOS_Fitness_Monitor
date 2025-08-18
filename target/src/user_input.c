@@ -65,7 +65,7 @@ static void checkDebugMode(DeviceStateSnapshot_t deviceState)
     // Enable/Disable test mode
     if (user_input_hal_selectDebugMode()) {
         deviceStatePostSetDebug(true, 0);
-    } else if (!deviceState.debugModeSerial) {
+    } else {
         deviceStatePostSetDebug(false, 0);
     }
 }
