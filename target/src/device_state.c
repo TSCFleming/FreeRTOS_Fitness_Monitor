@@ -8,7 +8,25 @@
 #define TARGET_DISTANCE_DEFAULT 1000
 
 // Simple, private message API for future queue-based updates
+typedef struct {
+    uint32_t stepsTaken;
+    uint32_t distanceTravelledKm;
+    uint32_t currentGoal;       // Goal the user is aiming for
+    uint32_t newGoal;           // Value from the potentiometer, processed to give a new goal
+    
+    bool debugModeSerial;
+    bool goalReached;
+    bool debugMode;             // Is enable/disable debug functionality
+    displayMode_t displayMode;
+    displayUnits_t displayUnits;
+    displayUnits_t distanceUnits;
+    uint32_t millisSinceLastReset;
+    unsigned long workoutStartTick;
+    displayMode_t previousDisplayMode;
+    // For displaying temporary     messages over the top of everything else
+    char *flashMessage;
 
+} deviceState_t;
 
 typedef enum {
     DEVICE_STATE_MSG_SET_DISPLAY_MODE,
@@ -21,7 +39,8 @@ typedef enum {
     DEVICE_STATE_MSG_SET_FLASH_MESSAGE,
     DEVICE_STATE_MSG_CLEAR_FLASH_MESSAGE,
     DEVICE_STATE_MSG_SET_GOAL_REACHED,
-    DEVICE_STATE_MSG_SET_WORKOUT_START_TICK
+    DEVICE_STATE_MSG_SET_WORKOUT_START_TICK,
+    DEVICE_STATE_MSG_SET_NEW_GOAL  // Add this new message type
 } DeviceStateMsgType_t;
 
 typedef union {
@@ -45,7 +64,22 @@ typedef struct {
 // Private queue handle
 static QueueHandle_t s_deviceStateQueue = NULL;
 
-void initDeviceState(deviceState_t* deviceState) {
+// Add snapshot request queue
+static QueueHandle_t s_snapshotRequestQueue = NULL;
+static QueueHandle_t s_snapshotResponseQueue = NULL;
+
+static deviceState_t* deviceState = NULL;
+
+void initDeviceState(void) {
+    // Add memory allocation for deviceState
+    if (deviceState == NULL) {
+        deviceState = (deviceState_t*)malloc(sizeof(deviceState_t));
+        if (deviceState == NULL) {
+            // Handle allocation failure
+            return;
+        }
+    }
+    
     deviceState->displayMode = DISPLAY_STEPS;
     deviceState->stepsTaken = 0;
     deviceState->currentGoal = TARGET_DISTANCE_DEFAULT;
@@ -55,12 +89,23 @@ void initDeviceState(deviceState_t* deviceState) {
     deviceState->distanceUnits = UNITS_SI;
     deviceState->millisSinceLastReset = 0;
     deviceState->flashMessage = NULL;
+    deviceState->goalReached = false;  // Add this missing initialization
+    deviceState->newGoal = TARGET_DISTANCE_DEFAULT;  // Add this missing initialization
+    deviceState->previousDisplayMode = DISPLAY_STEPS;  // Add this missing initialization
+    deviceState->debugModeSerial = false;  // Add this missing initialization
+    deviceState->distanceTravelledKm = 0;  // Add this missing initialization
 
     // Prepare queue for future producers (modules migrating to queue-based updates)
     if (s_deviceStateQueue == NULL) {
         // Depth tuned conservatively; adjust as producers migrate
         s_deviceStateQueue = xQueueCreate(16, sizeof(DeviceStateMsg_t));
     }
+
+    // Create snapshot queues
+    s_snapshotRequestQueue = xQueueCreate(4, sizeof(uint8_t));
+    s_snapshotResponseQueue = xQueueCreate(4, sizeof(DeviceStateSnapshot_t));
+    configASSERT(s_snapshotRequestQueue != NULL);
+    configASSERT(s_snapshotResponseQueue != NULL);
 }
 
 // Optional helper to be used later when migrating producers
@@ -148,10 +193,29 @@ BaseType_t deviceStatePostSetWorkoutStartTick(unsigned long tick, TickType_t tic
     return deviceStatePost_(&m, ticksToWait);
 }
 
+BaseType_t deviceStatePostSetNewGoal(uint32_t newGoal, TickType_t ticksToWait)
+{
+    DeviceStateMsg_t m = { .type = DEVICE_STATE_MSG_SET_NEW_GOAL };
+    m.data.newGoal = newGoal;
+    return deviceStatePost_(&m, ticksToWait);
+}
+
+BaseType_t deviceStateRequestSnapshot(DeviceStateSnapshot_t* snapshot, TickType_t ticksToWait)
+{
+    uint8_t request = 1;
+    
+    // Request snapshot
+    if (xQueueSend(s_snapshotRequestQueue, &request, ticksToWait) != pdPASS) {
+        return pdFAIL;
+    }
+    
+    // Wait for response
+    return xQueueReceive(s_snapshotResponseQueue, snapshot, ticksToWait);
+}
+
 // FreeRTOS task: consumes messages and mutates deviceState atomically in one place
 void deviceStateManager_Task(void* args)
 {
-    deviceState_t* deviceState = (deviceState_t*)args;
 
     // If queue not ready yet, wait briefly (should be ready after initDeviceState)
     while (s_deviceStateQueue == NULL) {
@@ -159,8 +223,33 @@ void deviceStateManager_Task(void* args)
     }
 
     for (;;) {
+        // Check for snapshot requests (non-blocking)
+        uint8_t snapshotRequest;
+        if (xQueueReceive(s_snapshotRequestQueue, &snapshotRequest, 0) == pdPASS) {
+            // Create atomic snapshot
+            DeviceStateSnapshot_t snapshot;
+            snapshot.displayMode = deviceState->displayMode;
+            snapshot.stepsTaken = deviceState->stepsTaken;
+            snapshot.currentGoal = deviceState->currentGoal;
+            snapshot.debugMode = deviceState->debugMode;
+            snapshot.displayUnits = deviceState->displayUnits;
+            snapshot.distanceUnits = deviceState->distanceUnits;
+            snapshot.workoutStartTick = deviceState->workoutStartTick;
+            snapshot.millisSinceLastReset = deviceState->millisSinceLastReset;
+            snapshot.flashMessage = deviceState->flashMessage;
+            snapshot.goalReached = deviceState->goalReached;
+            snapshot.newGoal = deviceState->newGoal;
+            snapshot.previousDisplayMode = deviceState->previousDisplayMode;
+            snapshot.debugModeSerial = deviceState->debugModeSerial;
+            snapshot.distanceTravelledKm = deviceState->stepsTaken * M_PER_STEP; // Calculate here
+            
+            // Send snapshot back
+            xQueueSend(s_snapshotResponseQueue, &snapshot, 0);
+        }
+
+        // Process state update messages
         DeviceStateMsg_t msg;
-        if (xQueueReceive(s_deviceStateQueue, &msg, portMAX_DELAY) == pdPASS) {
+        if (xQueueReceive(s_deviceStateQueue, &msg, pdMS_TO_TICKS(1)) == pdPASS) {
             switch (msg.type) {
                 case DEVICE_STATE_MSG_SET_DISPLAY_MODE:
                     deviceState->displayMode = (uint8_t)msg.data.displayMode;
@@ -206,6 +295,10 @@ void deviceStateManager_Task(void* args)
 
                 case DEVICE_STATE_MSG_SET_WORKOUT_START_TICK:
                     deviceState->workoutStartTick = msg.data.workoutStartTick;
+                    break;
+
+                case DEVICE_STATE_MSG_SET_NEW_GOAL:
+                    deviceState->newGoal = msg.data.newGoal;
                     break;
 
                 default:

@@ -5,6 +5,6 @@
 #define STEP_THRESHOLD_LOW 235
 
 #include "device_state.h"
-void updateStepLogic(deviceState_t* deviceState, unsigned long currentTick );
+void updateStepLogic(void);
 
 #endif

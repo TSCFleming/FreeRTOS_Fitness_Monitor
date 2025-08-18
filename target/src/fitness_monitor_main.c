@@ -52,7 +52,6 @@ extern void deviceStateManager_Task(void* args);
 
 
 typedef struct {
-    deviceState_t*  deviceState;
 } TaskArgs_t;
 
 /**********************************************************
@@ -76,58 +75,53 @@ void vAssertCalled( const char * pcFile, unsigned long ulLine ) {
 
    void userInputUpdateState_Task(void* args)
    {
-       TaskArgs_t* ta = (TaskArgs_t*)args;
-       deviceState_t* deviceState = ta->deviceState;
+    //    TaskArgs_t* ta = (TaskArgs_t*)args;
 
        const TickType_t period = pdMS_TO_TICKS(1000 / RATE_IO_HZ);
        TickType_t xLastWakeTime = xTaskGetTickCount();
    
        for (;;) {
-           userInputUpdateState(deviceState);
+           userInputUpdateState();
            vTaskDelayUntil(&xLastWakeTime, period);
        }
    }
    
    void updateStepLogic_Task(void* args)
    {
-       TaskArgs_t* ta = (TaskArgs_t*)args;
-       deviceState_t* deviceState = ta->deviceState;
+    //    TaskArgs_t* ta = (TaskArgs_t*)args;
    
        const TickType_t period = pdMS_TO_TICKS(1000 /RATE_ACCL_HZ);
        TickType_t xLastWakeTime = xTaskGetTickCount();
    
        for (;;) {
-           updateStepLogic(deviceState, readCurrentTick());
+           updateStepLogic();
            vTaskDelayUntil(&xLastWakeTime, period);
        }
    }
    
    void displayUpdate_Task(void* args)
    {
-       TaskArgs_t* ta = (TaskArgs_t*)args;
-       deviceState_t* deviceState = ta->deviceState;
+    //    TaskArgs_t* ta = (TaskArgs_t*)args;
        const TickType_t period = pdMS_TO_TICKS(1000 /RATE_DISPLAY_UPDATE_HZ);
        TickType_t xLastWakeTime = xTaskGetTickCount();
    
        for (;;) {
-            unsigned long currentTick = readCurrentTick();
             /* Use FreeRTOS tick rate instead of SysCtlClockGet() */
-            uint16_t secondsElapsed = (uint16_t)((currentTick - deviceState->workoutStartTick) / configTICK_RATE_HZ);
-            displayUpdate(deviceState, secondsElapsed);
+           
+            displayUpdate();
             vTaskDelayUntil(&xLastWakeTime, period);
        }
    }
    
    void pollClientCommunication_Task(void* args)
    {
-       TaskArgs_t* ta = (TaskArgs_t*)args;
-       deviceState_t* deviceState = ta->deviceState;
+    //    TaskArgs_t* ta = (TaskArgs_t*)args;
    
        const TickType_t period = pdMS_TO_TICKS(1000 /RATE_SERIAL_HZ);
        TickType_t xLastWakeTime = xTaskGetTickCount();
    
        for (;;) {
-           pollClientCommunication(deviceState);
+           pollClientCommunication();
            vTaskDelayUntil(&xLastWakeTime, period);
        }
    }
@@ -145,11 +139,10 @@ int main(void)
     while(!SysCtlPeripheralReady(SYSCTL_PERIPH_GPIOF)) {}
     GPIOPinTypeGPIOOutput(GPIO_PORTF_BASE, GPIO_PIN_1);
 
-    static deviceState_t deviceState;
 
     // Device state
     // Omnibus struct that holds loads of info about the device's current state, so it can be updated from any function
-    initDeviceState(&deviceState);
+    initDeviceState();
     // Init libs
     clockInit();
     displayInit();
@@ -158,14 +151,13 @@ int main(void)
     serialInit();
 
     static TaskArgs_t taskArgs;
-    taskArgs.deviceState = &deviceState;
 
     xTaskCreate(&userInputUpdateState_Task, "userInputUpdateState", 256, &taskArgs, 2, NULL);
     xTaskCreate(&updateStepLogic_Task, "updateStepLogic", 256, &taskArgs, 3, NULL);
     xTaskCreate(&displayUpdate_Task, "displayUpdate", 256, &taskArgs, 1, NULL);
     xTaskCreate(&pollClientCommunication_Task, "pollClientCommunication", 256, &taskArgs, 2, NULL);
 
-    xTaskCreate(&deviceStateManager_Task, "deviceStateManager", 256, &deviceState, 4, NULL);
+    xTaskCreate(&deviceStateManager_Task, "deviceStateManager", 256, &taskArgs, 4, NULL);
 
     vTaskStartScheduler();
     return 0; 

@@ -33,8 +33,7 @@ typedef enum {
 
 
 void displayInit(void); // Initalize the display
-void displayUpdate(deviceState_t* deviceState, uint16_t secondsElapsed);
-void flashMessage(char* toShow, deviceState_t* deviceState, uint16_t flashMessageDurationSeconds);
+void displayUpdate(void);
 
 
 #endif /* DISPLAY_MANAGER_H_ */

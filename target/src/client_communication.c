@@ -21,18 +21,22 @@
 /*******************************************
  *      Public functions
  *******************************************/
-void pollClientCommunication(deviceState_t* deviceState)
+void pollClientCommunication(void)
 {
     char receiveStr[MAX_SERIAL_STR_LEN + 1];
-    
+    DeviceStateSnapshot_t snapshot;
+    if (deviceStateRequestSnapshot(&snapshot, pdMS_TO_TICKS(10)) != pdPASS) {
+        return; // Failed to get snapshot, skip this update
+    }
+
     if (serialRecieveUntilNewline(receiveStr, MAX_SERIAL_STR_LEN)) {
         // Process the received command
-        char* response = clientGetResponseJSON(receiveStr, deviceState);
+        char* response = clientGetResponseJSON(receiveStr, snapshot);
         serialSendWithNewline(response);
     }
 }
 
-char* clientGetResponseJSON(char* clientMsg, deviceState_t* deviceState)
+char* clientGetResponseJSON(char* clientMsg, DeviceStateSnapshot_t deviceState)
 {
     static char jsonBuffer[JSON_BUFFER_SIZE];
     uint16_t jsonBufferOffset = 0;
@@ -52,7 +56,7 @@ char* clientGetResponseJSON(char* clientMsg, deviceState_t* deviceState)
  *******************************************/
 static bool isValidNumber(const char* str);
  
-const char* processClientCommand(const char* clientMsg, deviceState_t* deviceState, char* jsonBuffer, uint16_t* offset)
+const char* processClientCommand(const char* clientMsg, DeviceStateSnapshot_t deviceState, char* jsonBuffer, uint16_t* offset)
 {
     if (strncmp(clientMsg, "fm!test", STR_LEN_OF_FMTEST_EXCLAIMATION) == 0) {
         return handleTestCommand(clientMsg + STR_LEN_OF_FMTEST_EXCLAIMATION, deviceState);
@@ -81,7 +85,7 @@ FmCommand_t parseFmCommand(const char* command) {
     return CMD_UNKNOWN;
 }
 
-const char* handleFmCommand(const char* command, deviceState_t* state, char* buffer, uint16_t* offset)
+const char* handleFmCommand(const char* command, DeviceStateSnapshot_t state, char* buffer, uint16_t* offset)
 {
     switch (parseFmCommand(command)) {
         case CMD_DISTANCE_SCREEN:
@@ -115,12 +119,12 @@ const char* handleFmCommand(const char* command, deviceState_t* state, char* buf
 
         case CMD_TEST_MODE:
             deviceStatePostSetDebug(true, 0);
-            state->debugModeSerial = true; // Keep serial override direct
+            state.debugModeSerial = true; // Keep serial override direct
             return "ok";
 
         case CMD_NORMAL_MODE:
             deviceStatePostSetDebug(false, 0);
-            state->debugModeSerial = false; // Keep serial override direct
+            state.debugModeSerial = false; // Keep serial override direct
             return "ok";
 
         case CMD_GET:
@@ -152,9 +156,9 @@ static bool isValidNumber(const char* str)
     return true;
 }
 
-const char* handleTestCommand(const char* command, deviceState_t* state)
+const char* handleTestCommand(const char* command, DeviceStateSnapshot_t state)
 {
-    if ((strncmp(command, "steps=", STR_LEN_OF_STEPS_EQUALS) == EQUIVALENT_STR) && (state->debugMode)) {
+    if ((strncmp(command, "steps=", STR_LEN_OF_STEPS_EQUALS) == EQUIVALENT_STR) && (state.debugMode)) {
         if (!isValidNumber(command + STR_LEN_OF_STEPS_EQUALS)) {
             return "error";
         }
@@ -165,7 +169,7 @@ const char* handleTestCommand(const char* command, deviceState_t* state)
     return "error";
 }
 
-bool getQueriedJSON(deviceState_t* deviceState, QueryType_t query, char jsonBuffer[JSON_BUFFER_SIZE], uint16_t* jsonBufferOffset)
+bool getQueriedJSON(DeviceStateSnapshot_t deviceState, QueryType_t query, char jsonBuffer[JSON_BUFFER_SIZE], uint16_t* jsonBufferOffset)
 {
 
     deviceStateStrings_t deviceStateStrings = initDeviceStateStringObject(deviceState);
@@ -199,18 +203,18 @@ bool getQueriedJSON(deviceState_t* deviceState, QueryType_t query, char jsonBuff
     return true;
 }
 
-deviceStateStrings_t initDeviceStateStringObject(deviceState_t* deviceState)
+deviceStateStrings_t initDeviceStateStringObject(DeviceStateSnapshot_t deviceState)
 {
     deviceStateStrings_t deviceStateStrings;
-    snprintf(deviceStateStrings.stepsTaken, MAX_STR_LEN_JSON_DATA, "%lu", deviceState->stepsTaken);
-    snprintf(deviceStateStrings.distanceTravelledKm, MAX_STR_LEN_JSON_DATA, "%lu", deviceState->distanceTravelledKm);
-    snprintf(deviceStateStrings.currentGoal, MAX_STR_LEN_JSON_DATA, "%lu", deviceState->currentGoal);
-    snprintf(deviceStateStrings.millisSinceLastReset, MAX_STR_LEN_JSON_DATA, "%lu", deviceState->millisSinceLastReset);
+    snprintf(deviceStateStrings.stepsTaken, MAX_STR_LEN_JSON_DATA, "%lu", deviceState.stepsTaken);
+    snprintf(deviceStateStrings.distanceTravelledKm, MAX_STR_LEN_JSON_DATA, "%lu", deviceState.distanceTravelledKm);
+    snprintf(deviceStateStrings.currentGoal, MAX_STR_LEN_JSON_DATA, "%lu", deviceState.currentGoal);
+    snprintf(deviceStateStrings.millisSinceLastReset, MAX_STR_LEN_JSON_DATA, "%lu", deviceState.millisSinceLastReset);
 
-    deviceStateStrings.stepUnitSetting = getDisplayUnitsFromState(deviceState->displayUnits);
-    deviceStateStrings.distanceUnitSetting = getDistanceUnitsFromState(deviceState->distanceUnits);
-    deviceStateStrings.currentScreenName = getDisplayModeFromState(deviceState->displayMode);
-    deviceStateStrings.currentModeName = getOperatingModeFromState(deviceState->debugMode);
+    deviceStateStrings.stepUnitSetting = getDisplayUnitsFromState(deviceState.displayUnits);
+    deviceStateStrings.distanceUnitSetting = getDistanceUnitsFromState(deviceState.distanceUnits);
+    deviceStateStrings.currentScreenName = getDisplayModeFromState(deviceState.displayMode);
+    deviceStateStrings.currentModeName = getOperatingModeFromState(deviceState.debugMode);
     return deviceStateStrings;
 }
 
