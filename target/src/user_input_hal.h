@@ -4,14 +4,14 @@
 #include <stdbool.h>
 
 
-bool selectNextScreen(void);
-bool selectPreviousScreen(void);
-bool selectDebugMode(void);
-bool incrementStepsManually(void);
-bool decrementStepsManually(void);
-bool selectNewUnits(void);
-bool selectNewGoal(void);
-bool resetInfo(void);
+bool user_input_hal_selectNextScreen(void);
+bool user_input_hal_selectPreviousScreen(void);
+bool user_input_hal_selectDebugMode(void);
+bool user_input_hal_incrementStepsManually(void);
+bool user_input_hal_decrementStepsManually(void);
+bool user_input_hal_selectNewUnits(void);
+bool user_input_hal_selectNewGoal(void);
+bool user_input_hal_resetInfo(void);
 
 
 #endif

@@ -5,8 +5,9 @@
 
 bool SelectPreviousScreen(void)
 {
-    if (checkButton(LEFT) == PUSHED){
+    if (checkButton(RIGHT) == PUSHED){
         return true;
     }
     return false;
 }
+
