@@ -23,6 +23,7 @@ typedef struct {
     uint32_t millisSinceLastReset;
     unsigned long workoutStartTick;
     displayMode_t previousDisplayMode;
+    bool workoutStarted;        // Flag to indicate if a workout has started
     // For displaying temporary     messages over the top of everything else
     char *flashMessage;
 
@@ -40,7 +41,8 @@ typedef enum {
     DEVICE_STATE_MSG_CLEAR_FLASH_MESSAGE,
     DEVICE_STATE_MSG_SET_GOAL_REACHED,
     DEVICE_STATE_MSG_SET_WORKOUT_START_TICK,
-    DEVICE_STATE_MSG_SET_NEW_GOAL  // Add this new message type
+    DEVICE_STATE_MSG_SET_NEW_GOAL,  // Add this new message type
+    DEVICE_STATE_MSG_START_WORKOUT // New message type for workout started
 } DeviceStateMsgType_t;
 
 typedef union {
@@ -53,6 +55,7 @@ typedef union {
     const char* flashMessage;
     bool goalReached;
     unsigned long workoutStartTick;
+    bool started; // For workout started message
 } DeviceStateMsgData_t;
 
 typedef struct {
@@ -94,7 +97,7 @@ void initDeviceState(void) {
     deviceState->previousDisplayMode = DISPLAY_STEPS;  // Add this missing initialization
     deviceState->debugModeSerial = false;  // Add this missing initialization
     deviceState->distanceTravelledKm = 0;  // Add this missing initialization
-
+    deviceState->workoutStarted = false;  // Add this missing initialization
     // Prepare queue for future producers (modules migrating to queue-based updates)
     if (s_deviceStateQueue == NULL) {
         // Depth tuned conservatively; adjust as producers migrate
@@ -200,6 +203,13 @@ BaseType_t deviceStatePostSetNewGoal(uint32_t newGoal, TickType_t ticksToWait)
     return deviceStatePost_(&m, ticksToWait);
 }
 
+BaseType_t deviceStatePostWorkoutStarted(bool started, TickType_t ticksToWait)
+{
+    DeviceStateMsg_t m = { .type = DEVICE_STATE_MSG_START_WORKOUT };
+    m.data.started = started;
+    return deviceStatePost_(&m, ticksToWait);
+}
+
 BaseType_t deviceStateRequestSnapshot(DeviceStateSnapshot_t* snapshot, TickType_t ticksToWait)
 {
     uint8_t request = 1;
@@ -242,7 +252,7 @@ void deviceStateManager_Task(void* args)
             snapshot.previousDisplayMode = deviceState->previousDisplayMode;
             snapshot.debugModeSerial = deviceState->debugModeSerial;
             snapshot.distanceTravelledKm = deviceState->stepsTaken * M_PER_STEP; // Calculate here
-            
+            snapshot.workoutStarted = deviceState->workoutStarted; // Add workoutStarted to snapshot
             // Send snapshot back
             xQueueSend(s_snapshotResponseQueue, &snapshot, 0);
         }
@@ -266,6 +276,7 @@ void deviceStateManager_Task(void* args)
                 case DEVICE_STATE_MSG_RESET_WORKOUT:
                     deviceState->stepsTaken = 0;
                     deviceState->workoutStartTick = xTaskGetTickCount();
+                    deviceState->workoutStarted = false; // Reset workout started flag
                     break;
 
                 case DEVICE_STATE_MSG_SET_GOAL:
@@ -300,6 +311,9 @@ void deviceStateManager_Task(void* args)
                 case DEVICE_STATE_MSG_SET_NEW_GOAL:
                     deviceState->newGoal = msg.data.newGoal;
                     break;
+                
+                case DEVICE_STATE_MSG_START_WORKOUT:
+                    deviceState->workoutStarted = msg.data.started;
 
                 default:
                     // Unknown message; ignore

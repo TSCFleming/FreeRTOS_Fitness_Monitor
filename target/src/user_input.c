@@ -121,8 +121,9 @@ static void checkGoalUpdate(DeviceStateSnapshot_t deviceState)
     } else {
         if ((deviceState.displayMode == DISPLAY_SET_GOAL) && checkButton(DOWN) == PUSHED) {
             if (deviceState.newGoal > deviceState.stepsTaken) {
-                deviceState.goalReached = false;
+                deviceStatePostSetGoalReached(false, 0); // Reset goal reached flag
             }
+            
             deviceStatePostSetGoal(deviceState.newGoal, 0);
             deviceStatePostSetDisplayMode(DISPLAY_STEPS, 0);
             allowLongPress = false; // Protection against double-registering
@@ -140,6 +141,8 @@ static void updateStepGoal(DeviceStateSnapshot_t deviceState)
     // Set the new goal value, scaling to give the desired range
     uint32_t newGoal = readADC() * POT_SCALE_COEFF;
     newGoal = (newGoal / STEP_GOAL_ROUNDING) * STEP_GOAL_ROUNDING; // Round to the nearest 100 steps
+
+    
     if (newGoal == 0) { // Prevent a goal of zero, instead setting to the minimum goal (this also makes it easier to test the goal-reaching code on a small but non-zero target)
         newGoal = STEP_GOAL_ROUNDING;
     }

@@ -56,7 +56,7 @@ void displayUpdate(uint32_t currentTick)
         return; // Failed to get snapshot, skip this update
     }
 
-    uint16_t secondsElapsed = (uint16_t)((currentTick - snapshot.workoutStartTick) / configTICK_RATE_HZ);
+    uint16_t secondsElapsed = snapshot.workoutStarted ? (uint16_t)((currentTick - snapshot.workoutStartTick) / configTICK_RATE_HZ) : 0;
     // Flash message logic using snapshot
     if ((snapshot.displayMode == DISPLAY_FLASH_MESSAGE) && (!flashTicksInit)) {
         flashTicksInit = true;

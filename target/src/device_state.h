@@ -58,6 +58,7 @@ typedef struct {
     displayMode_t previousDisplayMode;
     bool debugModeSerial;
     uint32_t distanceTravelledKm;
+    bool workoutStarted;
 } DeviceStateSnapshot_t;
 
 
@@ -75,6 +76,7 @@ BaseType_t deviceStateRequestSnapshot(DeviceStateSnapshot_t* snapshot, TickType_
 BaseType_t deviceStatePostSetGoalReached(bool reached, TickType_t ticksToWait);
 BaseType_t deviceStatePostSetWorkoutStartTick(unsigned long tick, TickType_t ticksToWait);
 BaseType_t deviceStatePostSetNewGoal(uint32_t newGoal, TickType_t ticksToWait);
+BaseType_t deviceStatePostWorkoutStarted(bool started, TickType_t ticksToWait);
 
 void initDeviceState(void);
 
