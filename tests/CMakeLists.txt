@@ -87,6 +87,7 @@ target_include_directories(test_serial_interface PRIVATE ${SRC_DIR} ${MOCKS_DIR}
 add_unity_test(test_user_input 
    test_user_input.c 
    ${SRC_DIR}/user_input.c
+   ${SRC_DIR}/user_input_hal_tiva.c
    ${MOCKS_DIR}/tiva_mocks/gpio_mock.c
    ${MOCKS_DIR}/tiva_mocks/sysctl_mock.c
    ${MOCKS_DIR}/buttons4_mock.c
