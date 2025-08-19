@@ -78,7 +78,7 @@ void displayUpdate(uint32_t currentTick)
     
     switch (snapshot.displayMode) { // Use snapshot.displayMode
     case DISPLAY_STEPS:
-        displayValue("", "kCal", snapshot.caloriesBurned, 0, ALIGN_CENTRE, false);
+        displayValue("", "kCal", snapshot.caloriesBurned / 1000, 0, ALIGN_CENTRE, false);
 
         if (snapshot.displayUnits == UNITS_SI) { // Use snapshot.displayUnits
             displayValue("", "steps", snapshot.stepsTaken, 1, ALIGN_CENTRE, false); // Use snapshot.stepsTaken

@@ -5,9 +5,9 @@
 #define STEP_THRESHOLD_LOW 235
 #define STEP_REMINDER_MS 3000
 
-#define CALORIES_PER_STEP_WALKING(weight_kg) ((weight_kg) * 400 / 100)
+#define CALORIES_PER_STEP_WALKING(weight_kg) (1000 * (weight_kg) * 0.00053)
 // Running: approximately 0.063 calories per step per kg of body weight  
-#define CALORIES_PER_STEP_RUNNING(weight_kg) ((weight_kg) * 63 / 1000)
+#define CALORIES_PER_STEP_RUNNING(weight_kg) (1000 * (weight_kg) * 0.00137)
 
 #include "device_state.h"
 void updateStepLogic(void);

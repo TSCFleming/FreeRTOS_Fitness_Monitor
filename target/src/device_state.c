@@ -333,6 +333,9 @@ void deviceStateManager_Task(void* args)
                 
                 case DEVICE_STATE_MSG_SET_RESET_TICK:
                     deviceState->resetTick = msg.data.resetTick;
+                
+                case DEVICE_STATE_MSG_SET_CALORIES_BURNED:
+                    deviceState->caloriesBurned = msg.data.caloriesBurned;
 
                 default:
                     // Unknown message; ignore
