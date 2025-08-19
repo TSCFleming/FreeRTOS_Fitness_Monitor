@@ -279,9 +279,21 @@ void deviceStateManager_Task(void* args)
                     break;
 
                 case DEVICE_STATE_MSG_RESET_WORKOUT:
+                    deviceState->displayMode = DISPLAY_STEPS;
                     deviceState->stepsTaken = 0;
-                    deviceState->workoutStartTick = xTaskGetTickCount();
-                    deviceState->workoutStarted = false; // Reset workout started flag
+                    deviceState->currentGoal = TARGET_DISTANCE_DEFAULT;
+                    deviceState->debugMode = false;
+                    deviceState->displayUnits= UNITS_SI;
+                    deviceState->workoutStartTick = 0;
+                    deviceState->distanceUnits = UNITS_SI;
+                    deviceState->resetTick = 0;
+                    deviceState->flashMessage = NULL;
+                    deviceState->goalReached = false;  // Add this missing initialization
+                    deviceState->newGoal = TARGET_DISTANCE_DEFAULT;  // Add this missing initialization
+                    deviceState->previousDisplayMode = DISPLAY_STEPS;  // Add this missing initialization
+                    deviceState->debugModeSerial = false;  // Add this missing initialization
+                    deviceState->distanceTravelledKm = 0;  // Add this missing initialization
+                    deviceState->workoutStarted = false;  // Add this missing initialization
                     break;
 
                 case DEVICE_STATE_MSG_SET_GOAL:
