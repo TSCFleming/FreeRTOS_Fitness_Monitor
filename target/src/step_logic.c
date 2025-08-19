@@ -7,63 +7,95 @@
 
 #define BUFFER_SIZE 20
 
-void updateStepLogic(void)
+static unsigned long lastStepTick = 0;
+static uint8_t stepHigh = false;
+static bool initBuffer = false;
+static Average_t* averageAccBufferx;
+static Average_t* averageAccBuffery;
+static Average_t* averageAccBufferz;
+
+static void initializeAccelerometerBuffers(void)
 {
-    DeviceStateSnapshot_t snapshot;
-    if (deviceStateRequestSnapshot(&snapshot, pdMS_TO_TICKS(10)) != pdPASS) {
-        return; 
-    }
-
-    static uint8_t stepHigh = false;
-    static bool initBuffer = false;
-
-    static Average_t* averageAccBufferx;
-    static Average_t* averageAccBuffery;
-    static Average_t* averageAccBufferz;
-    vector3_t acc = accelerometerGet();
-
     if (!initBuffer) {
         averageAccBufferx = averageBufferInit(BUFFER_SIZE);
         averageAccBuffery = averageBufferInit(BUFFER_SIZE);
         averageAccBufferz = averageBufferInit(BUFFER_SIZE);
         initBuffer = true;
     }
+}
 
+static uint16_t calculateCombinedAcceleration(void)
+{
+    vector3_t acc = accelerometerGet();
+    
     averageBufferAddValue(averageAccBufferx, acc.x);
     averageBufferAddValue(averageAccBuffery, acc.y);
     averageBufferAddValue(averageAccBufferz, acc.z);
 
-    uint16_t bufferedx =  averageBufferContents(averageAccBufferx);
-    uint16_t bufferedy =  averageBufferContents(averageAccBuffery);
-    uint16_t bufferedz =  averageBufferContents(averageAccBufferz);
-    uint16_t combined = sqrt(
+    uint16_t bufferedx = averageBufferContents(averageAccBufferx);
+    uint16_t bufferedy = averageBufferContents(averageAccBuffery);
+    uint16_t bufferedz = averageBufferContents(averageAccBufferz);
+    
+    return sqrt(
         (bufferedx * bufferedx) +
         (bufferedy * bufferedy) +
         (bufferedz * bufferedz)
     );
+}
 
+static void processStepDetection(uint16_t combined)
+{
     if (combined >= STEP_THRESHOLD_HIGH && stepHigh == false) {
         stepHigh = true;
-
-        // Queue-based step increment
+        lastStepTick = readCurrentTick();
         deviceStatePostIncrementSteps(1, 0);
-        // Use local step count for goal check to avoid race condition
-
-        // flash a message if the user has reached their goal
-        
     } else if (combined <= STEP_THRESHOLD_LOW) {
         stepHigh = false;
     }
+}
 
-    // Don't start the workout until the user begins walking
-    if ((snapshot.stepsTaken >= 1) && (!snapshot.workoutStarted)) { // First step detected
+static void handleWorkoutStart(const DeviceStateSnapshot_t* snapshot)
+{
+    if ((snapshot->stepsTaken >= 1) && (!snapshot->workoutStarted)) {
         deviceStatePostSetWorkoutStartTick(readCurrentTick(), 0);
-        deviceStatePostWorkoutStarted(true, 0); // Mark workout as started
+        deviceStatePostWorkoutStarted(true, 0);
     }
-    if ((snapshot.stepsTaken >= snapshot.currentGoal) && (!snapshot.goalReached)) {
+}
+
+static void checkGoalReached(const DeviceStateSnapshot_t* snapshot)
+{
+    if ((snapshot->stepsTaken >= snapshot->currentGoal) && (!snapshot->goalReached)) {
         deviceStatePostSetDisplayMode(DISPLAY_FLASH_MESSAGE, 0);
         deviceStatePostSetFlashMessage("Goal reached!!", 0);
-        // Post goal reached flag via queue system too
         deviceStatePostSetGoalReached(true, 0);
     }
+}
+
+static void handleStepReminder(void)
+{
+    if ((1000 * (readCurrentTick() - lastStepTick) / configTICK_RATE_HZ) >= STEP_REMINDER_MS) {
+        deviceStatePostSetDisplayMode(DISPLAY_FLASH_MESSAGE, 0);
+        deviceStatePostSetFlashMessage("Get moving!", 0);
+        lastStepTick = readCurrentTick();
+    }
+}
+
+void updateStepLogic(void)
+{
+    DeviceStateSnapshot_t snapshot;
+    if (deviceStateRequestSnapshot(&snapshot, pdMS_TO_TICKS(10)) != pdPASS) {
+        return; 
+    }
+    
+    initializeAccelerometerBuffers();
+    
+    uint16_t combined = calculateCombinedAcceleration();
+    
+    processStepDetection(combined);
+    
+    handleWorkoutStart(&snapshot);
+    
+    checkGoalReached(&snapshot);
+    
+    handleStepReminder();
 }

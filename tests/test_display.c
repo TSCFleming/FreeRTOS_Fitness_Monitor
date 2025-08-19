@@ -214,3 +214,4 @@ void test_displayUpdate_snapshot_failure(void)
     // Should not attempt to draw anything if snapshot fails
     TEST_ASSERT_EQUAL(0, OLEDStringDraw_fake.call_count);
 }
+

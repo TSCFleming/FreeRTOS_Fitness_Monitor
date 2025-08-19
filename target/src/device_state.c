@@ -26,7 +26,6 @@ typedef struct {
     bool workoutStarted;        // Flag to indicate if a workout has started
     // For displaying temporary     messages over the top of everything else
     char *flashMessage;
-
 } deviceState_t;
 
 typedef enum {
@@ -43,7 +42,7 @@ typedef enum {
     DEVICE_STATE_MSG_SET_WORKOUT_START_TICK,
     DEVICE_STATE_MSG_SET_NEW_GOAL,  // Add this new message type
     DEVICE_STATE_MSG_START_WORKOUT, // New message type for workout started
-    DEVICE_STATE_MSG_SET_RESET_TICK
+    DEVICE_STATE_MSG_SET_RESET_TICK,
 } DeviceStateMsgType_t;
 
 typedef union {
