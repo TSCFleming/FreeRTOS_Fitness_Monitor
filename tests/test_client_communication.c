@@ -390,7 +390,7 @@ void test_client_communication_handle_fm_command_sets_goal(void)
 
     // Test with invalid command
     result = handleFmCommand("set_goal=invalid", state, NULL, NULL);
-    TEST_ASSERT_EQUAL_STRING("error: not a valid number", result);
+    TEST_ASSERT_EQUAL_STRING("error: invalid number", result);
 }
 
 void test_client_communication_handle_fm_command_invalid_command(void)
