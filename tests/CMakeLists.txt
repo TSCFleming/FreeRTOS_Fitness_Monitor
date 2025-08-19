@@ -63,15 +63,15 @@ add_unity_test(test_client_communication
 target_include_directories(test_client_communication PRIVATE ${SRC_DIR} ${MOCKS_DIR})
 
 
-# ADC_read module (uncomment below when using)
-add_unity_test(test_adc_read 
-    test_adc_read.c
-    ${SRC_DIR}/ADC_read.c
+# ADC_handler module (uncomment below when using)
+add_unity_test(test_adc_handler 
+    test_adc_handler.c
+    ${SRC_DIR}/ADC_handler.c
     ${SRC_DIR}/adc_hal_tiva.c
     ${MOCKS_DIR}/tiva_mocks/adc_mock.c
     ${MOCKS_DIR}/tiva_mocks/sysctl_mock.c
     ${MOCKS_DIR}/average_mock.c)
-target_include_directories(test_adc_read PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR})
+target_include_directories(test_adc_handler PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR})
 
 add_unity_test(test_serial_interface 
    test_serial_interface.c
@@ -93,7 +93,7 @@ add_unity_test(test_user_input
    ${MOCKS_DIR}/buttons4_mock.c
    ${MOCKS_DIR}/display_mock.c
    ${MOCKS_DIR}/switches_mock.c
-   ${MOCKS_DIR}/adc_read_mock.c
+   ${MOCKS_DIR}/adc_handler_mock.c
    ${MOCKS_DIR}/device_state_mock.c
    ${MOCKS_DIR}/clock_mock.c)
 target_include_directories(test_user_input PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR})

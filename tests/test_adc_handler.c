@@ -1,5 +1,5 @@
 #include "unity.h"
-#include "ADC_read.h"
+#include "ADC_handler.h"
 #include "adc_hal.h"
 
 #include "fff.h"
@@ -170,8 +170,6 @@ void test_adc_init_initialises_average(void)
     // Assert
     TEST_ASSERT_EQUAL(1, averageBufferInit_fake.call_count);
     TEST_ASSERT_EQUAL(10, averageBufferInit_fake.arg0_val);    
-    // TODO: assert that the average initialisation function is called once
-    // TODO: assert that the first argument passed is the correct buffer size
 }
 
 /* Test cases - pollADC */

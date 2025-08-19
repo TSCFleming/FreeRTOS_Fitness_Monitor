@@ -184,8 +184,9 @@ bool getQueriedJSON(DeviceStateSnapshot_t deviceState, QueryType_t query, char j
             *jsonBufferOffset += snprintf(jsonBuffer + *jsonBufferOffset, JSON_BUFFER_SIZE - *jsonBufferOffset,
                 "\"%s\": \"%s\", ", fields[i].key, fields[i].value);
         }
-    } else if (query == GET_PROGRESS) { //TODO: Specify units for progress
-        *jsonBufferOffset += snprintf(jsonBuffer + *jsonBufferOffset, JSON_BUFFER_SIZE - *jsonBufferOffset,"\"%s\": \"%s/%s\", ", "goalProgress", deviceStateStrings.stepsTaken, deviceStateStrings.currentGoal);
+    } else if (query == GET_PROGRESS) {
+        *jsonBufferOffset += snprintf(jsonBuffer + *jsonBufferOffset, JSON_BUFFER_SIZE - *jsonBufferOffset,"\"%s\": \"%s/%s %s\", ",
+            "goalProgress", deviceStateStrings.stepsTaken, deviceStateStrings.currentGoal, deviceStateStrings.distanceUnitSetting);
     } 
 
     if (*jsonBufferOffset >= JSON_BUFFER_SIZE) {
