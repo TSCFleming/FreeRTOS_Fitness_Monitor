@@ -286,7 +286,7 @@ void deviceStateManager_Task(void* args)
                     deviceState->displayUnits= UNITS_SI;
                     deviceState->workoutStartTick = 0;
                     deviceState->distanceUnits = UNITS_SI;
-                    deviceState->resetTick = 0;
+                    deviceState->resetTick = readCurrentTick();
                     deviceState->flashMessage = NULL;
                     deviceState->goalReached = false;  // Add this missing initialization
                     deviceState->newGoal = TARGET_DISTANCE_DEFAULT;  // Add this missing initialization

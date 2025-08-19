@@ -157,14 +157,14 @@ Test FM-AC-017 — fm!get payload content and types (Req 7.6)
 - Steps:
   1) Send: fm!get
 - Expected (fields present with reasonable values/types):
-  - step_count: integer, ≥ 0
-  - distance_km: number, ≥ 0, consistent with steps (non-decreasing if steps non-decreasing)
-  - step_goal: integer, ≥ 0
-  - step_unit: string (e.g., "steps")
-  - distance_unit: string (e.g., "km" or "mi")
-  - screen: string (current screen name)
-  - mode: string (e.g., "normal" or "test")
-  - uptime_ms: integer, ≥ 0
+  - stepCount: string representing integer, ≥ 0
+  - distanceTravelledKm: string representing number, ≥ 0, consistent with steps
+  - stepGoal: string representing integer, ≥ 0
+  - stepUnitSetting: string ("steps" or "percentage")
+  - distanceUnitSetting: string ("km" or "miles")
+  - currentScreenName: string ("steps", "distance", "goal Setting", or "flash Message")
+  - currentModeName: string ("debug" or "operation")
+  - millisSinceLastReset: string representing non-negative integer
 
 Test FM-AC-018 — One response per command; no unsolicited messages (Req 7.1)
 - Preconditions: Connected client session.
@@ -178,12 +178,12 @@ Test FM-AC-018 — One response per command; no unsolicited messages (Req 7.1)
 Test FM-AC-019 — Protocol parity with UI actions (Req 7.4)
 - Preconditions: Device idle; fm!get working.
 - Steps:
-  1) Change units via protocol (e.g., fm!set distance_unit=mi). Verify UI shows miles.
-  2) Toggle displayed metric via protocol. Verify UI switches screens.
-  3) Set goal via protocol (e.g., fm!set goal=1234). Verify UI shows 1234 and fm!get reflects it.
-  4) Enter test mode via protocol. Verify UI indicates test mode.
-  5) In test mode, set step_count via protocol (e.g., fm!set step_count=200). Verify UI and fm!get match.
-  6) In test mode, set distance via protocol (e.g., fm!set distance=0.50 in current units). Verify UI and fm!get match.
+  1) Change units via protocol: fm!switch_units_Alt then fm!switch_units_SI. Verify UI shows correct units.
+  2) Toggle displayed metric via protocol: fm!step_screen, fm!distance_screen, fm!goal_screen. Verify UI switches screens.
+  3) Set goal via protocol: fm!set_goal=1234. Verify UI shows 1234 and fm!get reflects it.
+  4) Reset via protocol: fm!reset. Verify UI shows reset state and flash message.
+  5) In test mode, set step count via protocol: fm!test_steps=200. Verify UI and fm!get match.
+  6) Get goal progress via protocol: fm!get_goal_progress. Verify response format.
 - Expected:
   - Each action succeeds with "status": "ok".
   - UI and fm!get remain consistent after each change.

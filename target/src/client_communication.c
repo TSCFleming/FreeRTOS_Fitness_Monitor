@@ -30,8 +30,7 @@ void pollClientCommunication(void)
     if (deviceStateRequestSnapshot(&snapshot, pdMS_TO_TICKS(10)) != pdPASS) {
         return; // Failed to get snapshot, skip this update
     }
-
-
+   
     if (serialRecieveUntilNewline(receiveStr, MAX_SERIAL_STR_LEN)) {
         // Process the received command
         char* response = clientGetResponseJSON(receiveStr, snapshot);

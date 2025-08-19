@@ -55,6 +55,7 @@ char* serialRecieveUntilNewline(char* receiveStr, uint16_t maxLength)
             // Copy to output
             strncpy(receiveStr, rxBuffer, maxLength);
             rxIndex = 0; // Reset for next command
+            // receiveStr[rxIndex++] = '\0'; // Ensure null termination
             return receiveStr;
         }
 
