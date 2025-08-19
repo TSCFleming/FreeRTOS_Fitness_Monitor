@@ -1,0 +1,21 @@
+#ifndef IIRFILTER_H_
+#define IIRFILTER_H_
+
+#include <stdint.h>
+#include <stdbool.h>
+#include <stddef.h>
+
+#define FILTER_BUFFER_SIZE 3
+
+
+typedef struct {
+    float alphas[FILTER_BUFFER_SIZE];
+    float betas[FILTER_BUFFER_SIZE];
+} FilterCoefficients_t;
+
+
+void writeToBuffer(float value, float* buffer, size_t size);
+void updateFilteredBuffer(const FilterCoefficients_t* coeffs, float* outputBuffer, float* inputBuffer);
+
+
+#endif // IIRFILTER_H_

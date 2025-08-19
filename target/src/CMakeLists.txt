@@ -12,6 +12,7 @@ add_tiva_executable(fitness-tracker
     step_logic.c
     average.c
     client_communication.c
+    IIRFilter.c
     device_state.c
     adc_hal_tiva.c
     display_hal_tiva.c

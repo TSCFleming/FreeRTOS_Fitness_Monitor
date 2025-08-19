@@ -137,7 +137,7 @@ add_unity_test(test_step_logic
    ${MOCKS_DIR}/accelerometer_mock.c
    ${MOCKS_DIR}/device_state_mock.c
    ${MOCKS_DIR}/clock_mock.c
-   ${MOCKS_DIR}/average_mock.c)
+   ${MOCKS_DIR}/IIRFilter_mock.c)
 target_include_directories(test_step_logic PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR})
 
 
