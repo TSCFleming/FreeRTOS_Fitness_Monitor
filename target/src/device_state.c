@@ -331,9 +331,11 @@ void deviceStateManager_Task(void* args)
                 
                 case DEVICE_STATE_MSG_START_WORKOUT:
                     deviceState->workoutStarted = msg.data.started;
+                    break;
                 
                 case DEVICE_STATE_MSG_SET_RESET_TICK:
                     deviceState->resetTick = msg.data.resetTick;
+                    break;
 
                 default:
                     // Unknown message; ignore

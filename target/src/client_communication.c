@@ -24,11 +24,13 @@
  *******************************************/
 void pollClientCommunication(void)
 {
-    char* receiveStr = "";
+    char receiveStr[MAX_SERIAL_STR_LEN + 1];
+    
     DeviceStateSnapshot_t snapshot;
     if (deviceStateRequestSnapshot(&snapshot, pdMS_TO_TICKS(10)) != pdPASS) {
         return; // Failed to get snapshot, skip this update
     }
+
 
     if (serialRecieveUntilNewline(receiveStr, MAX_SERIAL_STR_LEN)) {
         // Process the received command

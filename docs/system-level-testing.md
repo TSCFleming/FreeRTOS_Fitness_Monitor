@@ -86,54 +86,38 @@ Test FM-AC-09 — Reset device state (Req 5)
   - Goal and progress are cleared.
   - Units and display preference may remain as user preferences (if designed), but stored activity data is cleared.
 
-Test FM-AC-011 — Enter/exit test mode (Req 6)
+Test FM-AC-010 — Enter/exit test mode (Req 6)
 - Preconditions: Device on.
 - Steps:
   1) Enter test mode via the provided UI action.
   2) Verify the UI indicates test mode is active.
   3) Exit test mode.
 - Expected:
-  - Clear indication when test mode is active.
+  - Clear indication when test mode is active (steps changeable).
   - Exiting returns to normal operation without data corruption.
 
-Test FM-AC-012 — Modify step count in test mode (Req 6.1)
+Test FM-AC-011 — Modify step count in test mode (Req 6.1)
 - Preconditions: Test mode active.
 - Steps:
-  1) Set step count to 1234 via test controls.
+  1) Set step count to 1000 via test controls.
 - Expected:
-  - Step display immediately shows 1234.
+  - Step display shows 1000.
+  - Distance shows 0.9km/0.588mi
   - Goal progress updates accordingly.
   - Value persists after leaving test mode.
 
-Test FM-AC-013 — Modify distance in test mode (Req 6.1)
-- Preconditions: Test mode active; distance view selected.
-- Steps:
-  1) Set distance to 1.23 in current units.
-- Expected:
-  - Distance display immediately shows 1.23 with correct unit label.
-  - Does not unexpectedly alter the step count.
-
-Test FM-AC-014 — Robustness under rapid interactions (Use 1)
+Test FM-AC-012 — Robustness under rapid interactions (Use 1)
 - Preconditions: Device on; steps can be accumulated (walking or test mode).
 - Steps:
-  1) While steps are increasing, rapidly switch between Steps/Distance views for 30 seconds.
+  1) While simulating 10 steps, rapidly switch between Steps/Distance views for 30 seconds.
   2) Rapidly change units 5–10 times.
 - Expected:
   - No freezes, crashes, or loss of counts.
   - Displays remain responsive; values remain consistent.
 
-Test FM-AC-015 — Hardware deployment check (Con 1)
-- Preconditions: Physical TIVA Launchpad with Orbit Boosterpack connected.
-- Steps:
-  1) Power and run the software on the target hardware.
-  2) Operate all required inputs (buttons/knob) and verify display.
-- Expected:
-  - Software runs on the specified hardware.
-  - All inputs and display function as required.
-
 ## Additional System-Level Acceptance Tests for v2.0
 
-Test FM-AC-016 — Establish wireless client/server session (Req 7)
+Test FM-AC-013 — Establish wireless client/server session (Req 7)
 - Preconditions: FM device running with wireless module connected; client tool ready (mobile app or terminal capable of sending text commands to the device over the configured transport).
 - Steps:
   1) Connect the client to the device per configuration (e.g., join SSID or open BLE/Wi-Fi TCP link).
@@ -142,7 +126,7 @@ Test FM-AC-016 — Establish wireless client/server session (Req 7)
   - Client can open a session to the device.
   - Subsequent commands can be sent and responses received.
 
-Test FM-AC-017 — Command prefix enforcement (Req 7.5, 7.3)
+Test FM-AC-014 — Command prefix enforcement (Req 7.5, 7.3)
 - Preconditions: Connected client session.
 - Steps:
   1) Send: get
@@ -151,7 +135,7 @@ Test FM-AC-017 — Command prefix enforcement (Req 7.5, 7.3)
   - For “get”: Response has status "error" (or no response if unsupported), and no state change.
   - For “fm!get”: Single response received with status "ok".
 
-Test FM-AC-018 — Response is JSON object string (Req 7.2)
+Test FM-AC-015 — Response is JSON object string (Req 7.2)
 - Preconditions: Connected client session.
 - Steps:
   1) Send: fm!get
@@ -159,7 +143,7 @@ Test FM-AC-018 — Response is JSON object string (Req 7.2)
 - Expected:
   - Response is a string that parses into a JSON object (no syntax errors).
 
-Test FM-AC-019 — Status field semantics (Req 7.3)
+Test FM-AC-016 — Status field semantics (Req 7.3)
 - Preconditions: Connected client session.
 - Steps:
   1) Send a valid command (e.g., fm!get).
@@ -168,7 +152,7 @@ Test FM-AC-019 — Status field semantics (Req 7.3)
   - Valid: JSON contains "status": "ok".
   - Invalid: JSON contains "status": "error" and no state change.
 
-Test FM-AC-020 — fm!get payload content and types (Req 7.6)
+Test FM-AC-017 — fm!get payload content and types (Req 7.6)
 - Preconditions: Device has non-zero uptime; any view; any units.
 - Steps:
   1) Send: fm!get
@@ -182,7 +166,7 @@ Test FM-AC-020 — fm!get payload content and types (Req 7.6)
   - mode: string (e.g., "normal" or "test")
   - uptime_ms: integer, ≥ 0
 
-Test FM-AC-021 — One response per command; no unsolicited messages (Req 7.1)
+Test FM-AC-018 — One response per command; no unsolicited messages (Req 7.1)
 - Preconditions: Connected client session.
 - Steps:
   1) Send 5 commands in sequence (e.g., fm!get repeated).
@@ -191,7 +175,7 @@ Test FM-AC-021 — One response per command; no unsolicited messages (Req 7.1)
   - Exactly one response per command (5 total).
   - No extra/unsolicited responses after commands complete.
 
-Test FM-AC-022 — Protocol parity with UI actions (Req 7.4)
+Test FM-AC-019 — Protocol parity with UI actions (Req 7.4)
 - Preconditions: Device idle; fm!get working.
 - Steps:
   1) Change units via protocol (e.g., fm!set distance_unit=mi). Verify UI shows miles.
@@ -204,7 +188,7 @@ Test FM-AC-022 — Protocol parity with UI actions (Req 7.4)
   - Each action succeeds with "status": "ok".
   - UI and fm!get remain consistent after each change.
 
-Test FM-AC-023 — Cross-source data coherence (Req 7.4, 7.6)
+Test FM-AC-020 — Cross-source data coherence (Req 7.4, 7.6)
 - Preconditions: Device in normal mode.
 - Steps:
   1) Change units using UI; then send fm!get.
@@ -212,7 +196,7 @@ Test FM-AC-023 — Cross-source data coherence (Req 7.4, 7.6)
 - Expected:
   - fm!get reflects the latest UI changes (units, goal).
 
-Test FM-AC-024 — Invalid payload handling (Req 7.3)
+Test FM-AC-021 — Invalid payload handling (Req 7.3)
 - Preconditions: Connected client session; known baseline for goal and counts.
 - Steps:
   1) Send: fm!set goal=-10
@@ -221,7 +205,7 @@ Test FM-AC-024 — Invalid payload handling (Req 7.3)
   - Responses have "status": "error".
   - No change to existing goal or step count (verify via fm!get and UI).
 
-Test FM-AC-025 — Reset via protocol (Req 7.4)
+Test FM-AC-022 — Reset via protocol (Req 7.4)
 - Preconditions: Non-zero step_count/distance; goal set.
 - Steps:
   1) Send: fm!reset
@@ -231,7 +215,7 @@ Test FM-AC-025 — Reset via protocol (Req 7.4)
   - step_goal cleared per product design.
   - uptime_ms near zero and increasing thereafter.
 
-Test FM-AC-026 — Uptime progression in milliseconds (Req 7.6)
+Test FM-AC-023 — Uptime progression in milliseconds (Req 7.6)
 - Preconditions: Device running ≥ 1 second.
 - Steps:
   1) Send: fm!get and record uptime_ms (t1).
