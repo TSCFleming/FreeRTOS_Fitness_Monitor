@@ -26,6 +26,7 @@ typedef struct {
     bool workoutStarted;        // Flag to indicate if a workout has started
     // For displaying temporary     messages over the top of everything else
     char *flashMessage;
+    uint32_t caloriesBurned; // New field for calories burned
 } deviceState_t;
 
 typedef enum {
@@ -43,6 +44,7 @@ typedef enum {
     DEVICE_STATE_MSG_SET_NEW_GOAL,  // Add this new message type
     DEVICE_STATE_MSG_START_WORKOUT, // New message type for workout started
     DEVICE_STATE_MSG_SET_RESET_TICK,
+    DEVICE_STATE_MSG_SET_CALORIES_BURNED, // New message type for calories burned   
 } DeviceStateMsgType_t;
 
 typedef union {
@@ -57,6 +59,7 @@ typedef union {
     unsigned long workoutStartTick;
     unsigned long resetTick;
     bool started; // For workout started message
+    uint32_t caloriesBurned; // For calories burned message
 } DeviceStateMsgData_t;
 
 typedef struct {
@@ -99,7 +102,7 @@ void initDeviceState(void) {
     deviceState->debugModeSerial = false;  // Add this missing initialization
     deviceState->distanceTravelledKm = 0;  // Add this missing initialization
     deviceState->workoutStarted = false;  // Add this missing initialization
-
+    deviceState->caloriesBurned = 0; // Initialize calories burned
 
     s_deviceStateQueue = xQueueCreate(16, sizeof(DeviceStateMsg_t));
     s_snapshotRequestQueue = xQueueCreate(4, sizeof(uint8_t));
@@ -215,6 +218,13 @@ BaseType_t deviceStatePostSetResetTick(unsigned long tick, TickType_t ticksToWai
     return deviceStatePost_(&m, ticksToWait);
 }
 
+BaseType_t deviceStatePostSetCaloriesBurned(uint32_t calories, TickType_t ticksToWait)
+{
+    DeviceStateMsg_t m = { .type = DEVICE_STATE_MSG_SET_CALORIES_BURNED };
+    m.data.caloriesBurned = calories;
+    return deviceStatePost_(&m, ticksToWait);
+}
+
 BaseType_t deviceStateRequestSnapshot(DeviceStateSnapshot_t* snapshot, TickType_t ticksToWait)
 {
     uint8_t request = 1;
@@ -257,6 +267,7 @@ void deviceStateManager_Task(void* args)
             snapshot.previousDisplayMode = deviceState->previousDisplayMode;
             snapshot.distanceTravelledKm = deviceState->stepsTaken * M_PER_STEP; // Calculate here
             snapshot.workoutStarted = deviceState->workoutStarted; // Add workoutStarted to snapshot
+            snapshot.caloriesBurned = deviceState->caloriesBurned; // Add calories burned to snapshot
             // Send snapshot back
             xQueueSend(s_snapshotResponseQueue, &snapshot, 0);
         }
@@ -278,6 +289,7 @@ void deviceStateManager_Task(void* args)
                     break;
 
                 case DEVICE_STATE_MSG_RESET_WORKOUT:
+                    deviceState->caloriesBurned = 0; // Reset calories burned
                     deviceState->stepsTaken = 0;
                     deviceState->workoutStartTick = xTaskGetTickCount();
                     deviceState->workoutStarted = false; // Reset workout started flag

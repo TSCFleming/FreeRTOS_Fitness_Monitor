@@ -6,6 +6,8 @@
 #include "device_state_mock.h"
 #include "fff.h"
 DEFINE_FFF_GLOBALS;
+#include "clock_mock.h"
+
 
 #include <string.h>
 #include <stdbool.h>

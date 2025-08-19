@@ -19,7 +19,7 @@
 #include "device_state.h"
 #include "display_hal.h"
 #include "FreeRTOS.h"
-
+#include "clock.h"
 
 uint8_t display_width = 0;
 
@@ -75,10 +75,11 @@ void displayUpdate(uint32_t currentTick)
     
     char toDraw[display_width+1];
     uint32_t mTravelled = 0;
-
+    
     switch (snapshot.displayMode) { // Use snapshot.displayMode
     case DISPLAY_STEPS:
-        displayLine("", 0, ALIGN_CENTRE);
+        displayValue("", "kCal", snapshot.caloriesBurned, 0, ALIGN_CENTRE, false);
+
         if (snapshot.displayUnits == UNITS_SI) { // Use snapshot.displayUnits
             displayValue("", "steps", snapshot.stepsTaken, 1, ALIGN_CENTRE, false); // Use snapshot.stepsTaken
         } else {

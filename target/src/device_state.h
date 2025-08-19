@@ -58,6 +58,7 @@ typedef struct {
     displayMode_t previousDisplayMode;
     uint32_t distanceTravelledKm;
     bool workoutStarted;
+    uint32_t caloriesBurned; // New field for calories burned
 } DeviceStateSnapshot_t;
 
 
@@ -76,7 +77,7 @@ BaseType_t deviceStatePostSetWorkoutStartTick(unsigned long tick, TickType_t tic
 BaseType_t deviceStatePostSetNewGoal(uint32_t newGoal, TickType_t ticksToWait);
 BaseType_t deviceStatePostWorkoutStarted(bool started, TickType_t ticksToWait);
 BaseType_t deviceStatePostSetResetTick(unsigned long tick, TickType_t ticksToWait);
-
+BaseType_t deviceStatePostSetCaloriesBurned(uint32_t calories, TickType_t ticksToWait);
 
 void initDeviceState(void);
 void deviceStateManager_Task(void* args);

@@ -43,11 +43,12 @@ static uint16_t calculateCombinedAcceleration(void)
     );
 }
 
-static void processStepDetection(uint16_t combined)
+static void processStepDetection(uint16_t combined, const DeviceStateSnapshot_t* snapshot)
 {
     if (combined >= STEP_THRESHOLD_HIGH && stepHigh == false) {
         stepHigh = true;
         lastStepTick = readCurrentTick();
+        deviceStatePostSetCaloriesBurned(snapshot->caloriesBurned + CALORIES_PER_STEP_RUNNING(70), 0); // Assuming a weight of 70 kg
         deviceStatePostIncrementSteps(1, 0);
     } else if (combined <= STEP_THRESHOLD_LOW) {
         stepHigh = false;
@@ -91,7 +92,7 @@ void updateStepLogic(void)
     
     uint16_t combined = calculateCombinedAcceleration();
     
-    processStepDetection(combined);
+    processStepDetection(combined, &snapshot);
     
     handleWorkoutStart(&snapshot);
     

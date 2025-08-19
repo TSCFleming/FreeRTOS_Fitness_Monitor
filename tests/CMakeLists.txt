@@ -49,7 +49,8 @@ add_unity_test(test_display
    ${SRC_DIR}/display_hal_tiva.c
    ${TIVAWARE_DIR}/utils/ustdlib.c
    ${MOCKS_DIR}/tiva_mocks/OrbitOLEDInterface_mock.c
-   ${MOCKS_DIR}/device_state_mock.c)
+   ${MOCKS_DIR}/device_state_mock.c
+   ${MOCKS_DIR}/clock_mock.c)
 target_include_directories(test_display PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR} ${LIBS_DIR})
 
 
