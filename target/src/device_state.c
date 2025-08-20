@@ -44,7 +44,8 @@ typedef enum {
     DEVICE_STATE_MSG_SET_NEW_GOAL,  // Add this new message type
     DEVICE_STATE_MSG_START_WORKOUT, // New message type for workout started
     DEVICE_STATE_MSG_SET_RESET_TICK,
-    DEVICE_STATE_MSG_SET_CALORIES_BURNED, // New message type for calories burned   
+    DEVICE_STATE_MSG_SET_CALORIES_BURNED, // New message type for calories burned 
+    DEVICE_STATE_MSG_SET_PREVIOUS_DISPLAY_MODE  
 } DeviceStateMsgType_t;
 
 typedef union {
@@ -60,6 +61,7 @@ typedef union {
     unsigned long resetTick;
     bool started; // For workout started message
     uint32_t caloriesBurned; // For calories burned message
+    displayMode_t previousDisplayMode; // For previous display mode message
 } DeviceStateMsgData_t;
 
 typedef struct {
@@ -125,6 +127,13 @@ static BaseType_t deviceStatePost_(const DeviceStateMsg_t* msg, TickType_t ticks
 BaseType_t deviceStatePostSetDisplayMode(uint8_t mode, TickType_t ticksToWait)
 {
     DeviceStateMsg_t m = { .type = DEVICE_STATE_MSG_SET_DISPLAY_MODE };
+    m.data.displayMode = mode;
+    return deviceStatePost_(&m, ticksToWait);
+}
+
+BaseType_t deviceStatePostPreviousDisplayMode(uint8_t mode, TickType_t ticksToWait)
+{
+    DeviceStateMsg_t m = { .type = DEVICE_STATE_MSG_SET_PREVIOUS_DISPLAY_MODE };
     m.data.displayMode = mode;
     return deviceStatePost_(&m, ticksToWait);
 }
@@ -268,6 +277,7 @@ void deviceStateManager_Task(void* args)
             snapshot.distanceTravelledKm = deviceState->stepsTaken * M_PER_STEP; // Calculate here
             snapshot.workoutStarted = deviceState->workoutStarted; // Add workoutStarted to snapshot
             snapshot.caloriesBurned = deviceState->caloriesBurned; // Add calories burned to snapshot
+
             // Send snapshot back
             xQueueSend(s_snapshotResponseQueue, &snapshot, 0);
         }
@@ -277,6 +287,7 @@ void deviceStateManager_Task(void* args)
         if (xQueueReceive(s_deviceStateQueue, &msg, pdMS_TO_TICKS(1)) == pdPASS) {
             switch (msg.type) {
                 case DEVICE_STATE_MSG_SET_DISPLAY_MODE:
+                    deviceState->previousDisplayMode = deviceState->displayMode; // Save current mode before changing
                     deviceState->displayMode = (uint8_t)msg.data.displayMode;
                     break;
 
@@ -301,7 +312,6 @@ void deviceStateManager_Task(void* args)
                     deviceState->flashMessage = NULL;
                     deviceState->goalReached = false;  // Add this missing initialization
                     deviceState->newGoal = TARGET_DISTANCE_DEFAULT;  // Add this missing initialization
-                    deviceState->previousDisplayMode = DISPLAY_STEPS;  // Add this missing initialization
                     deviceState->debugModeSerial = false;  // Add this missing initialization
                     deviceState->distanceTravelledKm = 0;  // Add this missing initialization
                     deviceState->workoutStarted = false;  // Add this missing initialization
@@ -351,6 +361,9 @@ void deviceStateManager_Task(void* args)
                 case DEVICE_STATE_MSG_SET_CALORIES_BURNED:
                     deviceState->caloriesBurned = msg.data.caloriesBurned;
 
+                case DEVICE_STATE_MSG_SET_PREVIOUS_DISPLAY_MODE:
+                    deviceState->previousDisplayMode = msg.data.previousDisplayMode;
+                    break;
                 default:
                     // Unknown message; ignore
                     break;
