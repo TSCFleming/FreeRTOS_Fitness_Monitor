@@ -82,11 +82,11 @@ static void processStepDetection(const DeviceStateSnapshot_t* snapshot)
 
 
     // DEBUGGING: Print acceleration values
-    // char accelerationBufferStr[32];
-    // // Print in milli-g
-    // int val_mg = (int)lroundf(accelerationBufferLowFiltered[0]); // already mg after normalization
-    // snprintf(accelerationBufferStr, sizeof(accelerationBufferStr), "%d\r", val_mg);
-    // serialSendWithNewline(accelerationBufferStr);
+    char accelerationBufferStr[32];
+    // Print in milli-g
+    int val_mg = (int)lroundf(accelerationBufferLowFiltered[0]); // already mg after normalization
+    snprintf(accelerationBufferStr, sizeof(accelerationBufferStr), "%d\r", val_mg);
+    serialSendWithNewline(accelerationBufferStr);
 
 
     for (size_t i = 0; i < FILTER_BUFFER_SIZE; i++) {

@@ -10,7 +10,7 @@ DEFINE_FFF_GLOBALS;
 #include "device_state_mock.h"
 #include "IIRFilter_mock.h"
 #include "clock_mock.h"
-
+#include "serial_interface_mock.h"
 
 DeviceStateSnapshot_t deviceStateSnapshot = {
     .displayMode = 0,
