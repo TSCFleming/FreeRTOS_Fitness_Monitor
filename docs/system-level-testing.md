@@ -223,3 +223,17 @@ Test FM-AC-023 — Uptime progression in milliseconds (Req 7.6)
   3) Send: fm!get and record uptime_ms (t2).
 - Expected:
   - t2 - t1 ≈ 1000 ms (within reasonable tolerance, e.g., ±150 ms).
+
+  Test FM-AC-024 — Prompt to move (Stretch goal A)
+- Preconditions: Device running 15 seconds.
+- Steps:
+  1) Wait for prompt to move.
+- Expected:
+  - Get Moving! Appears on screen and returns
+
+Test FM-AC-025 — Calorie Counting (Stretch goal A)
+- Preconditions: Device on
+- Steps:
+  1) Accumulate 26 steps
+- Expected:
+  - 1KCal burnt

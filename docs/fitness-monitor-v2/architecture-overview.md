@@ -152,7 +152,6 @@ flowchart LR
     S_STATE["device_state.c"]
     S_MAIN["fitness_monitor_main.c"]
     S_UTIL["Utils: IIRFilter.c, average.c"]
-    S_IO["IO: ADC_handler.c, serial_interface.c, buttons4.c, switches.c, accelerometer.c"]
   end
 
   %% Row 1: App headers next to HAL headers (for straight horizontal links)
@@ -160,6 +159,7 @@ flowchart LR
     direction LR
     subgraph H_APP["Fitness Monitor Interfaces"]
       direction TB
+      H_ADC["ADC_handler.h"]
       H_SERIAL_IF["serial_interface.h"]
       H_ACCEL["accelerometer.h"]
       H_CLOCK["clock.h"]
@@ -177,26 +177,25 @@ flowchart LR
       H_CLOCK_HAL["clock_hal.h"]
       H_DISP_HAL["display_hal.h"]
       H_ADC_HAL["adc_hal.h"]
-      H_I2C["i2c_driver.h"]
       H_USER_INPUT_HAL["user_input_hal.h"]
     end
   end
 
   %% Row 2: Utils under App; IO under HAL (for vertical links without crossing)
-  subgraph HDR_ROW2["Headers: Utils + IO"]
-    direction LR
-    subgraph H_UTIL["Utils"]
+  subgraph HDR_ROW2["Utils"]
       direction TB
       H_FILTER["IIRFilter.h"]
       H_AVG["average.h"]
     end
 
-    subgraph H_IO["IO Handlers"]
-      direction TB
-      H_BUTTONS["buttons4.h"]
-      H_SWITCH["switches.h"]
-      H_ADC["ADC_handler.h"]
-    end
+  subgraph TIVAROW["Tivaware/OrbiteOLED drivers"]
+    direction RL
+    T_SERIAL_HAL["serial_hal_tiva.c"]
+    T_ACCEL_HAL["accelerometer_hal_tiva.c"]
+    T_CLOCK_HAL["clock_hal_tiva.c"]
+    T_DISP_HAL["display_hal_tiva.c"]
+    T_ADC_HAL["adc_hal_tiva.c"]
+    T_USER_INPUT_HAL["user_input_hal_tiva.c"]
   end
 
   %% Sources -> headers (vertical where possible)
@@ -204,7 +203,7 @@ flowchart LR
   S_STATE --> H_CLOCK
   S_STATE --> H_STATE
   
-
+  S_TASKS --> H_ADC
   S_TASKS --> H_UI
   S_TASKS --> H_STEP
   S_TASKS --> H_DISP
@@ -216,9 +215,6 @@ flowchart LR
   S_UTIL --> H_FILTER
   S_UTIL --> H_AVG
 
-  S_IO --> H_ADC
-  S_IO --> H_BUTTONS
-  S_IO --> H_SWITCH
 
   %% Header-to-header (kept strictly within or between the two row columns)
   H_SERIAL_IF --> H_SERIAL_HAL
@@ -227,7 +223,14 @@ flowchart LR
   H_DISP --> H_DISP_HAL
   H_UI --> H_USER_INPUT_HAL
   H_ADC --> H_ADC_HAL
-  H_ACCEL_HAL --> H_I2C
+
+
+  H_SERIAL_HAL --- T_SERIAL_HAL
+  H_ACCEL_HAL ---  T_ACCEL_HAL
+  H_CLOCK_HAL --- T_CLOCK_HAL
+  H_DISP_HAL --- T_DISP_HAL
+  H_USER_INPUT_HAL --- T_USER_INPUT_HAL
+  H_ADC_HAL --- T_ADC_HAL  
 ```
 
 

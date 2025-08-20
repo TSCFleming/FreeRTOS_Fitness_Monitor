@@ -197,7 +197,7 @@ void test_client_communication_get_queried_json_returns_correct_data(void)
     // Assert
     TEST_ASSERT_TRUE(result);
     TEST_ASSERT_EQUAL_STRING(
-    "\"stepCount\": \"1000\", \"distanceTravelledKm\": \"5\", \"stepGoal\": \"2000\", "
+    "\"stepCount\": \"1000\", \"distanceTravelledm\": \"5\", \"stepGoal\": \"2000\", "
     "\"stepUnitSetting\": \"percentage\", \"distanceUnitSetting\": \"miles\", "
     "\"currentScreenName\": \"distance\", \"currentModeName\": \"debug\", "
     "\"millisSinceLastReset\": \"0\", ",
@@ -209,7 +209,7 @@ void test_client_communication_get_queried_json_returns_correct_data(void)
 
     TEST_ASSERT_TRUE(result);
     TEST_ASSERT_EQUAL_STRING(
-        "\"goalProgress\": \"1000/2000 miles\", ",
+        "\"goalProgress\": \"1000/2000 steps\", ",
         jsonBuffer
     );
 }
@@ -236,7 +236,7 @@ void test_client_communication_get_queried_json_returns_correct_data_with_max_va
     // Assert
     TEST_ASSERT_TRUE(result);
     TEST_ASSERT_EQUAL_STRING(
-        "\"stepCount\": \"4294967295\", \"distanceTravelledKm\": \"4294967295\", \"stepGoal\": \"4294967295\", "
+        "\"stepCount\": \"4294967295\", \"distanceTravelledm\": \"4294967295\", \"stepGoal\": \"4294967295\", "
         "\"stepUnitSetting\": \"percentage\", \"distanceUnitSetting\": \"miles\", "
         "\"currentScreenName\": \"distance\", \"currentModeName\": \"debug\", "
         "\"millisSinceLastReset\": \"0\", ",
@@ -248,7 +248,7 @@ void test_client_communication_get_queried_json_returns_correct_data_with_max_va
 
     TEST_ASSERT_TRUE(result);
     TEST_ASSERT_EQUAL_STRING(
-        "\"goalProgress\": \"4294967295/4294967295 miles\", ",
+        "\"goalProgress\": \"4294967295/4294967295 steps\", ",
         jsonBuffer
     );
 }
@@ -302,7 +302,7 @@ void test_client_communication_handle_fm_commmand_gets_all_data(void)
     // Assert
     TEST_ASSERT_EQUAL_STRING("ok", result);
     TEST_ASSERT_EQUAL_STRING(
-        "\"stepCount\": \"1000\", \"distanceTravelledKm\": \"5\", \"stepGoal\": \"2000\", ""\"stepUnitSetting\": \"percentage\", \"distanceUnitSetting\": \"miles\", ""\"currentScreenName\": \"distance\", \"currentModeName\": \"debug\", ""\"millisSinceLastReset\": \"0\", ",
+        "\"stepCount\": \"1000\", \"distanceTravelledm\": \"5\", \"stepGoal\": \"2000\", ""\"stepUnitSetting\": \"percentage\", \"distanceUnitSetting\": \"miles\", ""\"currentScreenName\": \"distance\", \"currentModeName\": \"debug\", ""\"millisSinceLastReset\": \"0\", ",
         buffer
     );
 }
@@ -320,7 +320,7 @@ void test_client_communication_handle_fm_command_gets_goal_progress(void)
     // Assert
     TEST_ASSERT_EQUAL_STRING("ok", result);
     TEST_ASSERT_EQUAL_STRING(
-        "\"goalProgress\": \"1000/2000 km\", ",
+        "\"goalProgress\": \"1000/2000 steps\", ",
         buffer
     );
 }
@@ -436,7 +436,7 @@ void test_client_communication_client_get_response_json_from_get_is_valid(void)
     char* buffer = clientGetResponseJSON("fm!get", state);
     
     TEST_ASSERT_EQUAL_STRING(
-        "{\"stepCount\": \"1000\", \"distanceTravelledKm\": \"5\", \"stepGoal\": \"2000\", "
+        "{\"stepCount\": \"1000\", \"distanceTravelledm\": \"5\", \"stepGoal\": \"2000\", "
         "\"stepUnitSetting\": \"percentage\", \"distanceUnitSetting\": \"miles\", "
         "\"currentScreenName\": \"distance\", \"currentModeName\": \"debug\", "
         "\"millisSinceLastReset\": \"0\", \"status\": \"ok\"}",
@@ -449,7 +449,7 @@ void test_client_communication_client_get_response_json_from_get_progress_is_val
     char* buffer = clientGetResponseJSON("fm!get_goal_progress", state);
     
     TEST_ASSERT_EQUAL_STRING(
-        "{\"goalProgress\": \"1000/2000 miles\", \"status\": \"ok\"}",
+        "{\"goalProgress\": \"1000/2000 steps\", \"status\": \"ok\"}",
         buffer
     );
 }
@@ -526,7 +526,7 @@ void test_client_communication_get_queried_json_with_time_elapsed(void)
     // Assert
     TEST_ASSERT_TRUE(result);
     TEST_ASSERT_EQUAL_STRING(
-        "\"stepCount\": \"1000\", \"distanceTravelledKm\": \"5\", \"stepGoal\": \"2000\", "
+        "\"stepCount\": \"1000\", \"distanceTravelledm\": \"5\", \"stepGoal\": \"2000\", "
         "\"stepUnitSetting\": \"percentage\", \"distanceUnitSetting\": \"miles\", "
         "\"currentScreenName\": \"distance\", \"currentModeName\": \"debug\", "
         "\"millisSinceLastReset\": \"10000\", ",
@@ -544,7 +544,7 @@ void test_client_communication_client_get_response_json_with_elapsed_time(void)
     
     // Assert - 2500 ticks * 1000ms/s / 1000 ticks/s = 2500ms
     TEST_ASSERT_EQUAL_STRING(
-        "{\"stepCount\": \"1000\", \"distanceTravelledKm\": \"5\", \"stepGoal\": \"2000\", "
+        "{\"stepCount\": \"1000\", \"distanceTravelledm\": \"5\", \"stepGoal\": \"2000\", "
         "\"stepUnitSetting\": \"percentage\", \"distanceUnitSetting\": \"miles\", "
         "\"currentScreenName\": \"distance\", \"currentModeName\": \"debug\", "
         "\"millisSinceLastReset\": \"2500\", \"status\": \"ok\"}",

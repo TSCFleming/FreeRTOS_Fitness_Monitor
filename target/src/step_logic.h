@@ -8,7 +8,7 @@
 #ifndef STEP_LOGIC_H_
 #define STEP_LOGIC_H_
 
-#define STEP_THRESHOLD_HIGH 250.0f // Threshold in milli-g
+#define STEP_THRESHOLD_HIGH 120.0f // Threshold in milli-g
 #define STEP_REMINDER_MS 15000
 
 #ifdef UNIT_TEST
