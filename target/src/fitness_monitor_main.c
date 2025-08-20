@@ -65,7 +65,7 @@ void vAssertCalled( const char * pcFile, unsigned long ulLine ) {
 
     for (;;)
     {
-        GPIOPinWrite(GPIO_PORTF_BASE, GPIO_PIN_1, 1);
+        GPIOPinWrite(GPIO_PORTF_BASE, GPIO_PIN_1, GPIO_PIN_1);
     }
    }
    
@@ -116,6 +116,7 @@ void vAssertCalled( const char * pcFile, unsigned long ulLine ) {
    
        const TickType_t period = pdMS_TO_TICKS(1000 /RATE_SERIAL_HZ);
        TickType_t xLastWakeTime = xTaskGetTickCount();
+
    
        for (;;) {
            pollClientCommunication();
@@ -148,13 +149,13 @@ int main(void)
     serialInit();
 
     static TaskArgs_t taskArgs;
+    configASSERT(xTaskCreate(&userInputUpdateState_Task, "userInputUpdateState", 128, &taskArgs, 2, NULL) == pdPASS);
+    configASSERT(xTaskCreate(&updateStepLogic_Task, "updateStepLogic", 128, &taskArgs, 3, NULL) == pdPASS);
+    configASSERT(xTaskCreate(&displayUpdate_Task, "displayUpdate", 128, &taskArgs, 1, NULL) == pdPASS);
+    configASSERT(xTaskCreate(&deviceStateManager_Task, "deviceStateManager", 128, &taskArgs, 4, NULL) == pdPASS);
 
-    xTaskCreate(&userInputUpdateState_Task, "userInputUpdateState", 128, &taskArgs, 2, NULL);
-    xTaskCreate(&updateStepLogic_Task, "updateStepLogic", 128, &taskArgs, 3, NULL);
-    xTaskCreate(&displayUpdate_Task, "displayUpdate", 256, &taskArgs, 1, NULL);
-    xTaskCreate(&pollClientCommunication_Task, "pollClientCommunication", 2048, &taskArgs, 2, NULL);
+    configASSERT(xTaskCreate(&pollClientCommunication_Task, "pollClientCommunication", 512, &taskArgs, 2, NULL) == pdPASS);
 
-    xTaskCreate(&deviceStateManager_Task, "deviceStateManager", 128, &taskArgs, 4, NULL);
 
     vTaskStartScheduler();
     return 0; 
