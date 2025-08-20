@@ -11,4 +11,5 @@ typedef struct{
 
 void accelerometer_hal_init(void);        // set up library
 vector3_t accelerometer_hal_get(void);   // Return acceleration vector
+float accelerometer_hal_convert_to_mg(int16_t raw_value); // Convert raw value to g
 #endif

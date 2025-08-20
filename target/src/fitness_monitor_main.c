@@ -45,7 +45,7 @@
  **********************************************************/
 
 #define RATE_IO_HZ 75
-#define RATE_ACCL_HZ 200
+#define RATE_ACCL_HZ 100
 #define RATE_DISPLAY_UPDATE_HZ 5 
 #define RATE_SERIAL_HZ 100
 

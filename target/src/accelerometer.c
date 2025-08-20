@@ -23,6 +23,10 @@ vector3_t accelerometerGet(void)
     return acceleration;
 }
 
-
+float accelerometer_convert_to_mg(float raw_value)
+{
+    // Convert raw value to milli-g
+    return accelerometer_hal_convert_to_mg((int16_t)raw_value);
+}
 
 

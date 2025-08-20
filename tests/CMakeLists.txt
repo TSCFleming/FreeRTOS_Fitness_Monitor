@@ -42,6 +42,13 @@ add_unity_test(test_average
    ${SRC_DIR}/average.c)
 target_include_directories(test_average PRIVATE ${SRC_DIR})
 
+
+add_unity_test(test_IIRFilter 
+   test_IIRFilter.c 
+   ${SRC_DIR}/IIRFilter.c)
+target_include_directories(test_IIRFilter PRIVATE ${SRC_DIR})
+
+
 # Display module (uncomment below when using)
 add_unity_test(test_display 
    test_display.c 
@@ -49,7 +56,8 @@ add_unity_test(test_display
    ${SRC_DIR}/display_hal_tiva.c
    ${TIVAWARE_DIR}/utils/ustdlib.c
    ${MOCKS_DIR}/tiva_mocks/OrbitOLEDInterface_mock.c
-   ${MOCKS_DIR}/device_state_mock.c)
+   ${MOCKS_DIR}/device_state_mock.c
+   ${MOCKS_DIR}/clock_mock.c)
 target_include_directories(test_display PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR} ${LIBS_DIR})
 
 
@@ -127,5 +135,17 @@ add_unity_test(test_clock
    ${MOCKS_DIR}/task_mock.c
    ${MOCKS_DIR}/tiva_mocks/sysctl_mock.c)
 target_include_directories(test_clock PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR})
+
+
+
+add_unity_test(test_step_logic
+   test_step_logic.c
+   ${SRC_DIR}/step_logic.c
+   ${MOCKS_DIR}/accelerometer_mock.c
+   ${MOCKS_DIR}/device_state_mock.c
+   ${MOCKS_DIR}/clock_mock.c
+   ${MOCKS_DIR}/IIRFilter_mock.c
+   ${MOCKS_DIR}/serial_interface_mock.c)
+target_include_directories(test_step_logic PRIVATE ${SRC_DIR} ${MOCKS_DIR} ${TIVAWARE_DIR})
 
 

@@ -6,6 +6,8 @@
 #include "device_state_mock.h"
 #include "fff.h"
 DEFINE_FFF_GLOBALS;
+#include "clock_mock.h"
+
 
 #include <string.h>
 #include <stdbool.h>
@@ -214,3 +216,4 @@ void test_displayUpdate_snapshot_failure(void)
     // Should not attempt to draw anything if snapshot fails
     TEST_ASSERT_EQUAL(0, OLEDStringDraw_fake.call_count);
 }
+
