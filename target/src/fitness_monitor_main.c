@@ -53,7 +53,7 @@
 #define RATE_DISPLAY_UPDATE_HZ 5 
 #define RATE_SERIAL_HZ 100
 
-// #define DEBUG 1
+
 
 
 typedef struct {

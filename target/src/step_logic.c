@@ -14,6 +14,8 @@
 #include "serial_interface.h"
 
 #include <stdio.h>
+
+#define DEBUG 1
 static unsigned long lastStepTick = 0;
 
 static float sampleBufferx[FILTER_BUFFER_SIZE] = {0};
@@ -88,7 +90,7 @@ static void processStepDetection(const DeviceStateSnapshot_t* snapshot)
     static bool countSteps = true;
 
 
-    #ifdef DEBUG
+    #if DEBUG
     // DEBUGGING: Print acceleration values
     char accelerationBufferStr[32];
     // Print in milli-g
@@ -144,18 +146,28 @@ static void handleStepReminder(void)
 
 void updateStepLogic(void)
 {
+    static bool firstRun = true;
+    static unsigned long firstRunTick = 0;
+
+    if (firstRun) {
+        firstRun = false;
+        firstRunTick = readCurrentTick();
+    }
     DeviceStateSnapshot_t snapshot;
     if (deviceStateRequestSnapshot(&snapshot, pdMS_TO_TICKS(10)) != pdPASS) {
         return; 
     }
-        
     calculateCombinedAcceleration();
+
+    if ((1000 * (readCurrentTick() - firstRunTick) / configTICK_RATE_HZ) >= FIRST_RUN_DELAY_MS) {
+        
+        processStepDetection(&snapshot);
+        
+        handleWorkoutStart(&snapshot);
+        
+        checkGoalReached(&snapshot);
+        
+        handleStepReminder();
+    }
     
-    processStepDetection(&snapshot);
-    
-    handleWorkoutStart(&snapshot);
-    
-    checkGoalReached(&snapshot);
-    
-    handleStepReminder();
 }

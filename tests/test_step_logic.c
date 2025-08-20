@@ -41,6 +41,7 @@ BaseType_t deviceStateRequestSnapshotCustomFake(DeviceStateSnapshot_t* arg0, Tic
 }
 
 
+
 // Custom fake function for IIR filter that can handle different filter types
 void IIRFilter_updateFilteredBufferCustomFake(const FilterCoefficients_t* arg0, float* arg1, float* arg2) {
     
@@ -60,6 +61,7 @@ void setUp(void) {
     FFF_DEVICE_STATE_FAKES_LIST(RESET_FAKE);
     FFF_CLOCK_FAKES_LIST(RESET_FAKE);
     FFF_RESET_HISTORY();   
+    readCurrentTick_fake.return_val = 100; // Default tick value
 }
 
 
