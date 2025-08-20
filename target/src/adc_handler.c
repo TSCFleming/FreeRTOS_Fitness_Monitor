@@ -12,6 +12,7 @@
 #include <stdbool.h>
 #include "average.h"
 #include "adc_hal.h"
+#include "adc_handler.h"
 
 //*****************************************************************************
 // Constants

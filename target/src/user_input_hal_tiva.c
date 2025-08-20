@@ -8,7 +8,7 @@
 #include "inc/tm4c123gh6pm.h"
 #include "buttons4.h"
 #include "switches.h"
-#include "ADC_handler.h"
+#include "adc_handler.h"
 
 
 bool user_input_hal_selectNextScreen(void)

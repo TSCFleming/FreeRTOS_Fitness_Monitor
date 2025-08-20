@@ -24,7 +24,7 @@
 #include "stdlib.h"
 #include "utils/ustdlib.h"
 #include "math.h"
-#include "ADC_handler.h"
+#include "adc_handler.h"
 #include "clock.h"
 #include "accelerometer.h"
 #include "FreeRTOS.h"
