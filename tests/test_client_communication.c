@@ -209,7 +209,7 @@ void test_client_communication_get_queried_json_returns_correct_data(void)
 
     TEST_ASSERT_TRUE(result);
     TEST_ASSERT_EQUAL_STRING(
-        "\"goalProgress\": \"1000/2000\", ",
+        "\"goalProgress\": \"1000/2000 miles\", ",
         jsonBuffer
     );
 }
@@ -248,7 +248,7 @@ void test_client_communication_get_queried_json_returns_correct_data_with_max_va
 
     TEST_ASSERT_TRUE(result);
     TEST_ASSERT_EQUAL_STRING(
-        "\"goalProgress\": \"4294967295/4294967295\", ",
+        "\"goalProgress\": \"4294967295/4294967295 miles\", ",
         jsonBuffer
     );
 }
@@ -312,14 +312,15 @@ void test_client_communication_handle_fm_command_gets_goal_progress(void)
 {
     char buffer[JSON_BUFFER_SIZE];
     uint16_t offset = 0;
-
+    state.displayUnits = UNITS_SI;
+    state.distanceUnits = UNITS_SI;
     // Act
     const char* result = handleFmCommand("get_goal_progress", state, buffer, &offset);
 
     // Assert
     TEST_ASSERT_EQUAL_STRING("ok", result);
     TEST_ASSERT_EQUAL_STRING(
-        "\"goalProgress\": \"1000/2000\", ",
+        "\"goalProgress\": \"1000/2000 km\", ",
         buffer
     );
 }
@@ -448,7 +449,7 @@ void test_client_communication_client_get_response_json_from_get_progress_is_val
     char* buffer = clientGetResponseJSON("fm!get_goal_progress", state);
     
     TEST_ASSERT_EQUAL_STRING(
-        "{\"goalProgress\": \"1000/2000\", \"status\": \"ok\"}",
+        "{\"goalProgress\": \"1000/2000 miles\", \"status\": \"ok\"}",
         buffer
     );
 }

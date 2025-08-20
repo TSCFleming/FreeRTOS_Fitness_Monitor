@@ -17,7 +17,7 @@
 #include "user_input_hal.h"
 #include "display.h"
 #include "device_state.h"
-#include "ADC_read.h"
+#include "ADC_handler.h"
 #include "clock.h"
 
 //********************************************************

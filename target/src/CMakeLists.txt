@@ -1,6 +1,6 @@
 add_tiva_executable(fitness-tracker
     accelerometer.c
-    ADC_read.c
+    ADC_handler.c
     user_input.c
     buttons4.c
     display.c

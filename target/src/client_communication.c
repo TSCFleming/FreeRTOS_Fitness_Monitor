@@ -184,8 +184,9 @@ bool getQueriedJSON(DeviceStateSnapshot_t deviceState, QueryType_t query, char j
             *jsonBufferOffset += snprintf(jsonBuffer + *jsonBufferOffset, JSON_BUFFER_SIZE - *jsonBufferOffset,
                 "\"%s\": \"%s\", ", fields[i].key, fields[i].value);
         }
-    } else if (query == GET_PROGRESS) { //TODO: Specify units for progress
-        *jsonBufferOffset += snprintf(jsonBuffer + *jsonBufferOffset, JSON_BUFFER_SIZE - *jsonBufferOffset,"\"%s\": \"%s/%s\", ", "goalProgress", deviceStateStrings.stepsTaken, deviceStateStrings.currentGoal);
+    } else if (query == GET_PROGRESS) {
+        *jsonBufferOffset += snprintf(jsonBuffer + *jsonBufferOffset, JSON_BUFFER_SIZE - *jsonBufferOffset,"\"%s\": \"%s/%s %s\", ",
+            "goalProgress", deviceStateStrings.stepsTaken, deviceStateStrings.currentGoal, deviceStateStrings.distanceUnitSetting);
     } 
 
     if (*jsonBufferOffset >= JSON_BUFFER_SIZE) {
@@ -284,61 +285,3 @@ char* getOperatingModeFromState(bool debugMode)
     }
     return str;
 }
-
-/*
-7. The Fitness Monitor should provide a client/server interface to a mobile app
-   (the client) through a wireless network connection (see [Assumptions](#assumptions)).
-
-   7.1. The Fitness Monitor should act as a server that produces a single response
-        to each command or query from the client
-
-   7.2. The Fitness Monitor must format all responses as strings containing
-       [JSON](https://en.wikipedia.org/wiki/JSON) objects.
-
-   7.3. Every response must contain a `"status"` field with a value of `"ok"`
-        (indicating that the command or query was successful)
-        or `"error"` (indicating that the command or query failed or was 
-        not understood).        
-
-   7.4. The Fitness Monitor should provide a set of commands that allow the
-        client to perform all actions available through the user interface
-        (_Behaviour.3._ through _Behaviour.6._)       
-
-   7.5. Each command or query must be prefixed by the string `"fm!"`
-
-   7.6. The Fitness Monitor should respond to an `"fm!get"` query with 
-        a JSON object containing at least the following data:
-
-     - Step count
-     - Distance travelled in km
-     - Step goal
-     - Step unit setting
-     - Distance unit setting
-     - Current screen name
-     - Current mode name
-     - Time in milliseconds since last reset */
-
-/*
-3. The Fitness Monitor should display the current estimates
-
-   3.1. The Fitness Monitor should allow the user to choose whether to
-        to see the estimated number of steps or the estimated distance COMMAND
-
-   3.2. The Fitness Monitor should allow the user to select the units COMMAND
-        used to display the steps or distance
-
-4. The Fitness Monitor should allow the user to set a step goal 
-
-   4.1. The Fitness Monitor should display progress towards the current step goal QUERY
-
-   4.2. The Fitness Monitor should notify the user when a goal is completed TODO: NOTIFY
-
-5. The Fitness Monitor should allow the user to reset the device state, COMMAND
-   clearing any stored data
-
-6. The Fitness Monitor should allow the user to put it into a "test mode" COMMAND
-
-   6.1 While the Fitness Monitor is in the "test mode" the user should be COMMAND
-       able to directly modify the step count and distance without making 
-       any physical steps
-*/
