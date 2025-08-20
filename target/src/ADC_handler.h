@@ -1,8 +1,15 @@
+/*
+ * Project: ENCE464 Fitness monitor v2
+ * File: ADC_handler.h
+ * Authors: Ben Hassidi, Reuben Smitheram, Thomas Fleming
+ * Date: 2025-08-20
+ */
+
 #ifndef ADC_HANDLER_H_
 #define ADC_HANDLER_H_
 
 #include <stdint.h>
-
+#include "adc_hal.h"
 //*****************************************************************************
 //
 // The handler for the ADC conversion complete interrupt.

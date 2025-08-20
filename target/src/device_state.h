@@ -1,10 +1,8 @@
 /*
- * display_manager.h
- *
- *  Created on: 10/04/2022
- *      Author: Matthew Suter, Tim Preston-Marshall, Daniel Rabbidge
- *
- *  FitnessThur9-1
+ * Project: ENCE464 Fitness monitor v2
+ * File: device_state.h
+ * Authors: Ben Hassidi, Reuben Smitheram, Thomas Fleming
+ * Date: 2025-08-20
  */
 
 #ifndef DEVICE_STATE_H_
@@ -15,16 +13,11 @@
 
 #include "FreeRTOS.h"
 
-
-
-
 #define M_PER_STEP 9/10
 #define MAX_STR_LEN 16
 
 #define DEBUG_STEP_INCREMENT 100
 #define DEBUG_STEP_DECREMENT 500
-
-
 
 typedef enum {
     DISPLAY_STEPS = 0,
@@ -33,7 +26,6 @@ typedef enum {
     DISPLAY_FLASH_MESSAGE,
     DISPLAY_NUM_STATES, // Automatically enumerates to the number of display states there can be
 } displayMode_t;
-
 
 // TODO: make seperate enumeration for distance travelled mode in display
 typedef enum {
@@ -60,7 +52,6 @@ typedef struct {
     bool workoutStarted;
     uint32_t caloriesBurned; // New field for calories burned
 } DeviceStateSnapshot_t;
-
 
 BaseType_t deviceStatePostSetDisplayMode(uint8_t mode, TickType_t ticksToWait);
 BaseType_t deviceStatePostIncrementSteps(uint32_t delta, TickType_t ticksToWait);

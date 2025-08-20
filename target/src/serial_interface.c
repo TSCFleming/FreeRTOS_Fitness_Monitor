@@ -1,21 +1,14 @@
 /*
- * serial_interface.c
- *
- * Sends comma-separated values over serial to a plotter
- *
- *  Created on: 23/03/2022
- *      Author: Matt Suter
- *
- *  FitnessThur9-1
+ * Project: ENCE464 Fitness monitor v2
+ * File: serial_interface.c
+ * Authors: Ben Hassidi, Reuben Smitheram, Thomas Fleming
+ * Date: 2025-08-20
  */
 
 #include <stdint.h>
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
-
-
-#include "serial_hal.h"
 #include "serial_interface.h"
 
 
@@ -29,17 +22,16 @@ void serialInit (void)
     serial_hal_init(); // Initialize the serial hardware
 }
 
-
 // Send a string over serial with newline at end
 void serialSendWithNewline (char *str)
 {
-    serial_hal_send(str); // Send the string
-    serial_hal_send("\n"); // Send a newline character
+    serial_hal_send(str);
+    serial_hal_send("\n");
 }
 
 char* serialRecieveUntilNewline(char* receiveStr, uint16_t maxLength)
 {
-   static char rxBuffer[MAX_SERIAL_STR_LEN];
+    static char rxBuffer[MAX_SERIAL_STR_LEN];
     static uint16_t rxIndex = 0;
 
     // Read all available characters
@@ -55,7 +47,6 @@ char* serialRecieveUntilNewline(char* receiveStr, uint16_t maxLength)
             // Copy to output
             strncpy(receiveStr, rxBuffer, maxLength);
             rxIndex = 0; // Reset for next command
-            // receiveStr[rxIndex++] = '\0'; // Ensure null termination
             return receiveStr;
         }
 

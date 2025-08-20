@@ -1,3 +1,10 @@
+/*
+ * Project: ENCE464 Fitness monitor v2
+ * File: ADC_handler.c
+ * Authors: Ben Hassidi, Reuben Smitheram, Thomas Fleming
+ * Date: 2025-08-20
+ */
+
 //*****************************************************************************
 //
 // ADC_handler.c - interrupt-driven ADC interface that samples with AIN0
@@ -11,7 +18,8 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include "average.h"
-#include "adc_hal.h"
+#include "adc_handler.h"
+
 
 //*****************************************************************************
 // Constants
@@ -51,8 +59,7 @@ void intCallback(uint32_t adcValue)
 void initADC (void)
 {
     averageADCBuffer = averageBufferInit(BUFFER_SIZE);
-    id_t tivaID = {1};
-    adc_hal_register(tivaID, intCallback);
+    adc_hal_register(0, intCallback);
 }  
 
 uint32_t readADC() {

@@ -1,3 +1,10 @@
+/*
+ * Project: ENCE464 Fitness monitor v2
+ * File: user_input_hal_tiva.c
+ * Authors: Ben Hassidi, Reuben Smitheram, Thomas Fleming
+ * Date: 2025-08-20
+ */
+
 #include <stdbool.h>
 #include <stdint.h>
 #include "user_input_hal.h"
@@ -8,7 +15,7 @@
 #include "inc/tm4c123gh6pm.h"
 #include "buttons4.h"
 #include "switches.h"
-#include "ADC_handler.h"
+#include "adc_handler.h"
 
 
 bool user_input_hal_selectNextScreen(void)

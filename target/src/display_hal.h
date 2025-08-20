@@ -1,8 +1,13 @@
-#include <stdint.h>
+/*
+ * Project: ENCE464 Fitness monitor v2
+ * File: display_hal.h
+ * Authors: Ben Hassidi, Reuben Smitheram, Thomas Fleming
+ * Date: 2025-08-20
+ */
+
 #include <stdint.h>
 #include <stdarg.h>
 #include <stddef.h>
-
 
 // Initialise the display hardware
 void display_hal_init(void);

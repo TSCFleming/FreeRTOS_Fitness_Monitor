@@ -1,4 +1,11 @@
 /*
+ * Project: ENCE464 Fitness monitor v2
+ * File: accelerometer.h
+ * Authors: Ben Hassidi, Reuben Smitheram, Thomas Fleming
+ * Date: 2025-08-20
+ */
+
+/*
  * accl_manager.h
  *
  *  Created on: 23/03/2022

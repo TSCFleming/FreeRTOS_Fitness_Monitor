@@ -1,12 +1,17 @@
 /*
+ * Project: ENCE464 Fitness monitor v2
+ * File: accelerometer.c
+ * Authors: Ben Hassidi, Reuben Smitheram, Thomas Fleming
+ * Date: 2025-08-20
+ */
+
+/*
  * Acceleration Manager
  * Matt Suter, Tim Preston-Marshall, Daniel Rabbidge
  * ENCE361 2022
  *
  * FitnessThur9-1
  */
-
-
 
 #include "accelerometer.h"
 

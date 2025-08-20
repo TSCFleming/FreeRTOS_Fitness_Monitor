@@ -1,3 +1,10 @@
+/*
+ * Project: ENCE464 Fitness monitor v2
+ * File: accelerometer_hal.h
+ * Authors: Ben Hassidi, Reuben Smitheram, Thomas Fleming
+ * Date: 2025-08-20
+ */
+
 #ifndef ACCELEROMTER_HAL_H
 #define ACCELEROMTER_HAL_H
 #include <stdint.h>

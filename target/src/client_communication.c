@@ -1,3 +1,10 @@
+/*
+ * Project: ENCE464 Fitness monitor v2
+ * File: client_communication.c
+ * Authors: Ben Hassidi, Reuben Smitheram, Thomas Fleming
+ * Date: 2025-08-20
+ */
+
 #include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
@@ -169,7 +176,7 @@ bool getQueriedJSON(DeviceStateSnapshot_t deviceState, QueryType_t query, char j
 
     JsonField fields[] = {
         {"stepCount", deviceStateStrings.stepsTaken},
-        {"distanceTravelledKm", deviceStateStrings.distanceTravelledKm},
+        {"distanceTravelledm", deviceStateStrings.distanceTravelledKm},
         {"stepGoal", deviceStateStrings.currentGoal},
         {"stepUnitSetting", deviceStateStrings.stepUnitSetting},
         {"distanceUnitSetting", deviceStateStrings.distanceUnitSetting},
@@ -187,7 +194,7 @@ bool getQueriedJSON(DeviceStateSnapshot_t deviceState, QueryType_t query, char j
         }
     } else if (query == GET_PROGRESS) {
         *jsonBufferOffset += snprintf(jsonBuffer + *jsonBufferOffset, JSON_BUFFER_SIZE - *jsonBufferOffset,"\"%s\": \"%s/%s %s\", ",
-            "goalProgress", deviceStateStrings.stepsTaken, deviceStateStrings.currentGoal, deviceStateStrings.distanceUnitSetting);
+            "goalProgress", deviceStateStrings.stepsTaken, deviceStateStrings.currentGoal, "steps");
     } 
 
     if (*jsonBufferOffset >= JSON_BUFFER_SIZE) {

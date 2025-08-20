@@ -1,4 +1,11 @@
 /*
+ * Project: ENCE464 Fitness monitor v2
+ * File: fitness_monitor_main.c
+ * Authors: Ben Hassidi, Reuben Smitheram, Thomas Fleming
+ * Date: 2025-08-20
+ */
+
+/*
  * Step_Counter_Main.c
  *
  *  Created on: 23/03/2022
@@ -21,16 +28,13 @@
 #include "driverlib/pin_map.h"
 #include "utils/ustdlib.h"
 #include "stdio.h"
-#include "stdlib.h"
-#include "utils/ustdlib.h"
 #include "math.h"
-#include "ADC_handler.h"
+#include "adc_handler.h"
 #include "clock.h"
 #include "accelerometer.h"
 #include "FreeRTOS.h"
 #include "task.h"
 #include "semphr.h"
-
 #include "serial_interface.h"
 #include "display.h"
 #include "user_input.h"
@@ -49,7 +53,7 @@
 #define RATE_DISPLAY_UPDATE_HZ 5 
 #define RATE_SERIAL_HZ 100
 
-// #define DEBUG 1
+
 
 
 typedef struct {

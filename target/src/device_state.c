@@ -1,3 +1,10 @@
+/*
+ * Project: ENCE464 Fitness monitor v2
+ * File: device_state.c
+ * Authors: Ben Hassidi, Reuben Smitheram, Thomas Fleming
+ * Date: 2025-08-20
+ */
+
 #include "device_state.h"
 #include <stdlib.h>
 #include "clock.h"
@@ -360,7 +367,8 @@ void deviceStateManager_Task(void* args)
                 
                 case DEVICE_STATE_MSG_SET_CALORIES_BURNED:
                     deviceState->caloriesBurned = msg.data.caloriesBurned;
-
+                    break;
+                    
                 case DEVICE_STATE_MSG_SET_PREVIOUS_DISPLAY_MODE:
                     deviceState->previousDisplayMode = msg.data.previousDisplayMode;
                     break;

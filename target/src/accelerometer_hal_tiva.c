@@ -1,3 +1,10 @@
+/*
+ * Project: ENCE464 Fitness monitor v2
+ * File: accelerometer_hal_tiva.c
+ * Authors: Ben Hassidi, Reuben Smitheram, Thomas Fleming
+ * Date: 2025-08-20
+ */
+
 #include "accelerometer_hal.h"
 #include <stdint.h>
 #include <stdbool.h>
@@ -19,7 +26,6 @@
 #define GPIO_PB3_I2C0SDA 0x00000403
 #endif
 
-
 #define ACCL_INT1Port       GPIO_PORTB_BASE
 #define ACCL_INT2Port       GPIO_PORTE_BASE
 #define ACCL_INT1           GPIO_PIN_4
@@ -36,11 +42,9 @@
 #define ACCL_DATA_X1        0x33
 
 #define ACCL_PWR_CTL        0x2D
-// Parameters for ACCL_PWR_CTL:
 #define ACCL_MEASURE        0x08
 
 #define ACCL_DATA_FORMAT    0x31
-// Parameters for ACCL_DATA_FORMAT:
 #define ACCL_RANGE_2G       0x00
 #define ACCL_RANGE_4G       0x01
 #define ACCL_RANGE_8G       0x02
@@ -49,7 +53,6 @@
 #define ACCL_JUSTIFY        0x04
 
 #define ACCL_BW_RATE        0x2C
-// Parameters for ACCL_BW_RATE:
 #define ACCL_RATE_3200HZ    0x0F
 #define ACCL_RATE_1600HZ    0x0E
 #define ACCL_RATE_800HZ     0x0D
@@ -67,52 +70,34 @@
 #define ACCL_RATE_0_20HZ    0x01
 #define ACCL_RATE_0_10HZ    0x00
 
-#define ADXL345_MG_PER_LSB 3.9f // 3.9 mg/LSB in FULL_RES mode
+#define ADXL345_MG_PER_LSB 3.9f
 
-/*******************************************
- *      Local prototypes
- *******************************************/
 static void initAcclChip(void);
 
-
-
-// Init the library
 void accelerometer_hal_init(void)
 {
-    initAcclChip(); // Init the chip over I2C
+    initAcclChip();
 }
 
 static void initAcclChip(void)
 {
-    char    toAccl[] = {0, 0};  // parameter, value
+    char toAccl[] = {0, 0};
 
-    /*
-    * Enable I2C Peripheral
-    */
-    SysCtlPeripheralEnable(SYSCTL_PERIPH_GPIOB);
+        SysCtlPeripheralEnable(SYSCTL_PERIPH_GPIOB);
     SysCtlPeripheralEnable(SYSCTL_PERIPH_GPIOE);
     SysCtlPeripheralEnable(SYSCTL_PERIPH_I2C0);
     SysCtlPeripheralReset(SYSCTL_PERIPH_I2C0);
 
-    /*
-    * Set I2C GPIO pins
-    */
-    GPIOPinTypeI2C(I2CSDAPort, I2CSDA_PIN);
+        GPIOPinTypeI2C(I2CSDAPort, I2CSDA_PIN);
     GPIOPinTypeI2CSCL(I2CSCLPort, I2CSCL_PIN);
     GPIOPinConfigure(I2CSCL);
     GPIOPinConfigure(I2CSDA);
 
-    /*
-    * Setup I2C
-    */
-    I2CMasterInitExpClk(I2C0_BASE, SysCtlClockGet(), true);
+        I2CMasterInitExpClk(I2C0_BASE, SysCtlClockGet(), true);
 
     GPIOPinTypeGPIOInput(ACCL_INT2Port, ACCL_INT2);
 
-    //Initialize ADXL345 Acceleromter
-
-    // set +-16g, 13 bit resolution, active low interrupts
-    toAccl[0] = ACCL_DATA_FORMAT;
+        toAccl[0] = ACCL_DATA_FORMAT;
     toAccl[1] = (ACCL_RANGE_16G | ACCL_FULL_RES);
     I2CGenTransmit(toAccl, 1, WRITE, ACCL_ADDR);
 
@@ -125,40 +110,30 @@ static void initAcclChip(void)
     I2CGenTransmit(toAccl, 1, WRITE, ACCL_ADDR);
 
     toAccl[0] = ACCL_INT;
-    toAccl[1] = 0x00;       // Disable interrupts from accelerometer.
+        toAccl[1] = 0x00;
     I2CGenTransmit(toAccl, 1, WRITE, ACCL_ADDR);
 
-    toAccl[0] = ACCL_OFFSET_X;
-    toAccl[1] = 0x00;
-    I2CGenTransmit(toAccl, 1, WRITE, ACCL_ADDR);
-
-    toAccl[0] = ACCL_OFFSET_Y;
-    toAccl[1] = 0x00;
-    I2CGenTransmit(toAccl, 1, WRITE, ACCL_ADDR);
-
-    toAccl[0] = ACCL_OFFSET_Z;
-    toAccl[1] = 0x00;
-    I2CGenTransmit(toAccl, 1, WRITE, ACCL_ADDR);
+    toAccl[0] = ACCL_OFFSET_X; toAccl[1] = 0x00; I2CGenTransmit(toAccl, 1, WRITE, ACCL_ADDR);
+    toAccl[0] = ACCL_OFFSET_Y; toAccl[1] = 0x00; I2CGenTransmit(toAccl, 1, WRITE, ACCL_ADDR);
+    toAccl[0] = ACCL_OFFSET_Z; toAccl[1] = 0x00; I2CGenTransmit(toAccl, 1, WRITE, ACCL_ADDR);
 }
 
-
-vector3_t accelerometer_hal_get(void) {
-    char    fromAccl[] = {0, 0, 0, 0, 0, 0, 0}; // starting address, placeholders for data to be read.
+vector3_t accelerometer_hal_get(void)
+{
+    char fromAccl[] = {0, 0, 0, 0, 0, 0, 0};
     vector3_t acceleration;
     uint8_t bytesToRead = 6;
 
     fromAccl[0] = ACCL_DATA_X0;
     I2CGenTransmit(fromAccl, bytesToRead, READ, ACCL_ADDR);
 
-    acceleration.x = (int16_t) ((fromAccl[2] << 8) | fromAccl[1]); // Return 16-bit acceleration readings.
-    acceleration.y = (int16_t) ((fromAccl[4] << 8) | fromAccl[3]);
-    acceleration.z = (int16_t) ((fromAccl[6] << 8) | fromAccl[5]);
-
+    acceleration.x = (int16_t)((fromAccl[2] << 8) | fromAccl[1]);
+    acceleration.y = (int16_t)((fromAccl[4] << 8) | fromAccl[3]);
+    acceleration.z = (int16_t)((fromAccl[6] << 8) | fromAccl[5]);
     return acceleration;
 }
 
-
-float accelerometer_hal_convert_to_mg(int16_t raw_value) {
-    // Convert raw value to g using the full resolution setting
-    return (float)raw_value * ADXL345_MG_PER_LSB; // 3.9 mg/LSB in FULL_RES
+float accelerometer_hal_convert_to_mg(int16_t raw_value)
+{
+    return (float)raw_value * ADXL345_MG_PER_LSB;
 }

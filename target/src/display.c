@@ -1,4 +1,11 @@
 /*
+ * Project: ENCE464 Fitness monitor v2
+ * File: display.c
+ * Authors: Ben Hassidi, Reuben Smitheram, Thomas Fleming
+ * Date: 2025-08-20
+ */
+
+/*
  * display_manager.c
  *
  * Handles drawing to the device's screen, given its current state
@@ -17,7 +24,6 @@
 
 #include "display.h"
 #include "device_state.h"
-#include "display_hal.h"
 #include "FreeRTOS.h"
 #include "clock.h"
 
