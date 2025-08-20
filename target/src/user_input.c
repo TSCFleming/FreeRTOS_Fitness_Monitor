@@ -23,7 +23,7 @@
 #include "user_input.h"
 #include "display.h"
 #include "device_state.h"
-#include "ADC_handler.h"
+#include "adc_handler.h"
 #include "clock.h"
 
 //********************************************************

@@ -18,7 +18,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include "average.h"
-#include "ADC_handler.h"
+#include "adc_handler.h"
 
 
 //*****************************************************************************
