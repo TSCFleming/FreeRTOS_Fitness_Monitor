@@ -28,8 +28,6 @@
 #include "driverlib/pin_map.h"
 #include "utils/ustdlib.h"
 #include "stdio.h"
-#include "stdlib.h"
-#include "utils/ustdlib.h"
 #include "math.h"
 #include "ADC_handler.h"
 #include "clock.h"
@@ -37,7 +35,6 @@
 #include "FreeRTOS.h"
 #include "task.h"
 #include "semphr.h"
-
 #include "serial_interface.h"
 #include "display.h"
 #include "user_input.h"

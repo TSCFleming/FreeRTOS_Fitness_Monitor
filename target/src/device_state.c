@@ -367,7 +367,8 @@ void deviceStateManager_Task(void* args)
                 
                 case DEVICE_STATE_MSG_SET_CALORIES_BURNED:
                     deviceState->caloriesBurned = msg.data.caloriesBurned;
-
+                    break;
+                    
                 case DEVICE_STATE_MSG_SET_PREVIOUS_DISPLAY_MODE:
                     deviceState->previousDisplayMode = msg.data.previousDisplayMode;
                     break;

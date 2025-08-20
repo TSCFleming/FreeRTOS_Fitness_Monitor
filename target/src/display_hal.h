@@ -6,10 +6,8 @@
  */
 
 #include <stdint.h>
-#include <stdint.h>
 #include <stdarg.h>
 #include <stddef.h>
-
 
 // Initialise the display hardware
 void display_hal_init(void);
