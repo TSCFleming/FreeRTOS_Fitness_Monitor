@@ -74,7 +74,7 @@ target_include_directories(test_client_communication PRIVATE ${SRC_DIR} ${MOCKS_
 # ADC_handler module (uncomment below when using)
 add_unity_test(test_adc_handler 
     test_adc_handler.c
-    ${SRC_DIR}/ADC_handler.c
+    ${SRC_DIR}/adc_handler.c
     ${SRC_DIR}/adc_hal_tiva.c
     ${MOCKS_DIR}/tiva_mocks/adc_mock.c
     ${MOCKS_DIR}/tiva_mocks/sysctl_mock.c

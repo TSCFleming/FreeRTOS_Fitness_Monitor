@@ -1,4 +1,4 @@
-#include "ADC_handler.h"
+#include "adc_handler.h"
 #include "fff.h"
 
 #define FFF_ADC_HANDLER_FAKES_LIST(FUNC) \
