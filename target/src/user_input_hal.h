@@ -1,3 +1,10 @@
+/*
+ * Project: ENCE464 Fitness monitor v2
+ * File: user_input_hal.h
+ * Authors: Ben Hassidi, Reuben Smitheram, Thomas Fleming
+ * Date: 2025-08-20
+ */
+
 #ifndef USER_INPUT_HAL_H
 #define USER_INPUT_HAL_H
 

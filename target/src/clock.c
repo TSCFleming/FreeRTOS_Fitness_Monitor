@@ -1,4 +1,10 @@
-#include "clock_hal.h"
+/*
+ * Project: ENCE464 Fitness monitor v2
+ * File: clock.c
+ * Authors: Ben Hassidi, Reuben Smitheram, Thomas Fleming
+ * Date: 2025-08-20
+ */
+
 #include "clock.h"
 #include <stdint.h>
 #include <stdbool.h>

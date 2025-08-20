@@ -1,3 +1,10 @@
+/*
+ * Project: ENCE464 Fitness monitor v2
+ * File: device_state.c
+ * Authors: Ben Hassidi, Reuben Smitheram, Thomas Fleming
+ * Date: 2025-08-20
+ */
+
 #include "device_state.h"
 #include <stdlib.h>
 #include "clock.h"

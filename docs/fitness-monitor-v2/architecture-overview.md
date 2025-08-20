@@ -42,9 +42,16 @@ This document summarizes the runtime software architecture of the Fitness Monito
 ```mermaid
 flowchart TB
     LcmdA["Task"] -->|Write Queue| LcmdB["State Manager"]
-    LsnapReq["Task"] -.->|snapshot request queue| Lstate["State Manager"]
-    Lstate -.->|snapshot response queue| LsnapReq
+    LsnapReq["Task"] -.->|Snapshot request queue| Lstate["State Manager"]
+    Lstate -.->|Snapshot response queue| LsnapReq
     LhalTask["Task"] --- LhalDev["HAL"]
+
+    %% Legend/Key
+  subgraph Legend
+    L1["—> Command
+    -.-> Snapshot
+      — HAL"]
+  end
 ```
 
 ```mermaid
@@ -131,3 +138,97 @@ sequenceDiagram
 - New UI behaviors: add deviceStatePost* messages and display logic.
 - New client commands: extend parser and reuse post/snapshot calls.
 - New hardware: replace HALs and adjust build scripts; core protocol and tasks remain unchanged.
+
+## Header dependency tree (src)
+
+```mermaid
+%%{init: {'flowchart': {'curve': 'linear', 'nodeSpacing': 40, 'rankSpacing': 70}}}%%
+flowchart LR
+
+  %% Sources on a single row
+  subgraph SRC_ROW["Sources (C)"]
+    direction LR
+    S_TASKS["Tasks: user_input.c, step_logic.c, display.c, client_communication.c"]
+    S_STATE["device_state.c"]
+    S_MAIN["fitness_monitor_main.c"]
+    S_UTIL["Utils: IIRFilter.c, average.c"]
+    S_IO["IO: ADC_handler.c, serial_interface.c, buttons4.c, switches.c, accelerometer.c"]
+  end
+
+  %% Row 1: App headers next to HAL headers (for straight horizontal links)
+  subgraph HDR_ROW1["Headers: App + HAL"]
+    direction LR
+    subgraph H_APP["Fitness Monitor Interfaces"]
+      direction TB
+      H_SERIAL_IF["serial_interface.h"]
+      H_ACCEL["accelerometer.h"]
+      H_CLOCK["clock.h"]
+      H_DISP["display.h"]
+      H_UI["user_input.h"]
+      H_STEP["step_logic.h"]
+      H_CLIENT["client_communication.h"]
+      H_STATE["device_state.h"]
+    end
+
+    subgraph H_HAL["HAL Interfaces"]
+      direction TB
+      H_SERIAL_HAL["serial_hal.h"]
+      H_ACCEL_HAL["accelerometer_hal.h"]
+      H_CLOCK_HAL["clock_hal.h"]
+      H_DISP_HAL["display_hal.h"]
+      H_ADC_HAL["adc_hal.h"]
+      H_I2C["i2c_driver.h"]
+      H_USER_INPUT_HAL["user_input_hal.h"]
+    end
+  end
+
+  %% Row 2: Utils under App; IO under HAL (for vertical links without crossing)
+  subgraph HDR_ROW2["Headers: Utils + IO"]
+    direction LR
+    subgraph H_UTIL["Utils"]
+      direction TB
+      H_FILTER["IIRFilter.h"]
+      H_AVG["average.h"]
+    end
+
+    subgraph H_IO["IO Handlers"]
+      direction TB
+      H_BUTTONS["buttons4.h"]
+      H_SWITCH["switches.h"]
+      H_ADC["ADC_handler.h"]
+    end
+  end
+
+  %% Sources -> headers (vertical where possible)
+  S_MAIN --> H_STATE
+  S_STATE --> H_CLOCK
+  S_STATE --> H_STATE
+  
+
+  S_TASKS --> H_UI
+  S_TASKS --> H_STEP
+  S_TASKS --> H_DISP
+  S_TASKS --> H_CLIENT
+  S_TASKS --> H_ACCEL
+  S_TASKS --> H_SERIAL_IF
+  S_TASKS --> H_CLOCK
+
+  S_UTIL --> H_FILTER
+  S_UTIL --> H_AVG
+
+  S_IO --> H_ADC
+  S_IO --> H_BUTTONS
+  S_IO --> H_SWITCH
+
+  %% Header-to-header (kept strictly within or between the two row columns)
+  H_SERIAL_IF --> H_SERIAL_HAL
+  H_ACCEL --> H_ACCEL_HAL
+  H_CLOCK --> H_CLOCK_HAL
+  H_DISP --> H_DISP_HAL
+  H_UI --> H_USER_INPUT_HAL
+  H_ADC --> H_ADC_HAL
+  H_ACCEL_HAL --> H_I2C
+```
+
+
+

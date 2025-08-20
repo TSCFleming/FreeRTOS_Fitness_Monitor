@@ -1,4 +1,11 @@
 /*
+ * Project: ENCE464 Fitness monitor v2
+ * File: switches.c
+ * Authors: Ben Hassidi, Reuben Smitheram, Thomas Fleming
+ * Date: 2025-08-20
+ */
+
+/*
  * Module to read values from the Orbit Board toggle switches
  * Created 21/4/22
  * Author: Daniel Rabbidge

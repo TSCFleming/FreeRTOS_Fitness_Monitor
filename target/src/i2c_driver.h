@@ -1,3 +1,10 @@
+/*
+ * Project: ENCE464 Fitness monitor v2
+ * File: i2c_driver.h
+ * Authors: Ben Hassidi, Reuben Smitheram, Thomas Fleming
+ * Date: 2025-08-20
+ */
+
 #ifndef I2C_DRIVER_H_
 #define I2C_DRIVER_H_
 

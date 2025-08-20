@@ -1,11 +1,16 @@
+/*
+ * Project: ENCE464 Fitness monitor v2
+ * File: adc_hal.h
+ * Authors: Ben Hassidi, Reuben Smitheram, Thomas Fleming
+ * Date: 2025-08-20
+ */
+
 #ifndef ADC_HAL_H
 #define ADC_HAL_H
 
 #include <stdint.h>
 
-typedef struct {
-    uint8_t id;
-} id_t;
+typedef uint32_t id_t;
 
 typedef void(*adc_complete_callback_t) (uint32_t);
 

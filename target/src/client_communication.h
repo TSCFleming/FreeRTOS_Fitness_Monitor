@@ -1,3 +1,10 @@
+/*
+ * Project: ENCE464 Fitness monitor v2
+ * File: client_communication.h
+ * Authors: Ben Hassidi, Reuben Smitheram, Thomas Fleming
+ * Date: 2025-08-20
+ */
+
 #ifndef CLIENT_COMMUNICATION_H
 #define CLIENT_COMMUNICATION_H
 

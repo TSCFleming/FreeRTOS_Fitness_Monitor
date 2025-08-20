@@ -1,4 +1,11 @@
 /*
+ * Project: ENCE464 Fitness monitor v2
+ * File: user_input.c
+ * Authors: Ben Hassidi, Reuben Smitheram, Thomas Fleming
+ * Date: 2025-08-20
+ */
+
+/*
  * Button_management.c
  *
  * Modifies the device's state according to the user's button and switch input
@@ -14,7 +21,6 @@
 
 #include "switches.h"
 #include "user_input.h"
-#include "user_input_hal.h"
 #include "display.h"
 #include "device_state.h"
 #include "ADC_handler.h"

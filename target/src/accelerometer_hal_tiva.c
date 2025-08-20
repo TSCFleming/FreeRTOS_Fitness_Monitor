@@ -1,3 +1,10 @@
+/*
+ * Project: ENCE464 Fitness monitor v2
+ * File: accelerometer_hal_tiva.c
+ * Authors: Ben Hassidi, Reuben Smitheram, Thomas Fleming
+ * Date: 2025-08-20
+ */
+
 #include "accelerometer_hal.h"
 #include <stdint.h>
 #include <stdbool.h>

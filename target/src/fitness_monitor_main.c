@@ -1,4 +1,11 @@
 /*
+ * Project: ENCE464 Fitness monitor v2
+ * File: fitness_monitor_main.c
+ * Authors: Ben Hassidi, Reuben Smitheram, Thomas Fleming
+ * Date: 2025-08-20
+ */
+
+/*
  * Step_Counter_Main.c
  *
  *  Created on: 23/03/2022

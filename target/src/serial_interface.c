@@ -1,4 +1,11 @@
 /*
+ * Project: ENCE464 Fitness monitor v2
+ * File: serial_interface.c
+ * Authors: Ben Hassidi, Reuben Smitheram, Thomas Fleming
+ * Date: 2025-08-20
+ */
+
+/*
  * serial_interface.c
  *
  * Sends comma-separated values over serial to a plotter
@@ -13,9 +20,6 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
-
-
-#include "serial_hal.h"
 #include "serial_interface.h"
 
 
