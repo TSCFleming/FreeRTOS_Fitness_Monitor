@@ -1,6 +1,6 @@
 //*****************************************************************************
 //
-// ADC_read.c - interrupt-driven ADC interface that samples with AIN0
+// ADC_handler.c - interrupt-driven ADC interface that samples with AIN0
 //
 // Adapted from ADCdemo1.c by P.J. Bones (UCECE)
 //

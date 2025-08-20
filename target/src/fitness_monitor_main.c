@@ -24,7 +24,7 @@
 #include "stdlib.h"
 #include "utils/ustdlib.h"
 #include "math.h"
-#include "ADC_read.h"
+#include "ADC_handler.h"
 #include "clock.h"
 #include "accelerometer.h"
 #include "FreeRTOS.h"
@@ -45,7 +45,7 @@
  **********************************************************/
 
 #define RATE_IO_HZ 75
-#define RATE_ACCL_HZ 200
+#define RATE_ACCL_HZ 100
 #define RATE_DISPLAY_UPDATE_HZ 5 
 #define RATE_SERIAL_HZ 100
 

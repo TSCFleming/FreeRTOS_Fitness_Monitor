@@ -67,6 +67,7 @@
 #define ACCL_RATE_0_20HZ    0x01
 #define ACCL_RATE_0_10HZ    0x00
 
+#define ADXL345_MG_PER_LSB 3.9f // 3.9 mg/LSB in FULL_RES mode
 
 /*******************************************
  *      Local prototypes
@@ -154,4 +155,10 @@ vector3_t accelerometer_hal_get(void) {
     acceleration.z = (int16_t) ((fromAccl[6] << 8) | fromAccl[5]);
 
     return acceleration;
+}
+
+
+float accelerometer_hal_convert_to_mg(int16_t raw_value) {
+    // Convert raw value to g using the full resolution setting
+    return (float)raw_value * ADXL345_MG_PER_LSB; // 3.9 mg/LSB in FULL_RES
 }

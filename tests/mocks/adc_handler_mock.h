@@ -1,7 +1,7 @@
-#include "ADC_read.h"
+#include "ADC_handler.h"
 #include "fff.h"
 
-#define FFF_ADC_READ_FAKES_LIST(FUNC) \
+#define FFF_ADC_HANDLER_FAKES_LIST(FUNC) \
     FUNC(initADC) \
     FUNC(pollADC) \
     FUNC(readADC)

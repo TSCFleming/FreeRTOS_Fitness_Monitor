@@ -1,5 +1,5 @@
-#ifndef ADC_READ_H_
-#define ADC_READ_H_
+#ifndef ADC_HANDLER_H_
+#define ADC_HANDLER_H_
 
 #include <stdint.h>
 
@@ -15,4 +15,4 @@ uint32_t readADC(void);     // Call to read the stored reading
 
 #define POT_SCALE_COEFF 20000/4095 // in steps, adjusting to account for the potentiometer's maximum possible reading
 
-#endif //ADC_READ_H_
+#endif //ADC_HANDLER_H_

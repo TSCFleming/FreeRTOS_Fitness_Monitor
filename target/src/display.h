@@ -25,6 +25,7 @@
 #define FLASH_MESSAGE_TIME 3/2 // seconds
 
 
+
 typedef enum {
     ALIGN_LEFT,
     ALIGN_CENTRE,

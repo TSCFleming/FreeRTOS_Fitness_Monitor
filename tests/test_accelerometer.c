@@ -10,6 +10,8 @@ DEFINE_FFF_GLOBALS;
 #include "tiva_mocks/gpio_mock.h"
 #include "driverlib/pin_map.h"
 
+#define ADXL345_MG_PER_LSB 3.9f
+
 
 void reset_fff(void)
 {
@@ -120,4 +122,20 @@ void test_getAccelerometerData_processes_zero_values_correctly(void) {
     TEST_ASSERT_EQUAL_HEX16(0x0000, result.x);
     TEST_ASSERT_EQUAL_HEX16(0x0000, result.y);
     TEST_ASSERT_EQUAL_HEX16(0x0000, result.z);
+}
+
+
+void test_accelerometer_convert_to_mg(void)
+{
+    // Arrange
+    vector3_t rawData = { .x = 0x1234, .y = 0x5678, .z = 0x1A00 };
+    float mgPerLSB = ADXL345_MG_PER_LSB; // Example conversion factor
+
+    float expectedX = rawData.x * mgPerLSB;
+    float expectedY = rawData.y * mgPerLSB;
+    float expectedZ = rawData.z * mgPerLSB;
+
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, expectedX, accelerometer_convert_to_mg(rawData.x));
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, expectedY, accelerometer_convert_to_mg(rawData.y));
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, expectedZ, accelerometer_convert_to_mg(rawData.z));
 }
