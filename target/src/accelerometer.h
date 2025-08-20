@@ -15,6 +15,6 @@
 
 void accelerometerInit(void);
 vector3_t accelerometerGet(void); // Return the acceleration vector
-
+float accelerometer_convert_to_mg(float raw_value); // Convert raw value to milli-g
 
 #endif /* ACCL_MANAGER_H_ */

@@ -14,8 +14,8 @@ typedef struct {
 } FilterCoefficients_t;
 
 
-void writeToBuffer(float value, float* buffer, size_t size);
-void updateFilteredBuffer(const FilterCoefficients_t* coeffs, float* outputBuffer, float* inputBuffer);
+void IIRFilter_writeToBuffer(float value, float* buffer, size_t size);
+void IIRFilter_updateFilteredBuffer(const FilterCoefficients_t* coeffs, float* outputBuffer, float* inputBuffer);
 
 
 #endif // IIRFILTER_H_

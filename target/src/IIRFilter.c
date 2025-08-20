@@ -5,24 +5,24 @@
 #include "IIRFilter.h"
 
 
-
-
-void writeToBuffer(float value, float* buffer, size_t size) {
-    for (size_t i = size; i > 0; i--) {
+void IIRFilter_writeToBuffer(float value, float* buffer, size_t size) {
+    // shift right: [0] is newest
+    for (size_t i = size - 1; i > 0; --i) {
         buffer[i] = buffer[i - 1];
     }
     buffer[0] = value;
 }
 
-void updateFilteredBuffer(const FilterCoefficients_t* coeffs, float* outputBuffer, float* inputBuffer)
+void IIRFilter_updateFilteredBuffer(const FilterCoefficients_t* coeffs, float* outputBuffer, float* inputBuffer)
 {
-    float filteredValue = 0.0f;
-    for (size_t i = 0; i < FILTER_BUFFER_SIZE; i++) {
-        filteredValue += coeffs->betas[i] * inputBuffer[i];
-        if (i > 0) {
-            filteredValue -= coeffs->alphas[i] * outputBuffer[i];
-        }
-    }
-    filteredValue *= coeffs->alphas[0]; // Apply the first output buffer value as a scaling factor
-    writeToBuffer(filteredValue, outputBuffer, FILTER_BUFFER_SIZE);
+    // 2nd‑order DF1: y[n] = (b0 x[n] + b1 x[n-1] + b2 x[n-2] - a1 y[n-1] - a2 y[n-2]) / a0
+    float y =
+        coeffs->betas[0] * inputBuffer[0] +
+        coeffs->betas[1] * inputBuffer[1] +
+        coeffs->betas[2] * inputBuffer[2] -
+        coeffs->alphas[1] * outputBuffer[0] -
+        coeffs->alphas[2] * outputBuffer[1];
+
+    y /= coeffs->alphas[0];
+    IIRFilter_writeToBuffer(y, outputBuffer, FILTER_BUFFER_SIZE);
 }

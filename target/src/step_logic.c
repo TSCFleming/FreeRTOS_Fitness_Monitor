@@ -45,50 +45,50 @@ const FilterCoefficients_t filterCoefficients_high_1Hz = {
 static void calculateCombinedAcceleration(void)
 {
     vector3_t acc = accelerometerGet();
-    
-    writeToBuffer(acc.x, sampleBufferx, FILTER_BUFFER_SIZE);
-    writeToBuffer(acc.y, sampleBuffery, FILTER_BUFFER_SIZE);
-    writeToBuffer(acc.z, sampleBufferz, FILTER_BUFFER_SIZE);
 
-    updateFilteredBuffer(&filterCoefficients_low_0Hz, filteredDataBufferx, sampleBufferx);
-    updateFilteredBuffer(&filterCoefficients_low_0Hz, filteredDataBuffery, sampleBuffery);
-    updateFilteredBuffer(&filterCoefficients_low_0Hz, filteredDataBufferz, sampleBufferz); 
+    // Convert raw counts to mg
+    float convertedx = accelerometer_convert_to_mg(acc.x);
+    float convertedy = accelerometer_convert_to_mg(acc.y);
+    float convertedz = -accelerometer_convert_to_mg(acc.z); // invert once for board orientation
 
-    writeToBuffer(sampleBufferx[0] - filteredDataBufferx[0], userBufferx, FILTER_BUFFER_SIZE);
-    writeToBuffer(sampleBuffery[0] - filteredDataBuffery[0], userBuffery, FILTER_BUFFER_SIZE);
-    writeToBuffer(sampleBufferz[0] - filteredDataBufferz[0], userBufferz, FILTER_BUFFER_SIZE);  
+    IIRFilter_writeToBuffer(convertedx, sampleBufferx, FILTER_BUFFER_SIZE);
+    IIRFilter_writeToBuffer(convertedy, sampleBuffery, FILTER_BUFFER_SIZE);
+    IIRFilter_writeToBuffer(convertedz, sampleBufferz, FILTER_BUFFER_SIZE);
 
-    writeToBuffer(userBufferx[0]*filteredDataBufferx[0] + 
-                  userBuffery[0]*filteredDataBuffery[0] + 
-                  userBufferz[0]*filteredDataBufferz[0], 
-                  accelerationBuffer, FILTER_BUFFER_SIZE);   
+    IIRFilter_updateFilteredBuffer(&filterCoefficients_low_0Hz, filteredDataBufferx, sampleBufferx);
+    IIRFilter_updateFilteredBuffer(&filterCoefficients_low_0Hz, filteredDataBuffery, sampleBuffery);
+    IIRFilter_updateFilteredBuffer(&filterCoefficients_low_0Hz, filteredDataBufferz, sampleBufferz); 
 
-    updateFilteredBuffer(&filterCoefficients_high_1Hz, accelerationBufferHighFiltered, accelerationBuffer);
-    updateFilteredBuffer(&filterCoefficients_low_5Hz, accelerationBufferLowFiltered, accelerationBufferHighFiltered);
+    // dynamic = raw - lowpass(gravity)
+    IIRFilter_writeToBuffer(sampleBufferx[0] - filteredDataBufferx[0], userBufferx, FILTER_BUFFER_SIZE);
+    IIRFilter_writeToBuffer(sampleBuffery[0] - filteredDataBuffery[0], userBuffery, FILTER_BUFFER_SIZE);
+    IIRFilter_writeToBuffer(sampleBufferz[0] - filteredDataBufferz[0], userBufferz, FILTER_BUFFER_SIZE);  
 
+    // Project onto normalized gravity -> mg (not mg^2)
+    float gx = filteredDataBufferx[0], gy = filteredDataBuffery[0], gz = filteredDataBufferz[0];
+    float gnorm = sqrtf(gx*gx + gy*gy + gz*gz);
+    gnorm = fmaxf(gnorm, 100.0f); // clamp to avoid blow-up; ~1000 mg expected at rest
+    float proj_mg = (userBufferx[0]*gx + userBuffery[0]*gy + userBufferz[0]*gz) / gnorm;
+
+    IIRFilter_writeToBuffer(proj_mg, accelerationBuffer, FILTER_BUFFER_SIZE);
+
+    IIRFilter_updateFilteredBuffer(&filterCoefficients_high_1Hz, accelerationBufferHighFiltered, accelerationBuffer);
+    IIRFilter_updateFilteredBuffer(&filterCoefficients_low_5Hz, accelerationBufferLowFiltered, accelerationBufferHighFiltered);
 }
 
 static void processStepDetection(const DeviceStateSnapshot_t* snapshot)
 {
     static bool countSteps = true;
-    // static unsigned long lastDebugTick = 0;
-    // const unsigned long tickInterval = (unsigned long)(configTICK_RATE_HZ * 1); // 20s in ticks
 
-    // // Initialize on first call to avoid immediate print
-    // if (lastDebugTick == 0) {
-    //     lastDebugTick = readCurrentTick();
-    // }
 
-    // // Send debug output every 20 seconds
-    // if ((readCurrentTick() - lastDebugTick) >= tickInterval) {
-    //     char accelerationBufferStr[32];
-    //     // Use integer (no %f needed)
-    //     long val = (long)accelerationBufferLowFiltered[0];
-    //     snprintf(accelerationBufferStr, sizeof(accelerationBufferStr), "%ld\r", val);
-    //     serialSendWithNewline(accelerationBufferStr); // this will add newline
-    //     lastDebugTick = readCurrentTick();
-    // }
-    
+    // DEBUGGING: Print acceleration values
+    // char accelerationBufferStr[32];
+    // // Print in milli-g
+    // int val_mg = (int)lroundf(accelerationBufferLowFiltered[0]); // already mg after normalization
+    // snprintf(accelerationBufferStr, sizeof(accelerationBufferStr), "%d\r", val_mg);
+    // serialSendWithNewline(accelerationBufferStr);
+
+
     for (size_t i = 0; i < FILTER_BUFFER_SIZE; i++) {
         if (i < FILTER_BUFFER_SIZE - 1) {
             if (accelerationBufferLowFiltered[i] >= STEP_THRESHOLD_HIGH && accelerationBufferLowFiltered[i + 1] < STEP_THRESHOLD_HIGH) {

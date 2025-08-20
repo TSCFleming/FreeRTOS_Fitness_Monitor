@@ -1,7 +1,7 @@
 #ifndef STEP_LOGIC_H_
 #define STEP_LOGIC_H_
 
-#define STEP_THRESHOLD_HIGH 5000
+#define STEP_THRESHOLD_HIGH 400.0f // Threshold in milli-g (e.g., 90 mg)
 #define STEP_REMINDER_MS 15000
 
 #define CALORIES_PER_STEP_WALKING(weight_kg) (1000 * (weight_kg) * 0.00053)

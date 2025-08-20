@@ -42,6 +42,13 @@ add_unity_test(test_average
    ${SRC_DIR}/average.c)
 target_include_directories(test_average PRIVATE ${SRC_DIR})
 
+
+add_unity_test(test_IIRFilter 
+   test_IIRFilter.c 
+   ${SRC_DIR}/IIRFilter.c)
+target_include_directories(test_IIRFilter PRIVATE ${SRC_DIR})
+
+
 # Display module (uncomment below when using)
 add_unity_test(test_display 
    test_display.c 
