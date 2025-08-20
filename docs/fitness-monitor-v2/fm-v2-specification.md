@@ -78,3 +78,25 @@ Notes:
   - Out of range (goal): "error: number too large"
 - If a query cannot be fulfilled (e.g., buffer limits), the response includes "status" with an error message.
 
+## Prompt to Move
+
+- The device provides a prompt to encourage the user to start moving
+- if they have not taken a step for 15 seconds. This prompt is in the
+- form of an on-screen message that lasts for 3 seconds.
+
+## Calorie Counting
+
+- The device estimates the amount of calories burned by the user through
+- a simple calculation based on the weight of an average new zealander,
+- the number of steps taken, and the MET value of walking.
+
+- This estimate is displayed on the same screen as the estimated number 
+- of steps and the duration of the workout.
+
+## Improved Step Counting Accuracy
+
+- The accuracy of the step counting algorithm has been greatly improved 
+- by incorporating many of the ideas from "500 Lines or Less A Pedometer 
+- in the real world" by Dessy Daskalov. Namely, three IIR filters
+- and hysteresis.   
+
